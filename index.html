@@ -417,9 +417,9 @@ async function sparql(q){const u='https://query.wikidata.org/sparql?format=json&
 const qid=u=>u.split('/').pop();
 const sq=s=>String(s).replace(/["\\]/g,'');
 async function wdMembers(sid){return sparql(`SELECT DISTINCT ?b ?bLabel ?ord ?date WHERE {?b p:P179 ?st. ?st ps:P179 wd:${sid}. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?b wdt:P577 ?date} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". }}`)}
-async function wdFind(title){
+async function wdFind(title,wq){
   const t=sq(title);
-  const rows=await sparql(`SELECT DISTINCT ?book ?series ?seriesLabel ?ord WHERE {VALUES ?l {"${t}"@en "${t}"@en-gb} ?book rdfs:label ?l; p:P179 ?st. ?st ps:P179 ?series. OPTIONAL{?st pq:P1545 ?ord} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". }} LIMIT 10`);
+  const rows=await sparql(`SELECT DISTINCT ?book ?series ?seriesLabel ?ord WHERE {${wq?`VALUES ?book {wd:${wq}}`:`VALUES ?l {"${t}"@en "${t}"@en-gb} ?book rdfs:label ?l.`} ?book p:P179 ?st. ?st ps:P179 ?series. OPTIONAL{?st pq:P1545 ?ord} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". }} LIMIT 10`);
   if(!rows.length)return null;const r=rows.find(x=>x.ord)||rows[0];return{sid:qid(r.series),name:r.seriesLabel,bookQ:qid(r.book)};
 }
 async function wdBooks(sid,author){
@@ -430,13 +430,24 @@ async function wdBooks(sid,author){
   await pool(list,4,async b=>{try{const r=await ol(`title:"${sq(b.title)}"${last?` author:"${sq(last)}"`:''}`,'&limit=1');const d=r.docs[0];if(d){b.key=d.key;b.cover=d.cover_i||null;if(!b.year)b.year=d.first_publish_year||null}}catch(e){}if(!b.key)b.key='wd:'+b.wd;b.read=false});
   return sortBooks(list);
 }
+async function wdTitle(q){const v=[...new Set([q,q.replace(/\b\w/g,c=>c.toUpperCase()),q.toLowerCase(),q.charAt(0).toUpperCase()+q.slice(1).toLowerCase()])].map(x=>`"${sq(x)}"@en`).join(' ');
+  return sparql(`SELECT DISTINCT ?b ?bLabel ?aLabel ?date WHERE { VALUES ?l {${v}} ?b rdfs:label ?l; wdt:P50 ?a. OPTIONAL{?b wdt:P577 ?date} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". } } LIMIT 10`)}
+async function bookSearch(q){
+  const [o,w]=await Promise.all([ol(q,'&limit=12').then(r=>r.docs),wdTitle(q).catch(()=>[])]);
+  const top=[];
+  await pool(w.slice(0,4),4,async r=>{const last=r.aLabel.split(' ').pop();let d=null;try{d=(await ol(`title:"${sq(r.bLabel)}" author:"${sq(last)}"`,'&limit=1')).docs[0]}catch(e){}
+    if(!d||!(d.author_name||[]).some(a=>a.includes(last)))d={key:'wd:'+qid(r.b),title:r.bLabel,author_name:[r.aLabel],first_publish_year:r.date?parseInt(r.date):null};
+    d.wdq=qid(r.b);top.push(d)});
+  top.sort((a,b)=>(b.first_publish_year||0)-(a.first_publish_year||0));
+  const keys=new Set(top.map(d=>d.key));return [...top,...o.filter(d=>!keys.has(d.key))];
+}
 async function pickBook(d){
   const ak=(d.author_key||[])[0],author=(d.author_name||[])[0]||'';
   if(d.series_key?.length){const sk=d.series_key[0];const books=await seriesBooks(sk);const p=posOf(d,sk);
     if(!books.some(b=>b.key===d.key))books.push(bk(d,sk)),sortBooks(books);
     books.forEach(b=>{b.read=p!=null&&b.pos!=null?b.pos<=p:b.key===d.key});
     B.push({id:'s'+Date.now(),name:d.series_name[0],author,mode:'series',skey:sk,akey:ak,books,ignored:[],new:[],checked:TODAY,added:TODAY});saveB();BADD=false;BRES=[];BQ='';render();return}
-  try{const f=await wdFind(d.title);if(f){const books=await wdBooks(f.sid,author);const me=books.find(b=>b.wd===f.bookQ)||books.find(b=>b.key===d.key);
+  try{const f=await wdFind(d.title,d.wdq);if(f){const books=await wdBooks(f.sid,author);const me=books.find(b=>b.wd===f.bookQ)||books.find(b=>b.key===d.key);
     if(me&&books.length>1){books.forEach(b=>{b.read=me.pos!=null&&b.pos!=null?b.pos<=me.pos:(b.year||0)<(me.year||0)||b===me});
       B.push({id:'s'+Date.now(),name:f.name,author,mode:'wikidata',wsid:f.sid,akey:ak,books,ignored:[],new:[],checked:TODAY,added:TODAY});saveB();BADD=false;BRES=[];BQ='';render();return}}}catch(e){}
   if(!ak)throw new Error('That book has no author listed, so its series can’t be worked out.');
@@ -554,7 +565,7 @@ $('#sf').addEventListener('submit',e=>{e.preventDefault();QUERY=$('#q').value.tr
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.btog){const[sid,k]=t.dataset.btog.split('|');const s=B.find(x=>x.id===sid);const b=s?.books.find(x=>x.key===k);if(b){b.read=t.checked;saveB();render()}}if(t.dataset.bsel&&BPICK){BPICK.books[Number(t.dataset.bsel)].sel=t.checked}});
 document.addEventListener('submit',e=>{
   const f=e.target;
-  if(f.id==='bsf'){e.preventDefault();BQ=$('#bq').value.trim();if(!BQ)return;const box=$('#bres');box.innerHTML=loading('Searching Open Library…');ol(BQ,'&limit=12').then(r=>{BRES=r.docs;if(!BRES.length){box.innerHTML='<div class="empty">No books found. Try the exact title.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
+  if(f.id==='bsf'){e.preventDefault();BQ=$('#bq').value.trim();if(!BQ)return;const box=$('#bres');box.innerHTML=loading('Searching Open Library…');bookSearch(BQ).then(r=>{BRES=r;if(!BRES.length){box.innerHTML='<div class="empty">No books found. Try the exact title.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
   if(f.id==='keyf'){e.preventDefault();S.key=$('#k1').value.trim();S.town=$('#t1').value.trim();LS.set('rd.settings',S);render()}
   if(f.id==='setf'){e.preventDefault();S.key=$('#sk').value.trim();S.town=$('#st').value.trim();S.cinemas=$('#sc').value;S.myName=$('#mn').value.trim();S.myUrl=$('#mu').value.trim();const boxes=[...document.querySelectorAll('#svc input')];if(boxes.length)S.services=boxes.filter(b=>b.checked).map(b=>Number(b.value));LS.set('rd.settings',S);mem.clear();close();render()}
   if(f.id==='seenf'){e.preventDefault();const id=Number(f.dataset.id);detail(id).then(d=>{W[id]={...entry(d),status:'seen',seenOn:$('#sd').value||TODAY,rating:RATE,note:$('#sn').value.trim()};saveW();close();render()})}
