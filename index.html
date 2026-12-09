@@ -175,7 +175,9 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let CANSAVE=true;try{localStorage.setItem('rd.t','1');CANSAVE=localStorage.getItem('rd.t')==='1';localStorage.removeItem('rd.t')}catch(e){CANSAVE=false}
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){CANSAVE=false;warn()}}};
+function warn(){if(CANSAVE||document.getElementById('nosave'))return;const b=document.createElement('div');b.id='nosave';b.className='err';b.style.cssText='margin:12px max(4vw,16px)';b.innerHTML='<b>This browser isn’t letting Reel Diary save anything</b>, so your key and list vanish when the page reloads. On iPhone: open the Settings app, go to Apps, then Safari, and turn off <b>Block All Cookies</b>. Also make sure the Safari tab isn’t a Private one. Then reload.';document.querySelector('.top').after(b)}
 const DEF_CIN="Odeon | https://www.odeon.co.uk/\nCineworld | https://www.cineworld.co.uk/\nVue | https://www.myvue.com/\nPicturehouse | https://www.picturehouses.com/\nEveryman | https://www.everymancinema.com/\nCurzon | https://www.curzon.com/";
 let S=Object.assign({key:'',town:'',services:[],cinemas:DEF_CIN,myName:'',myUrl:''},LS.get('rd.settings',{}));
 let W=LS.get('rd.watch',{});
@@ -415,6 +417,7 @@ document.addEventListener('submit',e=>{
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
 try{navigator.storage?.persist?.()}catch(e){}
+warn();
 window.addEventListener('hashchange',render);
 render();
 }
