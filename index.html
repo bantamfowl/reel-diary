@@ -405,7 +405,7 @@ async function openBook(key,sid){
   modal(`<div class="fbd bk"></div><div class="fb">${cover?`<img src="${COVER(cover,'L')}" alt="">`:ph(title)}<div><h2>${esc(title)}</h2><p class="meta">${[author,year,x.number_of_pages_median?x.number_of_pages_median+' pages':'',ser].filter(Boolean).map(esc).join(' · ')}</p>${x.ratings_average?`<p class="sub"><span class="stars">${'★'.repeat(Math.round(x.ratings_average))}${'☆'.repeat(5-Math.round(x.ratings_average))}</span> ${x.ratings_average.toFixed(1)} from ${x.ratings_count} Open Library readers</p>`:''}${subj.length?`<div>${subj.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
   ${inS?`<div class="tl" style="margin:12px 0">${inS.read?`<span class="tag mine">Read</span><button class="btn sm ghost" data-bunread="${esc(sid)}|${esc(key)}">Mark as unread</button>`:`<button class="btn sm" data-bread="${esc(sid)}|${esc(key)}">I’ve read it</button>`}</div>`:''}
   <h3>Synopsis</h3>${desc?desc.split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="sub">Open Library has no synopsis for this book yet.</p>'}
-  <h3>Get a copy</h3><div class="links"><a class="btn sm ghost" href="https://www.waterstones.com/books/search/term/${q}" target="_blank" rel="noopener">Waterstones</a><a class="btn sm ghost" href="https://www.google.com/search?tbm=bks&q=${q}" target="_blank" rel="noopener">Google Books</a>${key.startsWith('wd:')?`<a class="btn sm ghost" href="https://www.wikidata.org/wiki/${esc(key.slice(3))}" target="_blank" rel="noopener">Wikidata</a>`:`<a class="btn sm ghost" href="https://openlibrary.org${esc(key)}" target="_blank" rel="noopener">Open Library</a>`}</div>
+  <h3>Get a copy</h3><div class="links"><a class="btn sm ghost" href="https://www.waterstones.com/books/search/term/${q}" target="_blank" rel="noopener">Waterstones</a><a class="btn sm ghost" href="https://www.google.co.uk/search?tbm=bks&q=${q}" target="_blank" rel="noopener">Google Books</a>${key.startsWith('wd:')?`<a class="btn sm ghost" href="https://www.wikidata.org/wiki/${esc(key.slice(3))}" target="_blank" rel="noopener">Wikidata</a>`:`<a class="btn sm ghost" href="https://openlibrary.org${esc(key)}" target="_blank" rel="noopener">Open Library</a>`}</div>
   ${nav?`<h3>In this series</h3>${nav}`:''}</div></div>`);
 }
 async function vBooks(el,ok){
@@ -416,10 +416,10 @@ async function vBooks(el,ok){
 async function sparql(q){const u='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q);if(mem.has(u))return mem.get(u);const p=fetch(u,{headers:{accept:'application/sparql-results+json'}}).then(r=>{if(!r.ok)throw new Error('Wikidata answered with error '+r.status+'.');return r.json()},()=>{throw new Error('Couldn’t reach Wikidata.')}).then(j=>j.results.bindings.map(b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.value]))));mem.set(u,p);p.catch(()=>mem.delete(u));return p}
 const qid=u=>u.split('/').pop();
 const sq=s=>String(s).replace(/["\\]/g,'');
-async function wdMembers(sid){return sparql(`SELECT DISTINCT ?b ?bLabel ?ord ?date WHERE {?b p:P179 ?st. ?st ps:P179 wd:${sid}. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?b wdt:P577 ?date} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }}`)}
+async function wdMembers(sid){return sparql(`SELECT DISTINCT ?b ?bLabel ?ord ?date WHERE {?b p:P179 ?st. ?st ps:P179 wd:${sid}. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?b wdt:P577 ?date} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". }}`)}
 async function wdFind(title){
   const t=sq(title);
-  const rows=await sparql(`SELECT DISTINCT ?book ?series ?seriesLabel ?ord WHERE {VALUES ?l {"${t}"@en "${t}"@en-gb} ?book rdfs:label ?l; p:P179 ?st. ?st ps:P179 ?series. OPTIONAL{?st pq:P1545 ?ord} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }} LIMIT 10`);
+  const rows=await sparql(`SELECT DISTINCT ?book ?series ?seriesLabel ?ord WHERE {VALUES ?l {"${t}"@en "${t}"@en-gb} ?book rdfs:label ?l; p:P179 ?st. ?st ps:P179 ?series. OPTIONAL{?st pq:P1545 ?ord} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". }} LIMIT 10`);
   if(!rows.length)return null;const r=rows.find(x=>x.ord)||rows[0];return{sid:qid(r.series),name:r.seriesLabel,bookQ:qid(r.book)};
 }
 async function wdBooks(sid,author){
