@@ -198,7 +198,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 </div></header>
 <div class="subnav" id="subnav"><a href="#trailers">Trailers</a><a href="#watchlist">My list</a><a href="#calendar">Calendar</a><a href="#cinemas">Cinemas</a></div>
 <main id="main"><div class="load"><i></i>Loading…<p class="hint" style="max-width:520px;margin:14px auto">If this never changes, whatever you opened it with isn’t running the app. That usually happens in a file preview, such as the Claude app, an iPhone or iPad Files preview, or an email preview. Open the file in Chrome, Safari or Firefox on a computer instead.</p></div></main>
-<footer class="foot">Film data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a>. Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB. Your list and diary are saved in this browser only; use Settings to back them up.</footer>
+<footer class="foot">Film data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a> and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>. Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB. Your list and diary are saved in this browser only; use Settings to back them up.</footer>
 <div id="ov" hidden></div>
 <input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
@@ -367,10 +367,11 @@ function badge(){const n=B.reduce((a,s)=>a+(s.new||[]).length,0);const a=documen
 async function checkSeries(s){
   let cand=[];
   if(s.mode==='series')cand=(await seriesBooks(s.skey));
+  else if(s.mode==='wikidata'){const have=new Set(s.books.map(b=>b.wd));const rows=await wdMembers(s.wsid);if(!rows.some(r=>!have.has(qid(r.b))))cand=[];else cand=(await wdBooks(s.wsid,s.author)).filter(b=>!have.has(b.wd))}
   else{const maxY=Math.max(0,...s.books.map(b=>b.year||0));cand=(await authorBooks(s.akey)).filter(b=>(b.year||0)>=maxY)}
   const known=new Set([...s.books.map(b=>b.key),...(s.ignored||[]),...(s.new||[]).map(b=>b.key)]);
   const fresh=cand.filter(b=>!known.has(b.key));
-  if(s.mode==='series'){s.books.push(...fresh.map(b=>({...b,read:false})));sortBooks(s.books);s.lastNew=fresh.map(b=>b.title)}
+  if(s.mode==='series'||s.mode==='wikidata'){s.books.push(...fresh.map(b=>({...b,read:false})));sortBooks(s.books);s.lastNew=fresh.map(b=>b.title)}
   else s.new=[...(s.new||[]),...fresh];
   s.checked=TODAY;saveB();return fresh.length;
 }
@@ -391,9 +392,9 @@ const cleanDesc=d=>{let t=typeof d==='string'?d:d?.value||'';t=t.split(/\r?\n-{3
 async function openBook(key,sid){
   modal(loading('Loading book…'));
   const s=sid?B.find(x=>x.id===sid):null,inS=s?.books.find(b=>b.key===key);
-  let w,d;try{[w,d]=await Promise.all([olJson(key+'.json'),ol('key:'+key,'&limit=1').then(r=>r.docs[0]||{})])}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}
+  let w={},d={};if(!key.startsWith('wd:')){try{[w,d]=await Promise.all([olJson(key+'.json'),ol('key:'+key,'&limit=1').then(r=>r.docs[0]||{})])}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}}
   const fields='&fields=key,title,author_name,first_publish_year,cover_i,series_key,series_name,series_position,number_of_pages_median,ratings_average,ratings_count';
-  let x=d;try{x=(await ol('key:'+key,fields+'&limit=1')).docs[0]||d}catch(e){}
+  let x=d;if(!key.startsWith('wd:'))try{x=(await ol('key:'+key,fields+'&limit=1')).docs[0]||d}catch(e){}
   const title=w.title||x.title||inS?.title||'',author=(x.author_name||[s?.author||'']).join(', '),year=x.first_publish_year||inS?.year||'';
   const cover=(w.covers||[]).find(c=>c>0)||x.cover_i||inS?.cover;
   const desc=cleanDesc(w.description);
@@ -404,7 +405,7 @@ async function openBook(key,sid){
   modal(`<div class="fbd bk"></div><div class="fb">${cover?`<img src="${COVER(cover,'L')}" alt="">`:ph(title)}<div><h2>${esc(title)}</h2><p class="meta">${[author,year,x.number_of_pages_median?x.number_of_pages_median+' pages':'',ser].filter(Boolean).map(esc).join(' · ')}</p>${x.ratings_average?`<p class="sub"><span class="stars">${'★'.repeat(Math.round(x.ratings_average))}${'☆'.repeat(5-Math.round(x.ratings_average))}</span> ${x.ratings_average.toFixed(1)} from ${x.ratings_count} Open Library readers</p>`:''}${subj.length?`<div>${subj.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
   ${inS?`<div class="tl" style="margin:12px 0">${inS.read?`<span class="tag mine">Read</span><button class="btn sm ghost" data-bunread="${esc(sid)}|${esc(key)}">Mark as unread</button>`:`<button class="btn sm" data-bread="${esc(sid)}|${esc(key)}">I’ve read it</button>`}</div>`:''}
   <h3>Synopsis</h3>${desc?desc.split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="sub">Open Library has no synopsis for this book yet.</p>'}
-  <h3>Get a copy</h3><div class="links"><a class="btn sm ghost" href="https://www.waterstones.com/books/search/term/${q}" target="_blank" rel="noopener">Waterstones</a><a class="btn sm ghost" href="https://www.google.com/search?tbm=bks&q=${q}" target="_blank" rel="noopener">Google Books</a><a class="btn sm ghost" href="https://openlibrary.org${esc(key)}" target="_blank" rel="noopener">Open Library</a></div>
+  <h3>Get a copy</h3><div class="links"><a class="btn sm ghost" href="https://www.waterstones.com/books/search/term/${q}" target="_blank" rel="noopener">Waterstones</a><a class="btn sm ghost" href="https://www.google.com/search?tbm=bks&q=${q}" target="_blank" rel="noopener">Google Books</a>${key.startsWith('wd:')?`<a class="btn sm ghost" href="https://www.wikidata.org/wiki/${esc(key.slice(3))}" target="_blank" rel="noopener">Wikidata</a>`:`<a class="btn sm ghost" href="https://openlibrary.org${esc(key)}" target="_blank" rel="noopener">Open Library</a>`}</div>
   ${nav?`<h3>In this series</h3>${nav}`:''}</div></div>`);
 }
 async function vBooks(el,ok){
@@ -412,12 +413,32 @@ async function vBooks(el,ok){
   el.innerHTML=`<div class="head"><div><h1>Book series</h1><p class="lede">${B.length?`${B.length} series · ${waiting} with a next book waiting`:'Add a book you’ve read and Page Junkies works out the rest of its series.'}</p></div><div class="chips">${BADD?'':'<button class="btn" data-badd>Add a series</button>'}</div></div>${BADD?addPanel():''}${B.length?`<section class="bgrid">${B.map(bookCard).join('')}</section>`:BADD?'':`<div class="empty">No series yet. Tap “Add a series”, search for a book you’ve read, and tap “I’ve read this”.</div>`}`;
   if(!BADD&&!el.dataset.bchecking){const due=B.filter(s=>!s.checked||(pd(TODAY)-pd(s.checked))/864e5>=7);if(due.length){el.dataset.bchecking='1';let found=0;for(const s of due){try{found+=await checkSeries(s)}catch(e){}}delete el.dataset.bchecking;if(found&&ok())render()}}
 }
+async function sparql(q){const u='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q);if(mem.has(u))return mem.get(u);const p=fetch(u,{headers:{accept:'application/sparql-results+json'}}).then(r=>{if(!r.ok)throw new Error('Wikidata answered with error '+r.status+'.');return r.json()},()=>{throw new Error('Couldn’t reach Wikidata.')}).then(j=>j.results.bindings.map(b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.value]))));mem.set(u,p);p.catch(()=>mem.delete(u));return p}
+const qid=u=>u.split('/').pop();
+const sq=s=>String(s).replace(/["\\]/g,'');
+async function wdMembers(sid){return sparql(`SELECT DISTINCT ?b ?bLabel ?ord ?date WHERE {?b p:P179 ?st. ?st ps:P179 wd:${sid}. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?b wdt:P577 ?date} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }}`)}
+async function wdFind(title){
+  const t=sq(title);
+  const rows=await sparql(`SELECT DISTINCT ?book ?series ?seriesLabel ?ord WHERE {VALUES ?l {"${t}"@en "${t}"@en-gb} ?book rdfs:label ?l; p:P179 ?st. ?st ps:P179 ?series. OPTIONAL{?st pq:P1545 ?ord} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }} LIMIT 10`);
+  if(!rows.length)return null;const r=rows.find(x=>x.ord)||rows[0];return{sid:qid(r.series),name:r.seriesLabel,bookQ:qid(r.book)};
+}
+async function wdBooks(sid,author){
+  const rows=await wdMembers(sid);const by=new Map();
+  for(const r of rows){const q=qid(r.b);if(/^Q\d+$/.test(r.bLabel))continue;const o=by.get(q)||{wd:q,title:r.bLabel,pos:null,year:null};const p=parseFloat(r.ord);if(!isNaN(p))o.pos=p;if(r.date){const y=parseInt(r.date.slice(0,4));if(!o.year||y<o.year)o.year=y}by.set(q,o)}
+  const list=[...by.values()].filter(b=>!b.year||b.year<=new Date().getFullYear()+3);
+  const last=(author||'').split(' ').pop();
+  await pool(list,4,async b=>{try{const r=await ol(`title:"${sq(b.title)}"${last?` author:"${sq(last)}"`:''}`,'&limit=1');const d=r.docs[0];if(d){b.key=d.key;b.cover=d.cover_i||null;if(!b.year)b.year=d.first_publish_year||null}}catch(e){}if(!b.key)b.key='wd:'+b.wd;b.read=false});
+  return sortBooks(list);
+}
 async function pickBook(d){
   const ak=(d.author_key||[])[0],author=(d.author_name||[])[0]||'';
   if(d.series_key?.length){const sk=d.series_key[0];const books=await seriesBooks(sk);const p=posOf(d,sk);
     if(!books.some(b=>b.key===d.key))books.push(bk(d,sk)),sortBooks(books);
     books.forEach(b=>{b.read=p!=null&&b.pos!=null?b.pos<=p:b.key===d.key});
     B.push({id:'s'+Date.now(),name:d.series_name[0],author,mode:'series',skey:sk,akey:ak,books,ignored:[],new:[],checked:TODAY,added:TODAY});saveB();BADD=false;BRES=[];BQ='';render();return}
+  try{const f=await wdFind(d.title);if(f){const books=await wdBooks(f.sid,author);const me=books.find(b=>b.wd===f.bookQ)||books.find(b=>b.key===d.key);
+    if(me&&books.length>1){books.forEach(b=>{b.read=me.pos!=null&&b.pos!=null?b.pos<=me.pos:(b.year||0)<(me.year||0)||b===me});
+      B.push({id:'s'+Date.now(),name:f.name,author,mode:'wikidata',wsid:f.sid,akey:ak,books,ignored:[],new:[],checked:TODAY,added:TODAY});saveB();BADD=false;BRES=[];BQ='';render();return}}}catch(e){}
   if(!ak)throw new Error('That book has no author listed, so its series can’t be worked out.');
   const books=await authorBooks(ak);if(!books.some(b=>b.key===d.key))books.push(bk(d,null));books.sort((x,y)=>(x.year||9999)-(y.year||9999));
   books.forEach(b=>{b.sel=b.key===d.key});BPICK={name:d.title+' series',author,akey:ak,pickKey:d.key,books};render();
