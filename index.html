@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5a0f24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reel Diary">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Reel Diary</title>
+<meta name="claude:search" content="A personal film tracker that gathers the newest trailers, keeps a watchlist and a diary of films seen with star ratings, shows where each film is streaming or showing in UK cinemas, and lists release dates month by month. Dark velvet-red header with marquee-style lettering and poster grids. Similar in spirit to a trailer browser, a film diary and a where-to-watch guide combined.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a personal hobby app with a night-at-the-pictures mood
+   IDEA a cinema's printed programme: what's on, what's coming, and your own ticket stubs
+   PICTURE the newest trailer drawn large as a lit screen, with the queue of trailers beside it
+   COLOUR velvet red #5a0f24 header band, white or near-black ground, coral #ff4d5e for actions
+   TYPE Big Shoulders Display (marquee lettering) + Inter
+   LAYOUT velvet bar with nav on top; big screen + up-next column on laptop; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130a0d);--ink:light-dark(#1d1014,#f5edef);--mut:light-dark(#6d5a60,#b9a6ac);--card:light-dark(#f6eff1,#1f1216);--line:light-dark(#e6d9dd,#3a252c);--vel:#5a0f24;--vel2:#3d0918;--acc:#ff4d5e;--acc-ink:#fff;--ok:light-dark(#0b7a55,#4fd1a1);--soon:light-dark(#8a4b00,#ffb86b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.top{background:linear-gradient(180deg,var(--vel),var(--vel2));color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:max(12px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 12px max(4vw,16px,env(safe-area-inset-left))}
+.logo{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:32px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;color:#f4dce2}
+nav a.on{background:#fff;color:var(--vel)}
+nav a:hover:not(.on){background:rgba(255,255,255,.12)}
+.sf{margin-left:auto;display:flex;gap:6px}
+.sf input{width:min(220px,46vw);padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-size:16px}
+.sf input::placeholder{color:#e8c5ce}
+.gear{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:9px 14px;font-weight:600;min-height:44px}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.head h1{font-size:clamp(34px,5vw,48px)}
+.lede{color:var(--mut);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;min-height:40px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;background:var(--acc);color:var(--acc-ink);padding:10px 18px;border-radius:10px;font-weight:700;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;margin-bottom:34px}
+.screen{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;color:#fff;box-shadow:0 0 0 1px var(--line),0 30px 60px -30px rgba(90,15,36,.7)}
+.screen img{width:100%;height:100%;object-fit:cover;opacity:.88}
+.screen .cap{position:absolute;inset:auto 0 0 0;padding:60px 22px 20px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;align-items:end;justify-content:space-between;gap:14px}
+.screen h2{font-size:clamp(30px,4vw,48px)}
+.screen .sub{color:#e9dde0}
+.big{position:absolute;inset:0;display:grid;place-items:center;background:transparent;border:0;text-decoration:none}
+.big span,.pl{width:74px;height:74px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.4);transition:transform .2s}
+.big:hover span{transform:scale(1.08)}
+.big svg,.pl svg{width:28px;height:28px;fill:#fff;margin-left:4px}
+.next{display:flex;flex-direction:column;gap:10px}
+.next h3{font-size:24px}
+.ni{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;padding:6px;border-radius:12px;text-decoration:none;background:none;border:0;text-align:left;width:100%}
+.ni:hover{background:var(--card)}
+.ni img,.ni .ph{aspect-ratio:16/9;border-radius:8px;object-fit:cover;width:100%;background:var(--card)}
+.ni b{display:block;line-height:1.25}
+.sub{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px 18px}
+.tc{display:flex;flex-direction:column;gap:8px}
+.thumb{position:relative;display:block;border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--card);width:100%}
+.thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.thumb:hover img{transform:scale(1.04)}
+.thumb .pl{position:absolute;left:12px;bottom:12px;width:44px;height:44px}
+.thumb .pl svg{width:18px;height:18px;margin-left:3px}
+.tm{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.lk{background:none;border:0;padding:0;text-align:left;font-weight:700;font-size:17px;line-height:1.3}
+.lk:hover{text-decoration:underline}
+.want{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px;white-space:nowrap}
+.want.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.pc{display:flex;flex-direction:column;gap:6px}
+.pc .po{border:0;padding:0;background:var(--card);border-radius:10px;overflow:hidden;aspect-ratio:2/3;width:100%}
+.pc .po img{width:100%;height:100%;object-fit:cover}
+.ph{display:grid;place-items:center;color:var(--mut);font-size:13px;padding:8px;text-align:center;height:100%}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.cinema{background:var(--acc);color:#fff}
+.tag.mine{background:var(--ok);color:var(--bg)}
+.tag.soon{color:var(--soon);border:1px solid currentColor;background:none}
+.screen .tag.soon{color:#ffb86b}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row img,.row .ph{width:64px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;background:var(--card)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.stars{color:var(--acc);letter-spacing:2px;white-space:nowrap}
+.cal{display:grid;grid-template-columns:110px minmax(0,1fr);border-top:2px solid var(--ink)}
+.cal>.d{padding:14px 0;border-bottom:1px solid var(--line)}
+.cal>.d b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:40px;line-height:1;display:block}
+.cal>.d span{color:var(--mut);font-size:14px}
+.cal>.d.today b{color:var(--acc)}
+.cal>.f{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.ci{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 0}
+.ci img,.ci .ph{width:44px;aspect-ratio:2/3;border-radius:4px;object-fit:cover;background:var(--card)}
+.ci.mark .lk::after{content:" · on your list";color:var(--acc);font-weight:700;font-size:14px}
+.mnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mnav h2{font-size:34px;min-width:7.5em;text-align:center}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.empty{background:var(--card);border-radius:16px;padding:28px;text-align:center;color:var(--mut)}
+.setup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:20px;padding:clamp(20px,4vw,40px)}
+.setup h1{font-size:clamp(36px,5vw,52px);margin-bottom:12px}
+.setup ol{padding-left:20px}
+.setup li{margin:8px 0}
+.field{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.field label{font-weight:600}
+.field input,.field textarea,.field select{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;width:100%}
+.hint{font-size:14px;color:var(--mut)}
+.load{padding:60px 0;text-align:center;color:var(--mut)}
+.load i{display:block;width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border:1px solid var(--acc);padding:16px;border-radius:12px}
+#ov{position:fixed;inset:0;background:rgba(10,3,6,.72);z-index:20;display:grid;place-items:start center;overflow-y:auto;padding:4vh 12px}
+#ov[hidden]{display:none}
+.sheet{position:relative;background:var(--bg);border-radius:18px;width:min(860px,100%);overflow:hidden;margin-bottom:4vh}
+.sheet.wide{width:min(1100px,100%);background:#000;color:#fff}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:1}
+.vid{aspect-ratio:16/9}
+.vid iframe{width:100%;height:100%;border:0;display:block}
+.pmf{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;margin:0;flex-wrap:wrap}
+.fbd{aspect-ratio:21/8;background:var(--vel) center/cover}
+.fb{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;padding:0 24px 26px;margin-top:-80px;position:relative}
+.fb>img,.fb>.ph{border-radius:10px;aspect-ratio:2/3;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.4);background:var(--card)}
+.fb>.ph{height:auto;align-self:start}
+.fb h2{font-size:clamp(32px,4vw,46px);margin-top:90px}
+.fb h3{font-size:24px;margin:22px 0 8px}
+.meta{color:var(--mut);font-size:15px;margin:6px 0 12px}
+.pv{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px 12px;align-items:center;margin:6px 0}
+.pv>span{font-weight:600;font-size:14px;color:var(--mut)}
+.logos{display:flex;flex-wrap:wrap;gap:6px}
+.logos img{width:40px;height:40px;border-radius:9px}
+.logos img.my{outline:3px solid var(--ok);outline-offset:1px}
+.tl{display:flex;flex-wrap:wrap;gap:8px}
+.rate button{background:none;border:0;font-size:28px;color:var(--line);padding:0 2px;min-width:36px;min-height:44px}
+.rate button.on{color:var(--acc)}
+.seenf{background:var(--card);border-radius:12px;padding:14px;margin-top:12px}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
+.svc label{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px}
+.svc img{width:26px;height:26px;border-radius:6px}
+.set{padding:26px}
+.set h2{font-size:36px}
+.foot{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+.month{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:26px;margin:26px 0 4px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.next h3{grid-column:1/-1}.setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--vel2);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12)}nav a{text-align:center;padding:11px 2px;font-size:14px}main{padding-bottom:40px}.foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}#ov{padding:max(12px,env(safe-area-inset-top)) 8px calc(80px + env(safe-area-inset-bottom))}.fb{padding:0 16px 20px}.set{padding:20px 16px}.sf{margin-left:0;width:100%}.sf input{width:100%;flex:1}.next{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:72px minmax(0,1fr)}.cal>.d b{font-size:32px}.fb{grid-template-columns:minmax(0,1fr);margin-top:-40px}.fb>img,.fb>.ph{width:120px}.fb h2{margin-top:4px}.row{grid-template-columns:52px minmax(0,1fr)}.row img,.row .ph{width:52px}.acts{grid-column:1/-1;justify-content:start}.top{position:static}.screen{aspect-ratio:auto}.screen img,.screen>.ph{aspect-ratio:16/9;height:auto}.screen .cap{position:static;background:#000;padding:12px 14px 14px}.big{inset:0 0 auto 0;aspect-ratio:16/9}.big span{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="logo" href="#trailers"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ff4d5e"/><circle cx="16" cy="16" r="3" fill="#5a0f24"/><circle cx="16" cy="8" r="3.4" fill="#5a0f24"/><circle cx="16" cy="24" r="3.4" fill="#5a0f24"/><circle cx="8" cy="16" r="3.4" fill="#5a0f24"/><circle cx="24" cy="16" r="3.4" fill="#5a0f24"/></svg>Reel Diary</a>
+  <nav id="nav"><a href="#trailers">Trailers</a><a href="#watchlist">My list</a><a href="#calendar">Calendar</a><a href="#cinemas">In cinemas</a></nav>
+  <form class="sf" id="sf"><input id="q" type="search" placeholder="Search films" aria-label="Search films"><button class="gear" type="button" id="gear">Settings</button></form>
+</div></header>
+<main id="main"><div class="load"><i></i>Starting Reel Diary…<p class="hint" style="max-width:520px;margin:14px auto">If this never changes, whatever you opened it with isn’t running the app. That usually happens in a file preview, such as the Claude app, an iPhone or iPad Files preview, or an email preview. Open the file in Chrome, Safari or Firefox on a computer instead.</p></div></main>
+<footer class="foot">Film data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB. Your list and diary are saved in this browser only; use Settings to back them up.</footer>
+<div id="ov" hidden></div>
+<input type="file" id="imp" accept="application/json,.json" hidden>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF_CIN="Odeon | https://www.odeon.co.uk/\nCineworld | https://www.cineworld.co.uk/\nVue | https://www.myvue.com/\nPicturehouse | https://www.picturehouses.com/\nEveryman | https://www.everymancinema.com/\nCurzon | https://www.curzon.com/";
+let S=Object.assign({key:'',town:'',services:[],cinemas:DEF_CIN},LS.get('rd.settings',{}));
+let W=LS.get('rd.watch',{});
+const saveW=()=>LS.set('rd.watch',W);
+const LOCAL=location.protocol==='file:';
+const IMG=(p,s='w342')=>p?`https://image.tmdb.org/t/p/${s}${p}`:'';
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>';
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const TODAY=ymd(new Date());
+const pd=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(s,o={day:'numeric',month:'short',year:'numeric'})=>s?pd(s).toLocaleDateString('en-GB',o):'';
+const ago=iso=>{const n=Math.floor((Date.now()-new Date(iso))/864e5);return n<1?'today':n===1?'yesterday':n<30?n+' days ago':n<60?'a month ago':Math.round(n/30)+' months ago'};
+const yr=d=>(d.release_date||'').slice(0,4);
+
+/* ---------- TMDB ---------- */
+const mem=new Map();
+function api(path,params={}){
+  if(!S.key) return Promise.reject(new Error('nokey'));
+  const u=new URL('https://api.themoviedb.org/3'+path);
+  for(const[k,v] of Object.entries(params)) u.searchParams.set(k,v);
+  const ck=u.toString();
+  if(mem.has(ck)) return mem.get(ck);
+  let ss=null;try{ss=sessionStorage.getItem(ck)}catch(e){}
+  if(ss){const p=Promise.resolve(JSON.parse(ss));mem.set(ck,p);return p}
+  const h={accept:'application/json'};
+  if(S.key.startsWith('eyJ')) h.Authorization='Bearer '+S.key; else u.searchParams.set('api_key',S.key);
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+  const p=fetch(u,{headers:h,signal:ac.signal}).finally(()=>clearTimeout(tm)).catch(()=>{throw new Error('Couldn’t reach TMDB. If you’re viewing this inside the Claude app, download the file and open it in Chrome, Safari or Firefox instead, as the Claude preview blocks outside connections. Otherwise check your internet connection.')}).then(async r=>{
+    if(!r.ok) throw new Error(r.status===401?'TMDB didn’t accept your key. Check it in Settings.':'TMDB answered with error '+r.status+'.');
+    const j=await r.json();try{sessionStorage.setItem(ck,JSON.stringify(j))}catch(e){}return j});
+  mem.set(ck,p);p.catch(()=>mem.delete(ck));
+  return p;
+}
+const detail=id=>api('/movie/'+id,{language:'en-GB',append_to_response:'videos,watch/providers,release_dates,credits',include_video_language:'en,null'});
+async function pool(items,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;try{out[k]=await fn(items[k])}catch(e){out[k]=null}}}));return out}
+function gb(d){const r=(d.release_dates?.results||[]).find(x=>x.iso_3166_1==='GB');const L=r?.release_dates||[];const pick=t=>L.filter(x=>t.includes(x.type)).map(x=>x.release_date.slice(0,10)).sort()[0]||'';return{cinema:pick([3])||pick([2]),digital:pick([4]),disc:pick([5])}}
+const prov=d=>d['watch/providers']?.results?.GB||null;
+const vids=d=>(d.videos?.results||[]).filter(v=>v.site==='YouTube'&&['Trailer','Teaser','Clip','Featurette'].includes(v.type)).sort((a,b)=>b.published_at.localeCompare(a.published_at));
+const trl=d=>vids(d).filter(v=>v.type==='Trailer'||v.type==='Teaser');
+function status(d){
+  const g=gb(d),p=prov(d),mine=new Set(S.services.map(Number)),out=[];
+  const fl=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];
+  const m=fl.filter(x=>mine.has(x.provider_id));
+  const days=g.cinema?(pd(TODAY)-pd(g.cinema))/864e5:null;
+  if(g.cinema&&days<0) out.push({k:'soon',t:'Cinemas '+fmt(g.cinema,{day:'numeric',month:'short'})});
+  else if(g.cinema&&days<=84&&!(g.digital&&g.digital<=TODAY)) out.push({k:'cinema',t:'In cinemas'});
+  if(m.length) out.push({k:'mine',t:'On '+[...new Set(m.map(x=>x.provider_name))].join(', ')});
+  else if(fl.length) out.push({k:'',t:'Streaming on '+fl[0].provider_name+(fl.length>1?' +'+(fl.length-1):'')});
+  else if(p?.rent?.length||p?.buy?.length) out.push({k:'',t:'Rent or buy'});
+  if(g.digital&&g.digital>TODAY) out.push({k:'soon',t:'Digital '+fmt(g.digital,{day:'numeric',month:'short'})});
+  return out;
+}
+const tags=d=>status(d).map(s=>`<span class="tag ${s.k}">${esc(s.t)}</span>`).join('');
+
+/* ---------- small renderers ---------- */
+const wantBtn=f=>{const on=W[f.id]?.status==='want',seen=W[f.id]?.status==='seen';return `<button class="want ${on?'on':''}" data-want="${f.id}" aria-pressed="${on}">${seen?'Seen':on?'On my list':'+ My list'}</button>`};
+const playAttrs=(v,title)=>LOCAL?`href="https://www.youtube.com/watch?v=${encodeURIComponent(v.key)}" target="_blank" rel="noopener"`:`href="#" data-play="${esc(v.key)}" data-title="${esc(title)}"`;
+const ph=t=>`<div class="ph">${esc(t)}</div>`;
+const tcard=({d,v})=>`<article class="tc"><a class="thumb" ${playAttrs(v,d.title)} aria-label="Play trailer for ${esc(d.title)}">${d.backdrop_path?`<img loading="lazy" src="${IMG(d.backdrop_path,'w780')}" alt="">`:ph(d.title)}<span class="pl">${PLAY}</span></a><div class="tm"><div><button class="lk" data-film="${d.id}">${esc(d.title)}</button><div class="sub">${esc(v.type)} · ${ago(v.published_at)}</div><div>${tags(d)}</div></div>${wantBtn(d)}</div></article>`;
+const pcard=(f,extra='')=>`<article class="pc"><button class="po" data-film="${f.id}" aria-label="${esc(f.title)}">${f.poster_path?`<img loading="lazy" src="${IMG(f.poster_path)}" alt="">`:ph(f.title)}</button><button class="lk" data-film="${f.id}">${esc(f.title)}</button><div class="sub">${esc(yr(f))}</div>${extra}${wantBtn(f)}</article>`;
+const loading=t=>`<div class="load"><i></i><span class="prog">${esc(t)}</span></div>`;
+const errBox=e=>e.message==='nokey'?setupHTML():`<div class="err"><b>Something went wrong.</b> ${esc(e.message)} <button class="btn sm ghost" data-retry>Try again</button></div>`;
+function setupHTML(){return `<section class="setup"><div><h1>Set up your film diary</h1><p>Reel Diary uses The Movie Database (TMDB) for films, trailers and UK where-to-watch info. It needs a free personal key, which takes about two minutes.</p><ol><li>Make a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org/signup</a>.</li><li>Open <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a> and request a key for personal use.</li><li>Copy the <b>API Read Access Token</b> (the long one) or the shorter API key, and paste it here.</li></ol></div><form id="keyf"><div class="field"><label for="k1">TMDB key or token</label><input id="k1" autocomplete="off" placeholder="eyJhbGciOi…"></div><div class="field"><label for="t1">Your town or postcode, for showtimes</label><input id="t1" placeholder="e.g. Bristol" value="${esc(S.town)}"></div><button class="btn" type="submit">Start</button><p class="hint">Saved in this browser only.</p></form></section>`}
+const shows=t=>`https://www.google.com/search?q=${encodeURIComponent(t+' showtimes '+(S.town||'near me'))}`;
+const cinemaLinks=()=>S.cinemas.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&/^https?:\/\//.test(x[1]||'')).map(([n,u])=>`<a class="btn sm ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
+
+/* ---------- views ---------- */
+let RV=0,TF='all',WL='want',WF='all';
+const CAL={y:new Date().getFullYear(),m:new Date().getMonth(),type:'cinema'};
+async function vTrailers(el,ok){
+  el.innerHTML=loading('Gathering the newest trailers…');
+  const L=await Promise.all([api('/movie/upcoming',{region:'GB',language:'en-GB',page:1}),api('/movie/upcoming',{region:'GB',language:'en-GB',page:2}),api('/movie/now_playing',{region:'GB',language:'en-GB',page:1})]);
+  const seen=new Set(),films=[];for(const l of L)for(const f of l.results)if(!seen.has(f.id)){seen.add(f.id);films.push(f)}
+  for(const w of Object.values(W))if(w.status==='want'&&!seen.has(w.id)){seen.add(w.id);films.push({id:w.id})}
+  let n=0;const ds=await pool(films,6,async f=>{const d=await detail(f.id);n++;const p=el.querySelector('.prog');if(p)p.textContent=`Checked ${n} of ${films.length} films for trailers`;return d});
+  if(!ok())return;
+  const best=d=>{const t=trl(d).filter(v=>!/ticket|tv spot|spot|sneak|ad\b/i.test(v.name));return t[0]||trl(d)[0]};
+  let feed=ds.filter(Boolean).map(d=>{const v=best(d);return v&&{d,v}}).filter(Boolean).sort((a,b)=>b.v.published_at.localeCompare(a.v.published_at));
+  const st=x=>status(x.d).map(s=>s.k);
+  if(TF==='soon')feed=feed.filter(x=>st(x).includes('soon'));
+  if(TF==='cinema')feed=feed.filter(x=>st(x).includes('cinema'));
+  if(TF==='list')feed=feed.filter(x=>W[x.d.id]);
+  const chips=[['all','All'],['soon','Coming soon'],['cinema','In cinemas'],['list','My list']].map(([k,t])=>`<button class="chip ${TF===k?'on':''}" data-tf="${k}">${t}</button>`).join('');
+  const head=`<div class="head"><div><h1>New trailers</h1><p class="lede">The latest trailers for films out now and coming to UK cinemas, newest first.</p></div><div class="chips">${chips}</div></div>`;
+  if(!feed.length){el.innerHTML=head+`<div class="empty">No trailers match this filter yet.</div>`;return}
+  const hi=Math.max(0,feed.findIndex(x=>x.d.backdrop_path));const h=feed[hi],rest=feed.filter((_,i)=>i!==hi);
+  el.innerHTML=head+`<section class="stage"><div class="screen">${h.d.backdrop_path?`<img src="${IMG(h.d.backdrop_path,'w1280')}" alt="">`:'<div class="ph"></div>'}<a class="big" ${playAttrs(h.v,h.d.title)} aria-label="Play trailer for ${esc(h.d.title)}"><span>${PLAY}</span></a><div class="cap"><div><h2>${esc(h.d.title)}</h2><div class="sub">${esc(h.v.name)} · ${ago(h.v.published_at)}</div><div>${tags(h.d)}</div></div><button class="btn sm" data-film="${h.d.id}">Details</button></div></div><div class="next"><h3>Up next</h3>${rest.slice(0,4).map(({d,v})=>`<a class="ni" ${playAttrs(v,d.title)}>${d.backdrop_path?`<img loading="lazy" src="${IMG(d.backdrop_path,'w300')}" alt="">`:'<div class="ph"></div>'}<span><b>${esc(d.title)}</b><span class="sub">${esc(v.type)} · ${ago(v.published_at)}</span></span></a>`).join('')}</div></section><section class="grid">${rest.slice(4).map(tcard).join('')}</section>`;
+}
+async function vList(el,ok){
+  const all=Object.values(W);
+  const want=all.filter(w=>w.status==='want'),seen=all.filter(w=>w.status==='seen');
+  const thisYear=seen.filter(w=>(w.seenOn||'').startsWith(TODAY.slice(0,4))).length;
+  const tabs=`<div class="chips"><button class="chip ${WL==='want'?'on':''}" data-wl="want">Want to see (${want.length})</button><button class="chip ${WL==='seen'?'on':''}" data-wl="seen">Diary (${seen.length})</button></div>`;
+  const head=`<div class="head"><div><h1>${WL==='want'?'Want to see':'Film diary'}</h1><p class="lede">${want.length} on your list · ${thisYear} seen in ${TODAY.slice(0,4)}</p></div>${tabs}</div>`;
+  if(WL==='seen'){
+    if(!seen.length){el.innerHTML=head+`<div class="empty">Nothing logged yet. Open any film and choose “I’ve seen it” to add it here with a rating.</div>`;return}
+    seen.sort((a,b)=>(b.seenOn||'').localeCompare(a.seenOn||''));
+    let html='',cur='';
+    for(const w of seen){const m=w.seenOn?fmt(w.seenOn,{month:'long',year:'numeric'}):'Undated';if(m!==cur){html+=`<div class="month">${esc(m)}</div>`;cur=m}
+      html+=`<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button> <span class="sub">${esc(w.year||'')}</span><div><span class="stars" aria-label="${w.rating||0} stars">${'★'.repeat(w.rating||0)}${'☆'.repeat(5-(w.rating||0))}</span> <span class="sub">${esc(fmt(w.seenOn))}</span></div>${w.note?`<div class="sub">${esc(w.note)}</div>`:''}</div><div class="acts"><button class="btn sm ghost" data-film="${w.id}">Edit</button></div></div>`}
+    el.innerHTML=head+html;return;
+  }
+  if(!want.length){el.innerHTML=head+`<div class="empty">Your list is empty. Tap “+ My list” on any trailer or poster to start tracking it.</div>`;return}
+  el.innerHTML=head+loading('Checking where your films are showing…');
+  const ds=await pool(want,6,w=>detail(w.id));if(!ok())return;
+  let items=want.map((w,i)=>({w,d:ds[i]}));
+  const ks=x=>x.d?status(x.d).map(s=>s.k):[];
+  const counts={cinema:items.filter(x=>ks(x).includes('cinema')).length,mine:items.filter(x=>ks(x).includes('mine')).length,soon:items.filter(x=>ks(x).includes('soon')).length};
+  if(WF!=='all')items=items.filter(x=>ks(x).includes(WF));
+  items.sort((a,b)=>(b.w.added||'').localeCompare(a.w.added||''));
+  const f=[['all','All'],['cinema',`In cinemas (${counts.cinema})`],['mine',`On my services (${counts.mine})`],['soon',`Coming soon (${counts.soon})`]].map(([k,t])=>`<button class="chip ${WF===k?'on':''}" data-wf="${k}">${t}</button>`).join('');
+  el.innerHTML=head+`<div class="chips" style="margin-bottom:8px">${f}</div>`+(items.length?items.map(({w,d})=>{const v=d&&trl(d)[0];const st=d?status(d):[];return `<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button> <span class="sub">${esc(w.year||'')}</span><div>${d?tags(d):''}</div></div><div class="acts">${v?`<a class="btn sm ghost" ${playAttrs(v,w.title)}>Trailer</a>`:''}${st.some(s=>s.k==='cinema')?`<a class="btn sm" href="${shows(w.title)}" target="_blank" rel="noopener">Showtimes</a>`:''}<button class="btn sm ghost" data-film="${w.id}">Details</button></div></div>`}).join(''):`<div class="empty">Nothing on your list matches this filter.</div>`);
+}
+async function vCal(el,ok){
+  const first=new Date(CAL.y,CAL.m,1),last=new Date(CAL.y,CAL.m+1,0),gte=ymd(first),lte=ymd(last);
+  const title=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const head=`<div class="head"><div><h1>Release calendar</h1><p class="lede">UK release dates. Films on your list are marked.</p></div><div class="chips"><button class="chip ${CAL.type==='cinema'?'on':''}" data-ct="cinema">Cinemas</button><button class="chip ${CAL.type==='digital'?'on':''}" data-ct="digital">Streaming and digital</button><button class="chip" data-ics>Add my list to my calendar</button></div></div><div class="mnav"><button class="btn sm ghost" data-mo="-1" aria-label="Previous month">‹ Prev</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-mo="1" aria-label="Next month">Next ›</button></div>`;
+  el.innerHTML=head+loading('Loading releases…');
+  const rt=CAL.type==='cinema'?'2|3':'4';
+  const P=await Promise.all([1,2,3].map(page=>api('/discover/movie',{region:'GB',language:'en-GB','release_date.gte':gte,'release_date.lte':lte,with_release_type:rt,sort_by:'popularity.desc',include_adult:'false',page}).catch(()=>({results:[]}))));
+  const ids=new Set();for(const p of P)for(const f of p.results)ids.add(f.id);
+  for(const w of Object.values(W))if(w.status==='want')ids.add(w.id);
+  const ds=(await pool([...ids],6,detail)).filter(Boolean);if(!ok())return;
+  const by={};
+  for(const d of ds){const g=gb(d);const dt=CAL.type==='cinema'?g.cinema:g.digital;if(!W[d.id]&&(!d.poster_path||(d.runtime&&d.runtime<40)))continue;if(dt&&dt>=gte&&dt<=lte)(by[dt]=by[dt]||[]).push(d)}
+  const days=Object.keys(by).sort();
+  if(!days.length){el.innerHTML=head+`<div class="empty" style="margin-top:16px">No UK ${CAL.type==='cinema'?'cinema':'digital'} releases listed for ${esc(title)} yet.</div>`;return}
+  el.innerHTML=head+`<div class="cal" style="margin-top:16px">${days.map(dt=>`<div class="d ${dt===TODAY?'today':''}"><b>${pd(dt).getDate()}</b><span>${pd(dt).toLocaleDateString('en-GB',{weekday:'short'})}</span></div><div class="f">${by[dt].sort((a,b)=>(W[b.id]?.status==='want')-(W[a.id]?.status==='want')||b.popularity-a.popularity).map(d=>`<div class="ci ${W[d.id]?.status==='want'?'mark':''}">${d.poster_path?`<img loading="lazy" src="${IMG(d.poster_path,'w92')}" alt="">`:ph('')}<div><button class="lk" data-film="${d.id}">${esc(d.title)}</button><div class="sub">${esc((d.genres||[]).slice(0,2).map(g=>g.name).join(', '))}${d.runtime?' · '+d.runtime+' min':''}</div></div>${wantBtn(d)}</div>`).join('')}</div>`).join('')}</div>`;
+}
+async function vCinemas(el,ok){
+  el.innerHTML=loading('Loading what’s on…');
+  const L=await Promise.all([1,2].map(page=>api('/movie/now_playing',{region:'GB',language:'en-GB',page})));if(!ok())return;
+  const seen=new Set(),films=[];for(const l of L)for(const f of l.results)if(!seen.has(f.id)){seen.add(f.id);films.push(f)}
+  films.sort((a,b)=>b.popularity-a.popularity);
+  el.innerHTML=`<div class="head"><div><h1>In UK cinemas now</h1><p class="lede">Showtimes open a search for ${esc(S.town||'cinemas near you')}. Set your town and favourite cinemas in Settings.</p></div></div><div class="links">${cinemaLinks()}</div><section class="posters">${films.map(f=>pcard(f,`<a class="btn sm" href="${shows(f.title)}" target="_blank" rel="noopener">Showtimes</a>`)).join('')}</section>`;
+}
+let QUERY='';
+async function vSearch(el,ok){
+  if(!QUERY){el.innerHTML=`<div class="empty">Type a film title in the search box above.</div>`;return}
+  el.innerHTML=loading('Searching…');
+  const r=await api('/search/movie',{query:QUERY,region:'GB',language:'en-GB',include_adult:'false'});if(!ok())return;
+  el.innerHTML=`<div class="head"><div><h1>Results for “${esc(QUERY)}”</h1></div></div>`+(r.results.length?`<section class="posters">${r.results.map(f=>pcard(f)).join('')}</section>`:`<div class="empty">No films found.</div>`);
+}
+const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,search:vSearch};
+async function render(){
+  const r=location.hash.slice(1);const v=VIEWS[r]?r:'trailers';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  const el=$('#main'),my=++RV,ok=()=>my===RV;
+  if(!S.key){el.innerHTML=setupHTML();return}
+  try{await VIEWS[v](el,ok)}catch(e){if(ok())el.innerHTML=errBox(e)}
+}
+
+/* ---------- film sheet ---------- */
+const ov=$('#ov');
+function modal(html,cls=''){ov.innerHTML=`<div class="sheet ${cls}" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;ov.hidden=false;document.body.style.overflow='hidden';ov.querySelector('.x').focus()}
+function close(){ov.hidden=true;ov.innerHTML='';document.body.style.overflow=''}
+function openPlayer(key,title){modal(`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="${esc(title)} trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="pmf"><b>${esc(title)}</b><a href="https://www.youtube.com/watch?v=${encodeURIComponent(key)}" target="_blank" rel="noopener">Won’t play? Open on YouTube</a></p>`,'wide')}
+let RATE=0;
+async function openFilm(id){
+  modal(loading('Loading film…'));
+  let d;try{d=await detail(id)}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}
+  const g=gb(d),p=prov(d),mine=new Set(S.services.map(Number)),w=W[id];
+  const dir=(d.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name).join(', ');
+  const cast=(d.credits?.cast||[]).slice(0,5).map(c=>c.name).join(', ');
+  const logos=a=>`<div class="logos">${a.map(x=>`<img src="${IMG(x.logo_path,'w92')}" alt="${esc(x.provider_name)}" title="${esc(x.provider_name)}" class="${mine.has(x.provider_id)?'my':''}">`).join('')}</div>`;
+  const pvRows=p?[['Stream',[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])]],['Rent',p.rent||[]],['Buy',p.buy||[]]].filter(r=>r[1].length).map(([k,a])=>`<span>${k}</span>${logos(a)}`).join(''):'';
+  const st=status(d),inCin=st.some(s=>s.k==='cinema');
+  RATE=w?.rating||0;
+  const seenForm=`<form class="seenf" id="seenf" data-id="${d.id}"><b>Log it in your diary</b><div class="rate" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${n}" class="${n<=RATE?'on':''}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div><div class="field"><label for="sd">Date seen</label><input type="date" id="sd" value="${esc(w?.seenOn||TODAY)}" max="${TODAY}"></div><div class="field"><label for="sn">Note</label><textarea id="sn" rows="2" placeholder="Where you saw it, who with, what you thought">${esc(w?.note||'')}</textarea></div><button class="btn" type="submit">Save to diary</button></form>`;
+  modal(`<div class="fbd" style="${d.backdrop_path?`background-image:url('${IMG(d.backdrop_path,'w1280')}')`:''}"></div><div class="fb">${d.poster_path?`<img src="${IMG(d.poster_path)}" alt="">`:ph(d.title)}<div><h2>${esc(d.title)}</h2><p class="meta">${[yr(d),d.runtime?d.runtime+' min':'',(d.genres||[]).map(x=>x.name).join(', '),dir?'Directed by '+dir:''].filter(Boolean).map(esc).join(' · ')}</p><div>${tags(d)}</div><p>${esc(d.overview)}</p>${cast?`<p class="sub">With ${esc(cast)}</p>`:''}<div class="tl">${wantBtn(d)}<button class="btn sm ghost" data-seenbtn>${w?.status==='seen'?'Edit diary entry':'I’ve seen it'}</button>${w?`<button class="btn sm ghost" data-remove="${d.id}">Remove</button>`:''}</div><div id="seenslot">${w?.status==='seen'?seenForm:''}</div><template id="seentpl">${seenForm}</template>
+  ${vids(d).length?`<h3>Trailers and clips</h3><div class="tl">${vids(d).slice(0,8).map(v=>`<a class="btn sm ${v.type==='Trailer'?'':'ghost'}" ${playAttrs(v,d.title)}>${PLAY.replace('<svg','<svg width="14" height="14" fill="currentColor"')} ${esc(v.name.length>34?v.name.slice(0,32)+'…':v.name)}</a>`).join('')}</div>`:''}
+  <h3>Where to watch in the UK</h3>${pvRows?`<div class="pv">${pvRows}</div><p class="sub">Services you’ve ticked in Settings have a green ring. <a href="${esc(p.link)}" target="_blank" rel="noopener">See prices and links</a> (data from JustWatch).</p>`:`<p class="sub">Not on any UK streaming, rental or purchase service yet.</p>`}
+  <h3>In cinemas</h3>${inCin?`<p>Showing now in UK cinemas.</p><div class="links"><a class="btn" href="${shows(d.title)}" target="_blank" rel="noopener">Find showtimes near ${esc(S.town||'you')}</a>${cinemaLinks()}</div>`:''}<div class="pv"><span>Cinemas</span><div>${g.cinema?esc(fmt(g.cinema)):'No UK date yet'}</div><span>Digital</span><div>${g.digital?esc(fmt(g.digital)):'No date yet'}</div>${g.disc?`<span>Disc</span><div>${esc(fmt(g.disc))}</div>`:''}</div>
+  </div></div>`);
+}
+function entry(d){return W[d.id]||{id:d.id,title:d.title,poster:d.poster_path,year:yr(d),added:TODAY}}
+
+/* ---------- settings ---------- */
+async function openSettings(){
+  modal(`<form class="set" id="setf"><h2>Settings</h2><div class="field"><label for="sk">TMDB key or token</label><input id="sk" type="password" autocomplete="off" value="${esc(S.key)}"><span class="hint">Get one free at themoviedb.org → Settings → API.</span></div><div class="field"><label for="st">Town or postcode for showtimes</label><input id="st" value="${esc(S.town)}" placeholder="e.g. Leeds"></div><div class="field"><label>My streaming services</label><div class="svc" id="svc">${S.key?'Loading UK services…':'Add your key first.'}</div></div><div class="field"><label for="sc">My cinemas, one per line as Name | web address</label><textarea id="sc" rows="5">${esc(S.cinemas)}</textarea></div><div class="tl"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-export>Back up my list</button><button class="btn ghost" type="button" data-import>Restore a backup</button></div>${LOCAL?`<p class="hint">You’ve opened this as a file, so trailers open on YouTube. To play them inside the app, open it through a local web address instead (see the readme).</p>`:''}</form>`);
+  if(!S.key)return;
+  try{const r=await api('/watch/providers/movie',{watch_region:'GB',language:'en-GB'});const box=$('#svc');if(!box)return;
+    const L=r.results.sort((a,b)=>(a.display_priorities?.GB??99)-(b.display_priorities?.GB??99)).slice(0,45);const mine=new Set(S.services.map(Number));
+    box.innerHTML=L.map(x=>`<label><input type="checkbox" value="${x.provider_id}" ${mine.has(x.provider_id)?'checked':''}><img src="${IMG(x.logo_path,'w92')}" alt="">${esc(x.provider_name)}</label>`).join('')}
+  catch(e){const box=$('#svc');if(box)box.textContent='Couldn’t load services: '+e.message}
+}
+function download(name,type,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function makeIcs(){
+  const want=Object.values(W).filter(w=>w.status==='want');
+  const ds=await pool(want,6,w=>detail(w.id));
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ie=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Reel Diary//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Film releases'];let n=0;
+  ds.forEach(d=>{if(!d)return;const g=gb(d);[['in UK cinemas','cinema',g.cinema],['out on digital','digital',g.digital]].forEach(([lab,k,dt])=>{if(!dt||dt<TODAY)return;const nx=new Date(pd(dt));nx.setDate(nx.getDate()+1);L.push('BEGIN:VEVENT',`UID:reeldiary-${d.id}-${k}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${dt.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${ymd(nx).replace(/-/g,'')}`,`SUMMARY:${ie(d.title+' '+lab)}`,`URL:https://www.themoviedb.org/movie/${d.id}`,'END:VEVENT');n++})});
+  L.push('END:VCALENDAR');
+  if(!n){modal(`<div class="set"><h2>No upcoming dates</h2><p>None of the films on your list has a future UK release date yet.</p></div>`);return}
+  download('film-releases.ics','text/calendar',L.join('\r\n'));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,a');if(!t)return;const ds=t.dataset;
+  if(ds.play!==undefined){e.preventDefault();openPlayer(ds.play,ds.title);return}
+  if(ds.film){openFilm(Number(ds.film));return}
+  if(ds.close!==undefined){close();return}
+  if(ds.want){const id=Number(ds.want);let d;try{d=await detail(id)}catch(err){return}
+    if(W[id]?.status==='want')delete W[id];else if(!W[id])W[id]={...entry(d),status:'want'};saveW();
+    document.querySelectorAll(`[data-want="${id}"]`).forEach(b=>{b.outerHTML=wantBtn(d)});
+    if(!ov.hidden&&ov.querySelector('.fb'))openFilm(id);return}
+  if(ds.remove){delete W[Number(ds.remove)];saveW();close();render();return}
+  if(ds.seenbtn!==undefined){const s=$('#seenslot');if(s&&!s.firstChild)s.innerHTML=$('#seentpl').innerHTML;$('#sd')?.focus();return}
+  if(ds.rate){RATE=Number(ds.rate)===RATE?0:Number(ds.rate);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',Number(b.dataset.rate)<=RATE));return}
+  if(ds.tf){TF=ds.tf;render();return}
+  if(ds.wl){WL=ds.wl;render();return}
+  if(ds.wf){WF=ds.wf;render();return}
+  if(ds.ct){CAL.type=ds.ct;render();return}
+  if(ds.mo){CAL.m+=Number(ds.mo);if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}render();return}
+  if(ds.ics!==undefined){t.disabled=true;try{await makeIcs()}finally{t.disabled=false}return}
+  if(ds.retry!==undefined){render();return}
+  if(ds.export!==undefined){download('reel-diary-backup.json','application/json',JSON.stringify({app:'reel-diary',v:1,saved:TODAY,watch:W,settings:{...S,key:''}},null,1));return}
+  if(ds.import!==undefined){$('#imp').click();return}
+});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Reel Diary backup.')}e.target.value=''});
+function alertBox(m){modal(`<div class="set"><p>${esc(m)}</p></div>`)}
+$('#gear').addEventListener('click',openSettings);
+$('#sf').addEventListener('submit',e=>{e.preventDefault();QUERY=$('#q').value.trim();if(location.hash==='#search')render();else location.hash='search'});
+document.addEventListener('submit',e=>{
+  const f=e.target;
+  if(f.id==='keyf'){e.preventDefault();S.key=$('#k1').value.trim();S.town=$('#t1').value.trim();LS.set('rd.settings',S);render()}
+  if(f.id==='setf'){e.preventDefault();S.key=$('#sk').value.trim();S.town=$('#st').value.trim();S.cinemas=$('#sc').value;const boxes=[...document.querySelectorAll('#svc input')];if(boxes.length)S.services=boxes.filter(b=>b.checked).map(b=>Number(b.value));LS.set('rd.settings',S);mem.clear();close();render()}
+  if(f.id==='seenf'){e.preventDefault();const id=Number(f.dataset.id);detail(id).then(d=>{W[id]={...entry(d),status:'seen',seenOn:$('#sd').value||TODAY,rating:RATE,note:$('#sn').value.trim()};saveW();close();render()})}
+});
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
