@@ -139,7 +139,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .fb h2{font-size:clamp(32px,4vw,46px);margin-top:90px}
 .fb h3{font-size:24px;margin:22px 0 8px}
 .meta{color:var(--mut);font-size:15px;margin:6px 0 12px}
-.pv{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px 12px;align-items:center;margin:6px 0}
+.pv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;align-items:center;margin:6px 0}
 .pv>span{font-weight:600;font-size:14px;color:var(--mut)}
 .logos{display:flex;flex-wrap:wrap;gap:6px}
 .logos img{width:40px;height:40px;border-radius:9px}
@@ -223,9 +223,7 @@ function status(d){
   if(g.cinema&&days<0) out.push({k:'soon',t:'Cinemas '+fmt(g.cinema,{day:'numeric',month:'short'})});
   else if(g.cinema&&days<=84&&!(g.digital&&g.digital<=TODAY)) out.push({k:'cinema',t:'In cinemas'});
   if(m.length) out.push({k:'mine',t:'On '+[...new Set(m.map(x=>x.provider_name))].join(', ')});
-  else if(fl.length) out.push({k:'',t:'Streaming on '+fl[0].provider_name+(fl.length>1?' +'+(fl.length-1):'')});
-  else if(p?.rent?.length||p?.buy?.length) out.push({k:'',t:'Rent or buy'});
-  if(g.digital&&g.digital>TODAY) out.push({k:'soon',t:'Digital '+fmt(g.digital,{day:'numeric',month:'short'})});
+  else if(fl.length&&!S.services.length) out.push({k:'',t:'Streaming on '+fl[0].provider_name+(fl.length>1?' +'+(fl.length-1):'')});
   return out;
 }
 const tags=d=>status(d).map(s=>`<span class="tag ${s.k}">${esc(s.t)}</span>`).join('');
@@ -342,14 +340,16 @@ async function openFilm(id){
   const dir=(d.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name).join(', ');
   const cast=(d.credits?.cast||[]).slice(0,5).map(c=>c.name).join(', ');
   const logos=a=>`<div class="logos">${a.map(x=>`<img src="${IMG(x.logo_path,'w92')}" alt="${esc(x.provider_name)}" title="${esc(x.provider_name)}" class="${mine.has(x.provider_id)?'my':''}">`).join('')}</div>`;
-  const pvRows=p?[['Stream',[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])]],['Rent',p.rent||[]],['Buy',p.buy||[]]].filter(r=>r[1].length).map(([k,a])=>`<span>${k}</span>${logos(a)}`).join(''):'';
+  const flAll=p?[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])]:[],flMine=flAll.filter(x=>mine.has(x.provider_id)),flOther=flAll.filter(x=>!mine.has(x.provider_id));
+  const pvRows=flMine.length?`<p class="mine"><b>On your services:</b> ${esc([...new Set(flMine.map(x=>x.provider_name))].join(', '))}</p>`:'';
+  const pvOther=flOther.length?`<p class="sub">${flMine.length?'Also streaming on':S.services.length?'Not on your services. Streaming on':'Streaming on'}:</p>${logos(flOther)}`:'';
   const st=status(d),inCin=st.some(s=>s.k==='cinema');
   RATE=w?.rating||0;
   const seenForm=`<form class="seenf" id="seenf" data-id="${d.id}"><b>Log it in your diary</b><div class="rate" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${n}" class="${n<=RATE?'on':''}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div><div class="field"><label for="sd">Date seen</label><input type="date" id="sd" value="${esc(w?.seenOn||TODAY)}" max="${TODAY}"></div><div class="field"><label for="sn">Note</label><textarea id="sn" rows="2" placeholder="Where you saw it, who with, what you thought">${esc(w?.note||'')}</textarea></div><button class="btn" type="submit">Save to diary</button></form>`;
   modal(`<div class="fbd" style="${d.backdrop_path?`background-image:url('${IMG(d.backdrop_path,'w1280')}')`:''}"></div><div class="fb">${d.poster_path?`<img src="${IMG(d.poster_path)}" alt="">`:ph(d.title)}<div><h2>${esc(d.title)}</h2><p class="meta">${[yr(d),d.runtime?d.runtime+' min':'',(d.genres||[]).map(x=>x.name).join(', '),dir?'Directed by '+dir:''].filter(Boolean).map(esc).join(' · ')}</p><div>${tags(d)}</div><p>${esc(d.overview)}</p>${cast?`<p class="sub">With ${esc(cast)}</p>`:''}<div class="tl">${wantBtn(d)}<button class="btn sm ghost" data-seenbtn>${w?.status==='seen'?'Edit diary entry':'I’ve seen it'}</button>${w?`<button class="btn sm ghost" data-remove="${d.id}">Remove</button>`:''}</div><div id="seenslot">${w?.status==='seen'?seenForm:''}</div><template id="seentpl">${seenForm}</template>
   ${vids(d).length?`<h3>Trailers and clips</h3><div class="tl">${vids(d).slice(0,8).map(v=>`<a class="btn sm ${v.type==='Trailer'?'':'ghost'}" ${playAttrs(v,d.title)}>${PLAY.replace('<svg','<svg width="14" height="14" fill="currentColor"')} ${esc(v.name.length>34?v.name.slice(0,32)+'…':v.name)}</a>`).join('')}</div>`:''}
-  <h3>Where to watch in the UK</h3>${pvRows?`<div class="pv">${pvRows}</div><p class="sub">Services you’ve ticked in Settings have a green ring. <a href="${esc(p.link)}" target="_blank" rel="noopener">See prices and links</a> (data from JustWatch).</p>`:`<p class="sub">Not on any UK streaming, rental or purchase service yet.</p>`}
-  <h3>In cinemas</h3>${S.myName&&g.cinema?`<p class="mine"><b>${esc(S.myName)}:</b> ${g.cinema>TODAY?`expected from <b>${esc(fmt(g.cinema,{weekday:'long',day:'numeric',month:'long'}))}</b>, the UK release date.`:inCin?'likely showing now.':'its UK cinema run has probably ended.'} Big releases open at Odeon and the other chains on the UK date; smaller films may not reach every cinema, so check before you go.</p>${g.cinema>TODAY||inCin?`<div class="links">${myLink('btn')}</div>`:''}`:''}${inCin?`${S.myName?'':'<p>Showing now in UK cinemas.</p>'}<div class="links"><a class="btn" href="${shows(d.title)}" target="_blank" rel="noopener">Find showtimes near ${esc(S.town||'you')}</a>${cinemaLinks()}</div>`:''}<div class="pv"><span>Cinemas</span><div>${g.cinema?esc(fmt(g.cinema)):'No UK date yet'}</div><span>Digital</span><div>${g.digital?esc(fmt(g.digital)):'No date yet'}</div>${g.disc?`<span>Disc</span><div>${esc(fmt(g.disc))}</div>`:''}</div>
+  <h3>Streaming in the UK</h3>${pvRows||pvOther?`${pvRows}${pvOther}<p class="sub">${S.services.length?'':'Tick the services you subscribe to in Settings to see them highlighted. '}<a href="${esc(p.link)}" target="_blank" rel="noopener">Open links</a> (data from JustWatch).</p>`:`<p class="sub">Not on any UK streaming service yet.</p>`}
+  <h3>In cinemas</h3>${S.myName&&g.cinema?`<p class="mine"><b>${esc(S.myName)}:</b> ${g.cinema>TODAY?`expected from <b>${esc(fmt(g.cinema,{weekday:'long',day:'numeric',month:'long'}))}</b>, the UK release date.`:inCin?'likely showing now.':'its UK cinema run has probably ended.'} Big releases open at Odeon and the other chains on the UK date; smaller films may not reach every cinema, so check before you go.</p>${g.cinema>TODAY||inCin?`<div class="links">${myLink('btn')}</div>`:''}`:''}${inCin?`${S.myName?'':'<p>Showing now in UK cinemas.</p>'}<div class="links"><a class="btn" href="${shows(d.title)}" target="_blank" rel="noopener">Find showtimes near ${esc(S.town||'you')}</a>${cinemaLinks()}</div>`:''}<div class="pv"><span>Cinemas</span><div>${g.cinema?esc(fmt(g.cinema)):'No UK date yet'}</div><span>Digital (rent/buy)</span><div>${g.digital?esc(fmt(g.digital)):'No date yet'}</div>${g.disc?`<span>Disc</span><div>${esc(fmt(g.disc))}</div>`:''}</div>
   </div></div>`);
 }
 function entry(d){return W[d.id]||{id:d.id,title:d.title,poster:d.poster_path,year:yr(d),added:TODAY}}
