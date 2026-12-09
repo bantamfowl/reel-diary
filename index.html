@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Reel Diary">
+<meta name="apple-mobile-web-app-title" content="Junkies">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
-<title>Reel Diary</title>
-<meta name="claude:search" content="A personal film tracker that gathers the newest trailers, keeps a watchlist and a diary of films seen with star ratings, shows where each film is streaming or showing in UK cinemas, lists release dates month by month, and tracks book series with the next book to read. Dark velvet-red header with marquee-style lettering and poster grids. Similar in spirit to a trailer browser, a film diary and a where-to-watch guide combined.">
+<title>Junkies</title>
+<meta name="claude:search" content="Junkies, a personal tracker with sections for films (Screen Junkies), books (Page Junkies), games, music and TV. A film tracker that gathers the newest trailers, keeps a watchlist and a diary of films seen with star ratings, shows where each film is streaming or showing in UK cinemas, lists release dates month by month, and tracks book series with the next book to read. Dark velvet-red header with marquee-style lettering and poster grids. Similar in spirit to a trailer browser, a film diary and a where-to-watch guide combined.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -173,20 +173,26 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .sf2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .sf2 input{flex:1 1 220px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
 #bres .ci{grid-template-columns:44px minmax(0,1fr) auto;border-bottom:1px solid var(--line);padding:8px 0}
+.subnav{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:6px;padding:14px max(4vw,16px) 0}
+.subnav[hidden]{display:none}
+.subnav a{text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid var(--line)}
+.subnav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bdg:not(:empty){display:inline-block;margin-left:4px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;line-height:18px;text-align:center}
 .foot{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 .month{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:26px;margin:26px 0 4px}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.next h3{grid-column:1/-1}.setup{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.bs{grid-template-columns:80px minmax(0,1fr)}.bcv img,.bcv .ph{width:80px}.bs h2{font-size:26px}nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--vel2);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12)}nav a{text-align:center;padding:11px 2px;font-size:13px;line-height:1.2}main{padding-bottom:40px}.foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}#ov{padding:max(12px,env(safe-area-inset-top)) 8px calc(80px + env(safe-area-inset-bottom))}.fb{padding:0 16px 20px}.set{padding:20px 16px}.sf{margin-left:0;width:100%}.sf input{width:100%;flex:1}.next{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:72px minmax(0,1fr)}.cal>.d b{font-size:32px}.fb{grid-template-columns:minmax(0,1fr);margin-top:-40px}.fb>img,.fb>.ph{width:120px}.fb h2{margin-top:4px}.row{grid-template-columns:52px minmax(0,1fr)}.row img,.row .ph{width:52px}.acts{grid-column:1/-1;justify-content:start}.top{position:static}.screen{aspect-ratio:auto}.screen img,.screen>.ph{aspect-ratio:16/9;height:auto}.screen .cap{position:static;background:#000;padding:12px 14px 14px}.big{inset:0 0 auto 0;aspect-ratio:16/9}.big span{width:56px;height:56px}}
+@media(max-width:600px){.jk{display:none}.bs{grid-template-columns:80px minmax(0,1fr)}.bcv img,.bcv .ph{width:80px}.bs h2{font-size:26px}nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--vel2);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12)}nav a{text-align:center;padding:11px 2px;font-size:13px;line-height:1.2}main{padding-bottom:40px}.foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}#ov{padding:max(12px,env(safe-area-inset-top)) 8px calc(80px + env(safe-area-inset-bottom))}.fb{padding:0 16px 20px}.set{padding:20px 16px}.sf{margin-left:0;width:100%}.sf input{width:100%;flex:1}.next{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:72px minmax(0,1fr)}.cal>.d b{font-size:32px}.fb{grid-template-columns:minmax(0,1fr);margin-top:-40px}.fb>img,.fb>.ph{width:120px}.fb h2{margin-top:4px}.row{grid-template-columns:52px minmax(0,1fr)}.row img,.row .ph{width:52px}.acts{grid-column:1/-1;justify-content:start}.top{position:static}.screen{aspect-ratio:auto}.screen img,.screen>.ph{aspect-ratio:16/9;height:auto}.screen .cap{position:static;background:#000;padding:12px 14px 14px}.big{inset:0 0 auto 0;aspect-ratio:16/9}.big span{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="bar">
-  <a class="logo" href="#trailers"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ff4d5e"/><circle cx="16" cy="16" r="3" fill="#5a0f24"/><circle cx="16" cy="8" r="3.4" fill="#5a0f24"/><circle cx="16" cy="24" r="3.4" fill="#5a0f24"/><circle cx="8" cy="16" r="3.4" fill="#5a0f24"/><circle cx="24" cy="16" r="3.4" fill="#5a0f24"/></svg>Reel Diary</a>
-  <nav id="nav"><a href="#trailers">Trailers</a><a href="#watchlist">My list</a><a href="#calendar">Calendar</a><a href="#cinemas">Cinemas</a><a href="#books">Books</a></nav>
+  <a class="logo" href="#trailers"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ff4d5e"/><circle cx="16" cy="16" r="3" fill="#5a0f24"/><circle cx="16" cy="8" r="3.4" fill="#5a0f24"/><circle cx="16" cy="24" r="3.4" fill="#5a0f24"/><circle cx="8" cy="16" r="3.4" fill="#5a0f24"/><circle cx="24" cy="16" r="3.4" fill="#5a0f24"/></svg>Junkies</a>
+  <nav id="nav"><a href="#trailers" data-sec="screen">Screen<span class="jk"> Junkies</span></a><a href="#books" data-sec="page">Page<span class="jk"> Junkies</span><span class="bdg" id="bbdg"></span></a><a href="#games" data-sec="game">Game<span class="jk"> Junkies</span></a><a href="#music" data-sec="music">Music<span class="jk"> Junkies</span></a><a href="#tv" data-sec="tv">TV<span class="jk"> Junkies</span></a></nav>
   <form class="sf" id="sf"><input id="q" type="search" placeholder="Search films" aria-label="Search films"><button class="gear" type="button" id="gear">Settings</button></form>
 </div></header>
-<main id="main"><div class="load"><i></i>Starting Reel Diary…<p class="hint" style="max-width:520px;margin:14px auto">If this never changes, whatever you opened it with isn’t running the app. That usually happens in a file preview, such as the Claude app, an iPhone or iPad Files preview, or an email preview. Open the file in Chrome, Safari or Firefox on a computer instead.</p></div></main>
+<div class="subnav" id="subnav"><a href="#trailers">Trailers</a><a href="#watchlist">My list</a><a href="#calendar">Calendar</a><a href="#cinemas">Cinemas</a></div>
+<main id="main"><div class="load"><i></i>Starting Junkies…<p class="hint" style="max-width:520px;margin:14px auto">If this never changes, whatever you opened it with isn’t running the app. That usually happens in a file preview, such as the Claude app, an iPhone or iPad Files preview, or an email preview. Open the file in Chrome, Safari or Firefox on a computer instead.</p></div></main>
 <footer class="foot">Film data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a>. Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB. Your list and diary are saved in this browser only; use Settings to back them up.</footer>
 <div id="ov" hidden></div>
 <input type="file" id="imp" accept="application/json,.json" hidden>
@@ -196,7 +202,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CANSAVE=true;try{localStorage.setItem('rd.t','1');CANSAVE=localStorage.getItem('rd.t')==='1';localStorage.removeItem('rd.t')}catch(e){CANSAVE=false}
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){CANSAVE=false;warn()}}};
-function warn(){if(CANSAVE||document.getElementById('nosave'))return;const b=document.createElement('div');b.id='nosave';b.className='err';b.style.cssText='margin:12px max(4vw,16px)';b.innerHTML='<b>This browser isn’t letting Reel Diary save anything</b>, so your key and list vanish when the page reloads. On iPhone: open the Settings app, go to Apps, then Safari, and turn off <b>Block All Cookies</b>. Also make sure the Safari tab isn’t a Private one. Then reload.';document.querySelector('.top').after(b)}
+function warn(){if(CANSAVE||document.getElementById('nosave'))return;const b=document.createElement('div');b.id='nosave';b.className='err';b.style.cssText='margin:12px max(4vw,16px)';b.innerHTML='<b>This browser isn’t letting Junkies save anything</b>, so your key and list vanish when the page reloads. On iPhone: open the Settings app, go to Apps, then Safari, and turn off <b>Block All Cookies</b>. Also make sure the Safari tab isn’t a Private one. Then reload.';document.querySelector('.top').after(b)}
 const DEF_CIN="Odeon | https://www.odeon.co.uk/\nCineworld | https://www.cineworld.co.uk/\nVue | https://www.myvue.com/\nPicturehouse | https://www.picturehouses.com/\nEveryman | https://www.everymancinema.com/\nCurzon | https://www.curzon.com/";
 let S=Object.assign({key:'',town:'',services:[],cinemas:DEF_CIN,myName:'',myUrl:''},LS.get('rd.settings',{}));
 let W=LS.get('rd.watch',{});
@@ -257,7 +263,7 @@ const tcard=({d,v})=>`<article class="tc"><a class="thumb" ${playAttrs(v,d.title
 const pcard=(f,extra='')=>`<article class="pc"><button class="po" data-film="${f.id}" aria-label="${esc(f.title)}">${f.poster_path?`<img loading="lazy" src="${IMG(f.poster_path)}" alt="">`:ph(f.title)}</button><button class="lk" data-film="${f.id}">${esc(f.title)}</button><div class="sub">${esc(yr(f))}</div>${extra}${wantBtn(f)}</article>`;
 const loading=t=>`<div class="load"><i></i><span class="prog">${esc(t)}</span></div>`;
 const errBox=e=>e.message==='nokey'?setupHTML():`<div class="err"><b>Something went wrong.</b> ${esc(e.message)} <button class="btn sm ghost" data-retry>Try again</button></div>`;
-function setupHTML(){return `<section class="setup"><div><h1>Set up your film diary</h1><p>Reel Diary uses The Movie Database (TMDB) for films, trailers and UK where-to-watch info. It needs a free personal key, which takes about two minutes.</p><ol><li>Make a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org/signup</a>.</li><li>Open <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a> and request a key for personal use.</li><li>Copy the <b>API Read Access Token</b> (the long one) or the shorter API key, and paste it here.</li></ol></div><form id="keyf"><div class="field"><label for="k1">TMDB key or token</label><input id="k1" autocomplete="off" placeholder="eyJhbGciOi…"></div><div class="field"><label for="t1">Your town or postcode, for showtimes</label><input id="t1" placeholder="e.g. Bristol" value="${esc(S.town)}"></div><button class="btn" type="submit">Start</button><p class="hint">Saved in this browser only.</p></form></section>`}
+function setupHTML(){return `<section class="setup"><div><h1>Set up your film diary</h1><p>Screen Junkies uses The Movie Database (TMDB) for films, trailers and UK where-to-watch info. It needs a free personal key, which takes about two minutes.</p><ol><li>Make a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org/signup</a>.</li><li>Open <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a> and request a key for personal use.</li><li>Copy the <b>API Read Access Token</b> (the long one) or the shorter API key, and paste it here.</li></ol></div><form id="keyf"><div class="field"><label for="k1">TMDB key or token</label><input id="k1" autocomplete="off" placeholder="eyJhbGciOi…"></div><div class="field"><label for="t1">Your town or postcode, for showtimes</label><input id="t1" placeholder="e.g. Bristol" value="${esc(S.town)}"></div><button class="btn" type="submit">Start</button><p class="hint">Saved in this browser only.</p></form></section>`}
 const myLink=(cls='btn sm')=>S.myName&&/^https?:\/\//.test(S.myUrl)?`<a class="${cls}" href="${esc(S.myUrl)}" target="_blank" rel="noopener">Times at ${esc(S.myName)}</a>`:'';
 const shows=t=>`https://www.google.com/search?q=${encodeURIComponent(t+' showtimes '+(S.town||'near me'))}`;
 const cinemaLinks=()=>S.cinemas.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&/^https?:\/\//.test(x[1]||'')).map(([n,u])=>`<a class="btn sm ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
@@ -352,7 +358,7 @@ const isEng=d=>!d.language||d.language.includes('eng');
 async function seriesBooks(sk){const r=await ol('series_key:'+sk,'&limit=200');const seen=new Set();return sortBooks(r.docs.filter(d=>!seen.has(d.key)&&seen.add(d.key)).map(d=>bk(d,sk)).filter(b=>b.pos!==null))}
 async function authorBooks(ak){const r=await ol('author_key:'+ak,'&sort=old&limit=300');const seen=new Set();return r.docs.filter(isEng).filter(d=>{const t=d.title.toLowerCase().trim();if(seen.has(t))return false;seen.add(t);return true}).map(d=>bk(d,null))}
 const nextOf=s=>s.books.find(b=>!b.read);
-function badge(){const n=B.reduce((a,s)=>a+(s.new||[]).length,0);const a=document.querySelector('#nav a[href="#books"]');if(a)a.textContent=n?`Books (${n})`:'Books'}
+function badge(){const n=B.reduce((a,s)=>a+(s.new||[]).length,0);const a=document.getElementById('bbdg');if(a)a.textContent=n?String(n):''}
 async function checkSeries(s){
   let cand=[];
   if(s.mode==='series')cand=(await seriesBooks(s.skey));
@@ -377,7 +383,7 @@ function addPanel(){
 }
 async function vBooks(el,ok){
   const waiting=B.reduce((a,s)=>a+(nextOf(s)?1:0),0);
-  el.innerHTML=`<div class="head"><div><h1>Book series</h1><p class="lede">${B.length?`${B.length} series · ${waiting} with a next book waiting`:'Add a book you’ve read and Reel Diary works out the rest of its series.'}</p></div><div class="chips">${BADD?'':'<button class="btn" data-badd>Add a series</button>'}</div></div>${BADD?addPanel():''}${B.length?`<section class="bgrid">${B.map(bookCard).join('')}</section>`:BADD?'':`<div class="empty">No series yet. Tap “Add a series”, search for a book you’ve read, and tap “I’ve read this”.</div>`}`;
+  el.innerHTML=`<div class="head"><div><h1>Book series</h1><p class="lede">${B.length?`${B.length} series · ${waiting} with a next book waiting`:'Add a book you’ve read and Page Junkies works out the rest of its series.'}</p></div><div class="chips">${BADD?'':'<button class="btn" data-badd>Add a series</button>'}</div></div>${BADD?addPanel():''}${B.length?`<section class="bgrid">${B.map(bookCard).join('')}</section>`:BADD?'':`<div class="empty">No series yet. Tap “Add a series”, search for a book you’ve read, and tap “I’ve read this”.</div>`}`;
   if(!BADD&&!el.dataset.bchecking){const due=B.filter(s=>!s.checked||(pd(TODAY)-pd(s.checked))/864e5>=7);if(due.length){el.dataset.bchecking='1';let found=0;for(const s of due){try{found+=await checkSeries(s)}catch(e){}}delete el.dataset.bchecking;if(found&&ok())render()}}
 }
 async function pickBook(d){
@@ -390,12 +396,20 @@ async function pickBook(d){
   const books=await authorBooks(ak);if(!books.some(b=>b.key===d.key))books.push(bk(d,null));books.sort((x,y)=>(x.year||9999)-(y.year||9999));
   books.forEach(b=>{b.sel=b.key===d.key});BPICK={name:d.title+' series',author,akey:ak,pickKey:d.key,books};render();
 }
-const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,books:vBooks,search:vSearch};
+const soon=(name,what)=>async el=>{el.innerHTML=`<div class="head"><div><h1>${name}</h1><p class="lede">Coming soon.</p></div></div><div class="empty" style="text-align:left"><p><b>What this section will do:</b> ${what}</p><p>Tell me in the chat which of these sections you’d like built next.</p></div>`};
+const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,search:vSearch,books:vBooks,
+  games:soon('Game Junkies','track games you want to play, see trailers and release dates, and which of your platforms or subscriptions (such as Game Pass or PlayStation Plus) have them.'),
+  music:soon('Music Junkies','follow your favourite artists, get told about new albums and singles, and keep a list of albums to listen to.'),
+  tv:soon('TV Junkies','track the shows you watch, see when new episodes and seasons air in the UK, which of your streaming services has them, and the trailers for new seasons.')};
+const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',music:'music',tv:'tv'};
 async function render(){
   const r=location.hash.slice(1);const v=VIEWS[r]?r:'trailers';
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  const sec=SEC[v]||'screen';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.sec===sec));
+  $('#subnav').hidden=sec!=='screen';document.querySelectorAll('#subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  document.title=({screen:'Screen Junkies',page:'Page Junkies',game:'Game Junkies',music:'Music Junkies',tv:'TV Junkies'})[sec];
   const el=$('#main'),my=++RV,ok=()=>my===RV;
-  if(!S.key&&v!=='books'){el.innerHTML=setupHTML();return}
+  if(!S.key&&SEC[v]==='screen'){el.innerHTML=setupHTML();return}
   try{await VIEWS[v](el,ok)}catch(e){if(ok())el.innerHTML=errBox(e)}
 }
 
@@ -483,7 +497,7 @@ document.addEventListener('click',async e=>{
   if(ds.export!==undefined){download('reel-diary-backup.json','application/json',JSON.stringify({app:'reel-diary',v:1,saved:TODAY,watch:W,books:B,settings:{...S,key:''}},null,1));return}
   if(ds.import!==undefined){$('#imp').click();return}
 });
-$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();if(Array.isArray(j.books)){const ids=new Set(B.map(s=>s.id));B=[...B,...j.books.filter(s=>!ids.has(s.id))];saveB()}if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Reel Diary backup.')}e.target.value=''});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();if(Array.isArray(j.books)){const ids=new Set(B.map(s=>s.id));B=[...B,...j.books.filter(s=>!ids.has(s.id))];saveB()}if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Junkies backup.')}e.target.value=''});
 function alertBox(m){modal(`<div class="set"><p>${esc(m)}</p></div>`)}
 $('#gear').addEventListener('click',openSettings);
 $('#sf').addEventListener('submit',e=>{e.preventDefault();QUERY=$('#q').value.trim();if(location.hash==='#search')render();else location.hash='search'});
