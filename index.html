@@ -253,6 +253,10 @@ img.box{object-fit:contain!important;background:var(--card)}.fb>img.box{aspect-r
 [data-tadd="1"],[data-madd="1"],[data-gadd="1"],[data-cadd$="|1"],button[data-badd]{display:none!important}
 .epnav{justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 li.brow:has(.mpk){flex-wrap:wrap}.mpk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;margin-top:6px}.mpk .chip{min-height:32px;padding:4px 10px;font-size:13px}.arth{margin-bottom:-10px}.arth>img{width:160px;aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}.arcv .cov{width:160px;display:block;border-radius:12px;overflow:hidden}
+@media(max-width:600px){.lic{width:30px;height:30px;background:none;color:#ff8a96}.lic .ic{width:24px;height:24px}.logo{font-size:28px;gap:6px}.gear,.calb{width:40px;height:40px;padding:8px}}
+.mnav .btn[data-mo]{width:40px;height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1;flex:none}.mnav h2{text-align:left}.calv.inl{margin:0;flex:none}.calv .chip{min-height:36px;padding:6px 10px}.calv .chip .ic{width:18px;height:18px;display:block}.mnav{margin-bottom:10px}
+.cal .aic{width:24px;height:24px;background:none;color:var(--mut)}.cal .aic .ic{width:16px;height:16px}
+@media(max-width:600px){.mnav h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -416,7 +420,7 @@ async function vCal(el,ok){
   const first=new Date(CAL.y,CAL.m,1),last=new Date(CAL.y,CAL.m+1,0),gte=ymd(first),lte=ymd(last);
   const title=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   if(!showDig())CAL.type='cinema';
-  const head=`<div class="head"><div><h1>Release calendar</h1><p class="lede">UK release dates. Films on your list are marked.</p></div><div class="chips">${showDig()?`<button class="chip ${CAL.type==='cinema'?'on':''}" data-ct="cinema">Cinemas</button>`:''}${showDig()?`<button class="chip ${CAL.type==='digital'?'on':''}" data-ct="digital">Rent or buy online</button>`:''}</div></div><div class="mnav"><button class="btn sm ghost" data-mo="-1" aria-label="Previous month">‹ Prev</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-mo="1" aria-label="Next month">Next ›</button></div>`;
+  const head=`<div class="head"><div><h1>Release calendar</h1><p class="lede">UK release dates. Films on your list are marked.</p></div><div class="chips">${showDig()?`<button class="chip ${CAL.type==='cinema'?'on':''}" data-ct="cinema">Cinemas</button>`:''}${showDig()?`<button class="chip ${CAL.type==='digital'?'on':''}" data-ct="digital">Rent or buy online</button>`:''}</div></div><div class="mnav"><button class="btn sm ghost" data-mo="-1" aria-label="Previous month">‹</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-mo="1" aria-label="Next month">›</button></div>`;
   el.innerHTML=head+loading('Loading releases…');
   const rt=CAL.type==='cinema'?'2|3':'4';
   const P=await Promise.all([1,2,3].map(page=>api('/discover/movie',{region:'GB',language:'en-GB','release_date.gte':gte,'release_date.lte':lte,with_release_type:rt,sort_by:'popularity.desc',include_adult:'false',page}).catch(()=>({results:[]}))));
@@ -780,8 +784,8 @@ const bigImg=u=>String(u||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/').replace(/\/
 function calDecks(){document.querySelectorAll('#main .cal:not([data-deck])').forEach(cal=>{cal.dataset.deck='1';
   const items=[];let day='';for(const c of cal.children){if(c.classList.contains('d'))day=c.dataset.day||'';else if(c.classList.contains('f'))for(const ci of c.querySelectorAll(':scope>.ci'))items.push({day:c.previousElementSibling,ci})}
   if(!items.length)return;
-  const bar=document.createElement('div');bar.className='calv';bar.innerHTML=`<div class="seg" role="group" aria-label="Calendar view"><button class="chip ${CALV==='list'?'on':''}" data-calv="list">Month list</button><button class="chip ${CALV==='flip'?'on':''}" data-calv="flip">Flip through</button></div>`;
-  cal.before(bar);
+  const bar=document.createElement('div');bar.className='calv';bar.innerHTML=`<div class="seg" role="group" aria-label="Calendar view"><button class="chip ${CALV==='list'?'on':''}" data-calv="list" aria-label="Month list" title="Month list"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="chip ${CALV==='flip'?'on':''}" data-calv="flip" aria-label="Flip through" title="Flip through"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v10M21 7v10"/></svg></button></div>`;
+  {const mn=cal.parentElement?.querySelector('.mnav');if(mn&&!mn.querySelector('.calv')){bar.classList.add('inl');mn.append(bar)}else cal.before(bar)}
   const deck=document.createElement('div');deck.className='deckw';
   const cards=items.map(({day,ci},i)=>{const img=ci.querySelector(':scope>img');const lk=ci.querySelector('.lk');const sub=ci.querySelector('.sub');const act=[...ci.children].slice(2).filter(x=>!x.classList.contains('aic')||x.classList.contains('sm'));
     const dn=day?.querySelector('b')?.textContent||'',dw=day?.querySelector('span')?.textContent||'';const mon=(document.querySelector('#main .mnav h2')?.textContent||'').split(' ')[0];
@@ -830,7 +834,7 @@ async function tvMarkUpTo(id,n,e){const d=await tvD(id);const sh=TV.find(x=>x.id
 /* ---------- shared calendars ---------- */
 const CALS={tv:{y:new Date().getFullYear(),m:new Date().getMonth()},all:{y:new Date().getFullYear(),m:new Date().getMonth()}};
 const monthRange=c=>{const f=new Date(c.y,c.m,1),l=new Date(c.y,c.m+1,0);return{gte:ymd(f),lte:ymd(l),title:f.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}};
-const calHead=(h1,lede,chips,key,title)=>`<div class="head"><div><h1>${h1}</h1><p class="lede">${lede}</p></div>${chips?`<div class="chips">${chips}</div>`:''}</div><div class="mnav"><button class="btn sm ghost" data-cmo="${key}|-1" aria-label="Previous month">‹ Prev</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-cmo="${key}|1" aria-label="Next month">Next ›</button></div>`;
+const calHead=(h1,lede,chips,key,title)=>`<div class="head"><div><h1>${h1}</h1><p class="lede">${lede}</p></div>${chips?`<div class="chips">${chips}</div>`:''}</div><div class="mnav"><button class="btn sm ghost" data-cmo="${key}|-1" aria-label="Previous month">‹</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-cmo="${key}|1" aria-label="Next month">›</button></div>`;
 const calBody=(by,row)=>{const days=Object.keys(by).sort();return `<div class="cal" style="margin-top:16px">${days.map(dt=>`<div class="d ${dt===TODAY?'today':''}"><b>${pd(dt).getDate()}</b><span>${pd(dt).toLocaleDateString('en-GB',{weekday:'short'})}</span></div><div class="f">${by[dt].map(row).join('')}</div>`).join('')}</div>`};
 async function tvMonthEps(shows,gte,lte){const out=[];await pool(shows,5,async sh=>{const d=await tvD(sh.id);const ns=new Set();const l=d.last_episode_to_air,n=d.next_episode_to_air;if(l)ns.add(l.season_number);if(n)ns.add(n.season_number);for(const s of ns){if(!s)continue;let S2;try{S2=await tvS(sh.id,s)}catch(e){continue}for(const ep of S2.episodes||[])if(ep.air_date&&ep.air_date>=gte&&ep.air_date<=lte)out.push({sh,d,ep})}});return out}
 async function tvCal(el,ok){const c=CALS.tv,{gte,lte,title}=monthRange(c);
@@ -1088,7 +1092,7 @@ async function vGCal(el,ok){
   if(!S.rawg){el.innerHTML=rawgSetup();return}
   const C=GST.cal,first=new Date(C.y,C.m,1),last=new Date(C.y,C.m+1,0),gte=ymd(first),lte=ymd(last);
   const title=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-  const head=`<div class="head"><div><h1>Release calendar</h1><p class="lede">Game release dates${(S.plats||[]).length?' on your platforms':''}. Games on your wishlist are marked.</p></div></div><div class="mnav"><button class="btn sm ghost" data-gmo="-1" aria-label="Previous month">‹ Prev</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-gmo="1" aria-label="Next month">Next ›</button></div>`;
+  const head=`<div class="head"><div><h1>Release calendar</h1><p class="lede">Game release dates${(S.plats||[]).length?' on your platforms':''}. Games on your wishlist are marked.</p></div></div><div class="mnav"><button class="btn sm ghost" data-gmo="-1" aria-label="Previous month">‹</button><h2>${esc(title)}</h2><button class="btn sm ghost" data-gmo="1" aria-label="Next month">›</button></div>`;
   el.innerHTML=head+loading('Loading releases…');
   const plat=(S.plats||[]).length?{parent_platforms:S.plats.join(',')}:{};
   const P=await Promise.all([1,2].map(page=>rawg('/games',{dates:`${gte},${lte}`,ordering:'-added',page_size:40,page,...plat}).catch(()=>({results:[]}))));if(!ok())return;
@@ -1158,7 +1162,7 @@ async function render(){
   const[r,sub0]=location.hash.slice(1).split('/');const v=VIEWS[r]?r:'watchlist';const sub=sub0||'';SUBSET[v]?.(sub);
   const sec=SEC[v]||'screen';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.sec===sec));
-  const SB=subsFor(sec),sn=$('#subnav');sn.hidden=!SB;if(SB){sn.innerHTML=SB.map(([r,l])=>`<a href="#${r}">${l}</a>`).join('');const cur='#'+v+(v==='books'?'/'+BTAB:v==='tv'&&!sub?'/'+TST.tab:sub?'/'+sub:'');sn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===cur))}$('#main').classList.toggle('ml',!!SB&&!!sn.querySelector('a.on')&&sn.querySelector('a')===sn.querySelector('a.on'));
+  const SB=subsFor(sec),sn=$('#subnav');sn.hidden=!SB;if(SB){sn.innerHTML=SB.map(([r,l])=>`<a href="#${r}">${l}</a>`).join('');const cur='#'+v+(v==='books'?'/'+BTAB:v==='tv'&&!sub?'/'+TST.tab:sub?'/'+sub:'');sn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===cur))}$('#main').classList.toggle('ml',!!SB&&!!sn.querySelector('a.on'));
   const nm=({screen:'Film Junkies',page:'Page Junkies',game:'Game Junkies',music:'Music Junkies',tv:'TV Junkies',table:'Tabletop Junkies',rpg:'RPG Junkies',all:'Calendar'})[sec];
   document.title=nm+' · Junkie Monkey';fabSync();$('#brand').textContent=nm;const ic=sec==='all'?$('#calb .ic'):document.querySelector(`#nav a[data-sec="${sec}"] .ic`);if(ic)$('#brandIcon').innerHTML=ic.outerHTML;$('.logo').setAttribute('href',$('#nav a.on')?.getAttribute('href')||'#watchlist');$('#sf').hidden=sec==='all';$('#q').placeholder=SPH[sec]||'Search';$('#q').setAttribute('aria-label',SPH[sec]||'Search');
   const el=$('#main'),my=++RV,ok=()=>my===RV;
