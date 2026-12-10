@@ -98,6 +98,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .pc{display:flex;flex-direction:column;gap:6px}
 .pc .po{border:0;padding:0;background:var(--card);border-radius:10px;overflow:hidden;aspect-ratio:2/3;width:100%}
 .pc .po img{width:100%;height:100%;object-fit:cover}
+.cal[hidden],.deckw[hidden]{display:none!important}.calv{display:flex;justify-content:flex-end;margin:14px 0 -4px}.deckw{margin-top:16px}.dnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;scrollbar-width:thin;outline:0;-webkit-overflow-scrolling:touch}.dcard{flex:0 0 min(78vw,320px);scroll-snap-align:center;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.dcard.mark{box-shadow:0 0 0 3px var(--acc)}.dpo{position:relative;aspect-ratio:2/3;background:var(--bg);display:block;width:100%;border:0;padding:0}.dpo img{width:100%;height:100%;object-fit:cover;display:block}.dpo .ph{width:100%;height:100%;display:grid;place-items:center;opacity:.5}.dpo .ph svg{width:64px;height:64px}.ddate{position:absolute;left:10px;top:10px;background:rgba(15,8,10,.85);color:#fff;border-radius:12px;padding:6px 10px;font-size:12px;text-align:center;line-height:1.1}.ddate b{display:block;font-size:22px;font-family:'Big Shoulders Display',sans-serif}.dmark{position:absolute;right:10px;top:10px;background:var(--acc);color:#fff;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:600}.dinfo{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px}.dinfo .lk{font-size:1.05rem;font-weight:700;text-align:left}.dact{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .stbox{background:var(--card);border-radius:14px;padding:16px;margin:8px 0 22px}.stbox h2{margin:0 0 10px}.strow{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.strow .po{width:64px}.sttimes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;height:auto;padding-top:6px;padding-bottom:6px}.stt small{font-weight:400;font-size:11px;opacity:.75}
 .po{position:relative}.scb{position:absolute;left:6px;bottom:6px;background:rgba(15,8,10,.82);color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;padding:5px 7px;border-radius:999px;pointer-events:none;white-space:nowrap}.scb.fresh{background:rgba(150,20,30,.9)}
 .ph{display:grid;place-items:center;color:var(--mut);font-size:13px;padding:8px;text-align:center;height:100%}
@@ -671,6 +672,30 @@ async function scOne(b){if(!S.omdb||!b.isConnected)return;const f=b.dataset.film
   const rt=(j?.Ratings||[]).find(r=>r.Source==='Rotten Tomatoes')?.Value,n=rt?parseInt(rt):null,im=j?.imdbRating&&j.imdbRating!=='N/A'?j.imdbRating:null;if(n==null&&!im)return;
   if(b.querySelector('.scb'))return;b.insertAdjacentHTML('beforeend',n!=null?`<span class="scb ${n>=60?'fresh':'rotten'}" title="Rotten Tomatoes">${n>=60?'🍅':'🟢'} ${n}%</span>`:`<span class="scb" title="IMDb rating">★ ${esc(im)}</span>`)}
 function scScan(){if(!S.omdb||!scIO)return;document.querySelectorAll('.po[data-film]:not([data-sc]),.po[data-show]:not([data-sc])').forEach(b=>{b.dataset.sc='1';scIO.observe(b)})}
+/*calflip*/
+/* ---------- flip-through view for every calendar: built from the rendered month list ---------- */
+let CALV=LS.get('rd.calview','list');
+const bigImg=u=>String(u||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/').replace(/\/media\/resize\/\d+\//,'/media/resize/640/').replace(/\/front-\d+$/,'/front-500');
+function calDecks(){document.querySelectorAll('#main .cal:not([data-deck])').forEach(cal=>{cal.dataset.deck='1';
+  const items=[];let day='';for(const c of cal.children){if(c.classList.contains('d'))day=c.dataset.day||'';else if(c.classList.contains('f'))for(const ci of c.querySelectorAll(':scope>.ci'))items.push({day:c.previousElementSibling,ci})}
+  if(!items.length)return;
+  const bar=document.createElement('div');bar.className='calv';bar.innerHTML=`<div class="seg" role="group" aria-label="Calendar view"><button class="chip ${CALV==='list'?'on':''}" data-calv="list">Month list</button><button class="chip ${CALV==='flip'?'on':''}" data-calv="flip">Flip through</button></div>`;
+  cal.before(bar);
+  const deck=document.createElement('div');deck.className='deckw';
+  const cards=items.map(({day,ci},i)=>{const img=ci.querySelector(':scope>img');const lk=ci.querySelector('.lk');const sub=ci.querySelector('.sub');const act=[...ci.children].slice(2).filter(x=>!x.classList.contains('aic')||x.classList.contains('sm'));
+    const dn=day?.querySelector('b')?.textContent||'',dw=day?.querySelector('span')?.textContent||'';const mon=(document.querySelector('#main .mnav h2')?.textContent||'').split(' ')[0];
+    const at=lk?[...lk.attributes].filter(a=>a.name.startsWith('data-')||a.name==='href').map(a=>`${a.name}="${esc(a.value)}"`).join(' '):'',tag=lk?.tagName==='A'?'a':'button';
+    return `<article class="dcard ${ci.classList.contains('mark')?'mark':''}" data-i="${i}"><${tag} class="dpo" ${at} aria-label="${esc(lk?.textContent||'')}">${img?`<img loading="lazy" src="${esc(bigImg(img.getAttribute('src')))}" alt="">`:`<div class="ph">${ci.querySelector('.aic')?.innerHTML||''}</div>`}<span class="ddate"><b>${esc(dn)}</b>${esc(dw)} ${esc(mon.slice(0,3))}</span>${ci.classList.contains('mark')?'<span class="dmark">On your list</span>':''}</${tag}><div class="dinfo">${lk?lk.outerHTML:''}${sub?sub.outerHTML:''}<div class="dact">${act.map(x=>x.outerHTML).join('')}</div></div></article>`});
+  const curT=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}),isCur=(document.querySelector('#main .mnav h2')?.textContent||'')===curT;
+  const start=isCur?Math.max(0,items.findIndex(({day})=>+(day?.querySelector('b')?.textContent||0)>=new Date().getDate())):0;
+  deck.innerHTML=`<div class="dnav"><button class="btn sm ghost" data-dk="-1" aria-label="Previous">‹</button><span class="sub dcount">1 / ${cards.length}</span><button class="btn sm ghost" data-dk="1" aria-label="Next">›</button></div><div class="deck" tabindex="0">${cards.join('')}</div>`;
+  cal.after(deck);const sc=deck.querySelector('.deck');
+  sc.addEventListener('scroll',()=>{const w=sc.firstElementChild?.getBoundingClientRect().width||1;const i=Math.round(sc.scrollLeft/(w+16));deck.querySelector('.dcount').textContent=`${Math.min(i+1,cards.length)} / ${cards.length}`},{passive:true});
+  sc.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();deckStep(sc,e.key==='ArrowRight'?1:-1)}});
+  deck.dataset.start=start;calApply()})}
+function deckStep(sc,d){const w=sc.firstElementChild?.getBoundingClientRect().width||300;sc.scrollBy({left:d*(w+16),behavior:'smooth'})}
+function calApply(){document.querySelectorAll('#main .cal[data-deck]').forEach(cal=>{const deck=cal.nextElementSibling;if(!deck?.classList.contains('deckw'))return;cal.hidden=CALV==='flip';deck.hidden=CALV!=='flip';if(!deck.hidden&&deck.dataset.start>0){const st=+deck.dataset.start;deck.dataset.start=0;requestAnimationFrame(()=>{const sc=deck.querySelector('.deck'),w=sc.firstElementChild?.getBoundingClientRect().width;if(w)sc.scrollLeft=st*(w+16)})}});document.querySelectorAll('[data-calv]').forEach(b=>b.classList.toggle('on',b.dataset.calv===CALV))}
+let dkT=null;new MutationObserver(()=>{clearTimeout(dkT);dkT=setTimeout(calDecks,60)}).observe(document.getElementById('main'),{childList:true,subtree:true});
 let scT=null;new MutationObserver(()=>{clearTimeout(scT);scT=setTimeout(scScan,150)}).observe(document.body,{childList:true,subtree:true});
 async function fillScores(imdb,title,year,type){const box=$('#rtbox');if(!box)return;const rtUrl=`https://www.rottentomatoes.com/search?search=${encodeURIComponent(title)}`;
   let j=null;if(S.omdb&&imdb){try{j=await omdb(imdb)}catch(e){}}const b2=$('#rtbox');if(!b2)return;
@@ -1138,6 +1163,8 @@ document.addEventListener('click',async e=>{
   if(ds.signin!==undefined||ds.signup!==undefined||ds.forgot!==undefined){acctAct(ds.signup!==undefined?'signup':ds.forgot!==undefined?'forgot':'signin',t);return}
   if(ds.signout!==undefined){if(confirm('Sign out? Your lists stay safe in your account and come back when you sign in again.'))signOut();return}
   if(ds.stday){STDAY=ds.stday;render();return}
+  if(ds.calv){CALV=ds.calv;try{localStorage.setItem('rd.calview',JSON.stringify(CALV))}catch(e){}calApply();return}
+  if(ds.dk){deckStep(t.closest('.deckw').querySelector('.deck'),+ds.dk);return}
   if(ds.syncacct!==undefined){t.textContent='Syncing…';await syncPull(false);if(S.syncErr){t.textContent='Failed';alertBox(S.syncErr)}else location.reload();return}
   if(ds.runjob){t.disabled=true;t.textContent='Starting…';try{const r=await fetch(`${GHR}/actions/workflows/${ds.runjob}/dispatches`,{method:'POST',headers:ghH(),body:JSON.stringify({ref:'main'})});if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===403||r.status===404?'. The token needs Actions: Read and write.':''));t.textContent='Started ✓';setTimeout(jobsLoad,5000);setTimeout(()=>{PD=null},60000)}catch(err){t.textContent='Run now';t.disabled=false;alertBox(err.message)}return}
   if(ds.syncnow!==undefined){t.disabled=true;await ghSyncNow();t.textContent=S.ghErr?S.ghErr:'Synced ✓';return}
