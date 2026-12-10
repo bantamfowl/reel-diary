@@ -1159,8 +1159,10 @@ async function render(){
 
 /* ---------- film sheet ---------- */
 const ov=$('#ov');
-function modal(html,cls=''){ov.innerHTML=`<div class="sheet ${cls}" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;ov.hidden=false;document.body.style.overflow='hidden';ov.querySelector('.x').focus()}
-function closeNow(){ov.hidden=true;ov.innerHTML='';document.body.style.overflow=''}
+const SEQA=['film','show','vg','alb','game','book'];let SEQ=null;
+const seqNav=()=>{if(!SEQ)return '';const{a,vals,i}=SEQ,pv=vals[i-1],nx=vals[i+1];if(!pv&&!nx)return '';const at=(x,j)=>`data-${a}="${esc(x.v)}" ${x.sid?`data-sid="${esc(x.sid)}"`:''} data-seqi="${j}"`;return `<div class="tl epnav seqnav">${pv?`<button class="btn sm ghost" ${at(pv,i-1)} data-swipe-prev>‹ Previous</button>`:'<span></span>'}<span class="sub">${i+1} of ${vals.length}</span>${nx?`<button class="btn sm ghost" ${at(nx,i+1)} data-swipe-next>Next ›</button>`:'<span></span>'}</div>`};
+function modal(html,cls=''){if(SEQ&&!/data-swipe-(next|prev)/.test(html)&&!/class="load"/.test(html.slice(0,60)))html+=seqNav();ov.innerHTML=`<div class="sheet ${cls}" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;ov.hidden=false;document.body.style.overflow='hidden';ov.querySelector('.x').focus()}
+function closeNow(){SEQ=null;ov.hidden=true;ov.innerHTML='';document.body.style.overflow=''}
 function close(){closeNow()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
 function openPlayer(key,title){modal(`<div class="vid"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(key)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(location.origin)}" title="${esc(title)} trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="pmf"><b>${esc(title)}</b><a href="https://www.youtube.com/watch?v=${encodeURIComponent(key)}" target="_blank" rel="noopener">Won’t play? Open on YouTube</a></p><p class="pmf sub">To watch on your Apple TV: play the trailer, tap the full-screen button, then the AirPlay icon. Or use Screen Mirroring in Control Centre.</p><p class="pmf"><button class="btn sm" data-ytout>Open trailers in the YouTube app from now on</button></p>`,'wide')}
@@ -1254,6 +1256,7 @@ document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||i
 document.addEventListener('click',async e=>{
   if(!e.target.closest('button,a,[data-book],input,label,select,textarea')&&e.target.closest('img,.ph,.aic')){const box=e.target.closest('.row,.ci,.un,.pc,.bs,.ai');const lk=box&&[...box.querySelectorAll('.lk')].find(x=>Object.keys(x.dataset).length||x.getAttribute('href'));if(lk){lk.click();return}}
   const t=e.target.closest('button,a,[data-book]');if(!t)return;const ds=t.dataset;
+  {const A=SEQA.find(a=>t.dataset[a]!==undefined&&t.dataset[a]!=='');if(A&&!ds.close){if(ds.seqi!==undefined)SEQ.i=+ds.seqi;else if(!t.closest('#ov')||!SEQ||SEQ.a!==A){const root=t.closest('#ov')||$('#main');const seen=new Set(),vals=[];for(const el of root.querySelectorAll(`[data-${A}]`)){const v=el.dataset[A];if(!v||seen.has(v)||el.closest('.edl,.tl'))continue;seen.add(v);vals.push({v,sid:el.dataset.sid||''})}const i=vals.findIndex(x=>x.v===ds[A]);SEQ=i>=0&&vals.length>1?{a:A,vals,i}:null}else SEQ=null}}
   if(ds.airplay!==undefined){const v=$('#ov video');if(v?.webkitShowPlaybackTargetPicker)v.webkitShowPlaybackTargetPicker();return}
   if(ds.ytout!==undefined){S.ytOut=true;LS.set('rd.settings',S);close();render();return}
   if(ds.play!==undefined){e.preventDefault();openPlayer(ds.play,ds.title);return}
