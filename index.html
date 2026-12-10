@@ -243,6 +243,9 @@ img.box{object-fit:contain!important;background:var(--card)}.fb>img.box{aspect-r
 @media(max-width:600px){.cal{grid-template-columns:58px minmax(0,1fr)}.cal>.d b{font-size:28px}.cal>.d span{font-size:13px}.ci{grid-template-columns:80px minmax(0,1fr) auto;gap:12px}.ci img,.ci .ph,.ci img.box{width:80px}.row{grid-template-columns:80px minmax(0,1fr)}.row img,.row .ph{width:80px}}
 .row>img,.row>.ph,.ci img,.ci .ph,.un img,.pc img{cursor:pointer}
 .row .ph,.ci .ph,.un .po .ph,.pc .po .ph,.fb>.ph,.bcv .ph{background:linear-gradient(160deg,#6b1a2e,#2a0b14);color:#f6e6ea;opacity:1;font-weight:600;font-size:12px;line-height:1.25;padding:6px;overflow:hidden;word-break:break-word}
+.strip{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin:0 0 6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}.strip::-webkit-scrollbar{display:none}.strip .chip{flex:none;min-height:34px;padding:6px 12px}
+.mlbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;min-height:34px}.sortc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap;margin-left:auto}.sortc select{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+@media(max-width:600px){#main.ml .head h1{display:none}#main.ml .head{margin-bottom:8px;align-items:center}#main.ml .head .lede{margin:0;font-size:14px}}
 </style>
 </head>
 <body>
@@ -368,7 +371,8 @@ async function vTrailers(el,ok){
 /* ---------- My list sort (shared by every section) ---------- */
 const SORTL={rel:'Release date',add:'Date added',az:'A–Z'};
 const sortOf=(sec,opts)=>{const s=(S.sort||{})[sec];return opts.includes(s)?s:opts[0]};
-const sortChips=(sec,opts)=>`<div class="chips sortc" style="margin-bottom:10px;align-items:center"><span class="sub">Sort</span>${opts.map(o=>`<button class="chip ${sortOf(sec,opts)===o?'on':''}" data-sort="${sec}|${o}">${SORTL[o]}</button>`).join('')}</div>`;
+const sortSel=(sec,opts)=>`<label class="sortc">Sort <select data-sortsel="${sec}" aria-label="Sort">${opts.map(o=>`<option value="${o}" ${sortOf(sec,opts)===o?'selected':''}>${SORTL[o]}</option>`).join('')}</select></label>`;
+const sortChips=(sec,opts,left='')=>`<div class="mlbar"><span class="sub">${left}</span>${sortSel(sec,opts)}</div>`;
 function sortList(sec,arr,f){const opts=Object.keys(f),m=sortOf(sec,opts),g=f[m];const a=arr.slice();
   if(m==='rel'){const k=x=>String(g(x)||'');const up=a.filter(x=>!k(x)||k(x)>=TODAY.slice(0,k(x).length||10)),past=a.filter(x=>!up.includes(x));up.sort((x,y)=>(k(x)||'9').localeCompare(k(y)||'9'));past.sort((x,y)=>k(y).localeCompare(k(x)));return [...up,...past]}
   if(m==='add')return a.sort((x,y)=>String(g(y)||'').localeCompare(String(g(x)||'')));
@@ -378,15 +382,16 @@ async function vList(el,ok){
   const all=Object.values(W);
   const want=all.filter(w=>w.status==='want'),seen=all.filter(w=>w.status==='seen');
   const thisYear=seen.filter(w=>(w.seenOn||'').startsWith(TODAY.slice(0,4))).length;
-  const tabs=`<div class="chips"><button class="chip ${WL==='want'?'on':''}" data-wl="want">Want to see (${want.length})</button><button class="chip ${WL==='seen'?'on':''}" data-wl="seen">Diary (${seen.length})</button></div>`;
-  const head=`<div class="head"><div><h1>${WL==='want'?'Want to see':'Film diary'}</h1><p class="lede">${want.length} on your list · ${thisYear} seen in ${TODAY.slice(0,4)}</p></div>${tabs}</div>`;
+  const FWL=[['all','All'],['cinema','In cinemas'],['mine','On my services'],['soon','Coming soon']];const fstrip=cnt=>`<div class="strip" role="group" aria-label="Show">${FWL.map(([k,t])=>`<button class="chip ${WL==='want'&&WF===k?'on':''}" data-wf="${k}">${t}${k==='all'?` (${want.length})`:cnt&&cnt[k]!=null?` (${cnt[k]})`:''}</button>`).join('')}<button class="chip ${WL==='seen'?'on':''}" data-wl="seen">Diary (${seen.length})</button></div>`;
+  const stats=`${want.length} to see · ${thisYear} seen in ${TODAY.slice(0,4)}`;
+  const head=fstrip(null);
   if(WL==='seen'){
     if(!seen.length){el.innerHTML=head+`<div class="empty">Nothing logged yet. Open any film and choose “I’ve seen it” to add it here with a rating.</div>`;return}
     seen.sort((a,b)=>(b.seenOn||'').localeCompare(a.seenOn||''));
     let html='',cur='';
     for(const w of seen){const m=w.seenOn?fmt(w.seenOn,{month:'long',year:'numeric'}):'Undated';if(m!==cur){html+=`<div class="month">${esc(m)}</div>`;cur=m}
       html+=`<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button> <span class="sub">${esc(w.year||'')}</span><div><span class="stars" aria-label="${w.rating||0} stars">${'★'.repeat(w.rating||0)}${'☆'.repeat(5-(w.rating||0))}</span> <span class="sub">${esc(fmt(w.seenOn))}</span></div>${w.note?`<div class="sub">${esc(w.note)}</div>`:''}</div><div class="acts"><button class="btn sm ghost" data-film="${w.id}">Edit</button></div></div>`}
-    el.innerHTML=head+html;return;
+    el.innerHTML=head+`<div class="mlbar"><span class="sub">${stats}</span></div>`+html;return;
   }
   if(!want.length){el.innerHTML=head+`<div class="empty">Your list is empty. Tap “+ My list” on any trailer or poster to start tracking it.</div>`;return}
   el.innerHTML=head+loading('Checking where your films are showing…');
@@ -397,7 +402,7 @@ async function vList(el,ok){
   if(WF!=='all')items=items.filter(x=>ks(x).includes(WF));
   const fRel=x=>x.d?(gb(x.d).cinema||x.d.release_date||''):(x.w.year?String(x.w.year):'');items=sortList('screen',items,{rel:fRel,add:x=>x.w.added,az:x=>x.w.title});
   const f=[['all','All'],['cinema',`In cinemas (${counts.cinema})`],['mine',`On my services (${counts.mine})`],['soon',`Coming soon (${counts.soon})`]].map(([k,t])=>`<button class="chip ${WF===k?'on':''}" data-wf="${k}">${t}</button>`).join('');
-  el.innerHTML=head+`<div class="chips" style="margin-bottom:8px">${f}</div>`+sortChips('screen',['rel','add','az'])+(items.length?items.map(x=>{const{w,d}=x;const v=d&&trl(d)[0];const st=d?status(d):[];return `<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button><div class="sub">${esc(relLab(fRel(x)))}</div><div>${d?tags(d):''}</div></div><div class="acts">${v?`<a class="btn sm ghost" ${playAttrs(v,w.title)}>Trailer</a>`:''}${st.some(s=>s.k==='cinema')?(myLink()||`<a class="btn sm" href="${shows(w.title)}" target="_blank" rel="noopener">Showtimes</a>`):''}<button class="btn sm ghost" data-film="${w.id}">Details</button></div></div>`}).join(''):`<div class="empty">Nothing on your list matches this filter.</div>`);
+  el.innerHTML=fstrip(counts)+sortChips('screen',['rel','add','az'],stats)+(items.length?items.map(x=>{const{w,d}=x;const v=d&&trl(d)[0];const st=d?status(d):[];return `<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button><div class="sub">${esc(relLab(fRel(x)))}</div><div>${d?tags(d):''}</div></div><div class="acts">${v?`<a class="btn sm ghost" ${playAttrs(v,w.title)}>Trailer</a>`:''}${st.some(s=>s.k==='cinema')?(myLink()||`<a class="btn sm" href="${shows(w.title)}" target="_blank" rel="noopener">Showtimes</a>`):''}<button class="btn sm ghost" data-film="${w.id}">Details</button></div></div>`}).join(''):`<div class="empty">Nothing on your list matches this filter.</div>`);
 }
 async function vCal(el,ok){
   const first=new Date(CAL.y,CAL.m,1),last=new Date(CAL.y,CAL.m+1,0),gte=ymd(first),lte=ymd(last);
@@ -1132,7 +1137,7 @@ async function render(){
   const[r,sub0]=location.hash.slice(1).split('/');const v=VIEWS[r]?r:'watchlist';const sub=sub0||'';SUBSET[v]?.(sub);
   const sec=SEC[v]||'screen';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.sec===sec));
-  const SB=subsFor(sec),sn=$('#subnav');sn.hidden=!SB;if(SB){sn.innerHTML=SB.map(([r,l])=>`<a href="#${r}">${l}</a>`).join('');const cur='#'+v+(v==='books'?'/'+BTAB:v==='tv'&&!sub?'/'+TST.tab:sub?'/'+sub:'');sn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===cur))}
+  const SB=subsFor(sec),sn=$('#subnav');sn.hidden=!SB;if(SB){sn.innerHTML=SB.map(([r,l])=>`<a href="#${r}">${l}</a>`).join('');const cur='#'+v+(v==='books'?'/'+BTAB:v==='tv'&&!sub?'/'+TST.tab:sub?'/'+sub:'');sn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===cur))}$('#main').classList.toggle('ml',!!SB&&!!sn.querySelector('a.on')&&sn.querySelector('a')===sn.querySelector('a.on'));
   const nm=({screen:'Film Junkies',page:'Page Junkies',game:'Game Junkies',music:'Music Junkies',tv:'TV Junkies',table:'Tabletop Junkies',rpg:'RPG Junkies',all:'Calendar'})[sec];
   document.title=nm+' · Junkie Monkey';fabSync();$('#brand').textContent=nm;const ic=sec==='all'?$('#calb .ic'):document.querySelector(`#nav a[data-sec="${sec}"] .ic`);if(ic)$('#brandIcon').innerHTML=ic.outerHTML;$('.logo').setAttribute('href',$('#nav a.on')?.getAttribute('href')||'#watchlist');$('#sf').hidden=sec==='all';$('#q').placeholder=SPH[sec]||'Search';$('#q').setAttribute('aria-label',SPH[sec]||'Search');
   const el=$('#main'),my=++RV,ok=()=>my===RV;
@@ -1318,7 +1323,7 @@ document.addEventListener('click',async e=>{
   if(ds.bseen){const s=B.find(x=>x.id===ds.bseen);if(s){s.lastNew=[];saveB();render()}return}
   if(ds.tf){TF=ds.tf;render();return}
   if(ds.wl){WL=ds.wl;render();return}
-  if(ds.wf){WF=ds.wf;render();return}
+  if(ds.wf){WF=ds.wf;WL='want';render();return}
   if(ds.ct){CAL.type=ds.ct;render();return}
   if(ds.mo){CAL.m+=Number(ds.mo);if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}render();return}
   if(ds.ics!==undefined){t.disabled=true;try{await makeIcs()}finally{t.disabled=false}return}
@@ -1330,7 +1335,7 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
 function alertBox(m){modal(`<div class="set"><p>${esc(m)}</p></div>`)}
 $('#gear').addEventListener('click',openSettings);
 $('#sf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();const sec=curSec();if(sec!=='screen'){secSearch(sec,q);return}QUERY=q;if(location.hash==='#search')render();else location.hash='search'});
-document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.tep){const[id,s,ep]=t.dataset.tep.split('|').map(Number);let sh=TV.find(x=>x.id===id);if(!sh)sh=tvAddObj(await tvD(id),'watching');if(t.checked)sh.watched[ek(s,ep)]=TODAY;else delete sh.watched[ek(s,ep)];saveTV();render();return}if(t.dataset.btog){const[sid,k]=t.dataset.btog.split('|');const s=B.find(x=>x.id===sid);const b=s?.books.find(x=>x.key===k);if(b){b.read=t.checked;saveB();render()}}if(t.dataset.bsel&&BPICK){BPICK.books[Number(t.dataset.bsel)].sel=t.checked}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.sortsel){S.sort={...(S.sort||{}),[t.dataset.sortsel]:t.value};LS.set('rd.settings',S);render();return}if(t.dataset.tep){const[id,s,ep]=t.dataset.tep.split('|').map(Number);let sh=TV.find(x=>x.id===id);if(!sh)sh=tvAddObj(await tvD(id),'watching');if(t.checked)sh.watched[ek(s,ep)]=TODAY;else delete sh.watched[ek(s,ep)];saveTV();render();return}if(t.dataset.btog){const[sid,k]=t.dataset.btog.split('|');const s=B.find(x=>x.id===sid);const b=s?.books.find(x=>x.key===k);if(b){b.read=t.checked;saveB();render()}}if(t.dataset.bsel&&BPICK){BPICK.books[Number(t.dataset.bsel)].sel=t.checked}});
 document.addEventListener('submit',e=>{
   const f=e.target;
   if(f.id==='tsf'){e.preventDefault();TST.q=$('#tq').value.trim();if(!TST.q)return;const box=$('#tres');box.innerHTML=loading('Searching…');fuzzy(s=>api('/search/tv',{query:s,language:'en-GB'}),TST.q,x=>x.results).then(r=>{TST.res=r.results.slice(0,12);if(!TST.res.length){box.innerHTML='<div class="empty">No shows found.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
