@@ -1080,12 +1080,12 @@ const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,s
 const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',tv:'tv',tabletop:'table',rpg:'rpg',all:'all'};
 const SUBSET={tv:s=>{TST.tab=s||'next'},music:s=>{MST.tab=s||'own'},tabletop:s=>{CST.table.tab=s||'own'},rpg:s=>{CST.rpg.tab=s||'own'},books:s=>{BTAB=s||'shelf'}};
 let BTAB='shelf';
-function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Collection',L.filter(e=>e.status==='own').length)],[rt+'/want',n('My list',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/played',n(k==='rpg'?'Sessions':'Plays',L.reduce((x,e)=>x+(e.plays||[]).length,0))],[rt+'/new',n(CFG[k].extras.replace(/^./,c=>c.toUpperCase()).replace(' and supplements',''),nw)]]};
+function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Collection',L.filter(e=>e.status==='own').length)],[rt+'/want',n('My list',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],[rt+'/new',n('Expansions',nw)]]};
   return ({screen:[['trailers','Trailers'],['watchlist','My list'],['calendar','Calendar'],['cinemas','Cinemas']],
   game:[['games','Trailers'],['gamelist','My list'],['gamecal','Calendar'],['gameshows','Shows']],
-  page:[['books','Shelf'],['books/next','My list'],['books/cal','Calendar'],['books/series','Series'],['books/authors','Authors']],
-  tv:[['tv','Up next'],['tv/want','My list'],['tv/soon','Calendar'],['tv/done','Finished']],
-  music:[['music','Collection'],['music/want','My list'],['music/new',n('New releases',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/artists','Artists']],
+  page:[['books','Reading'],['books/next','My list'],['books/cal','Calendar'],['books/series','Series'],['books/authors','Following']],
+  tv:[['tv','Watching'],['tv/want','My list'],['tv/soon','Calendar'],['tv/done','History']],
+  music:[['music','Collection'],['music/want','My list'],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/artists','Following']],
   table:cl('table','tabletop'),rpg:cl('rpg','rpg')})[sec]}
 async function render(){
   const[r,sub0]=location.hash.slice(1).split('/');const v=VIEWS[r]?r:'trailers';const sub=sub0||'';SUBSET[v]?.(sub);
