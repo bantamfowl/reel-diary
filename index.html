@@ -98,6 +98,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .pc{display:flex;flex-direction:column;gap:6px}
 .pc .po{border:0;padding:0;background:var(--card);border-radius:10px;overflow:hidden;aspect-ratio:2/3;width:100%}
 .pc .po img{width:100%;height:100%;object-fit:cover}
+.stbox{background:var(--card);border-radius:14px;padding:16px;margin:8px 0 22px}.stbox h2{margin:0 0 10px}.strow{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.strow .po{width:64px}.sttimes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .po{position:relative}.scb{position:absolute;left:6px;bottom:6px;background:rgba(15,8,10,.82);color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;padding:5px 7px;border-radius:999px;pointer-events:none;white-space:nowrap}.scb.fresh{background:rgba(150,20,30,.9)}
 .ph{display:grid;place-items:center;color:var(--mut);font-size:13px;padding:8px;text-align:center;height:100%}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);margin:2px 4px 2px 0;white-space:nowrap}
@@ -387,12 +388,25 @@ async function vCal(el,ok){
   if(!days.length){el.innerHTML=head+`<div class="empty" style="margin-top:16px">No UK ${CAL.type==='cinema'?'cinema':'digital'} releases listed for ${esc(title)} yet.</div>`;return}
   el.innerHTML=head+`<div class="cal" style="margin-top:16px">${days.map(dt=>`<div class="d ${dt===TODAY?'today':''}"><b>${pd(dt).getDate()}</b><span>${pd(dt).toLocaleDateString('en-GB',{weekday:'short'})}</span></div><div class="f">${by[dt].sort((a,b)=>(W[b.id]?.status==='want')-(W[a.id]?.status==='want')||b.popularity-a.popularity).map(d=>`<div class="ci ${W[d.id]?.status==='want'?'mark':''}">${d.poster_path?`<img loading="lazy" src="${IMG(d.poster_path,'w92')}" alt="">`:ph('')}<div><button class="lk" data-film="${d.id}">${esc(d.title)}</button><div class="sub">${esc((d.genres||[]).slice(0,2).map(g=>g.name).join(', '))}${d.runtime?' · '+d.runtime+' min':''}</div></div>${wantBtn(d)}</div>`).join('')}</div>`).join('')}</div>`+`<p class="hint" style="margin-top:18px">Everything on your list is already shown here. To also get the release dates in your iPhone’s own Calendar app, <button class="lk" data-ics style="color:var(--acc)">export them</button>.</p>`;
 }
+let STD=null,STDAY='';async function stLoad(){if(STD)return STD;try{const r=await fetch('showtimes/data.json?'+Date.now(),{cache:'no-cache'});STD=r.ok?await r.json():{cinemas:{}}}catch(e){STD={cinemas:{}}}return STD}
+const stNorm=t=>String(t||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+const stKey=()=>S.myName?stNorm(S.myName)+'|'+stNorm(S.town):'odeon guildford|guildford';
+const ldn=(ts,o)=>new Date(ts).toLocaleString('en-GB',{timeZone:'Europe/London',...o});
+function stHTML(d,films){const c=d?.cinemas?.[stKey()];const nm=c?.name||S.myName||'Odeon Guildford';
+  if(!c)return `<section class="stbox"><h2>Showtimes at ${esc(nm)}</h2><p class="sub">${d?.updated?'Real showtimes for your cinema appear here from tomorrow morning (they’re fetched once a day).':'Real showtimes aren’t switched on yet.'}</p></section>`;
+  if(c.missing||c.error)return `<section class="stbox"><h2>Showtimes at ${esc(nm)}</h2><p class="sub">${c.missing?'Couldn’t find this cinema in the listings. Check its name and your town in Settings (for example “Odeon Guildford” and “Guildford”).':'Listings couldn’t be fetched today.'}</p></section>`;
+  const day=ts=>ldn(ts,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');const nowTs=new Date().toISOString();
+  const days=[...new Set(c.films.flatMap(f=>f.times.filter(t=>t.ts>nowTs).map(t=>day(t.ts))))].sort();if(!days.length)return `<section class="stbox"><h2>Showtimes at ${esc(c.name)}</h2><p class="sub">No upcoming showings in the listings.</p></section>`;
+  const cur=days.includes(STDAY)?STDAY:days[0];const tm=new Map(films.map(f=>[stNorm(f.title),f]));
+  const rows=c.films.map(f=>({f,t:f.times.filter(t=>t.ts>nowTs&&day(t.ts)===cur)})).filter(x=>x.t.length).map(({f,t})=>{const base=stNorm(f.name.replace(/\(.*?\)|\b(2d|3d|imax|subtitled|parent and baby|autism friendly)\b/gi,''));const m=tm.get(stNorm(f.name))||tm.get(base);
+    return `<div class="strow">${m?.poster_path?`<button class="po" data-film="${m.id}"><img loading="lazy" src="${IMG(m.poster_path,'w154')}" alt=""></button>`:'<div class="po ph"></div>'}<div><b>${m?`<button class="lk" data-film="${m.id}">${esc(f.name)}</button>`:esc(f.name)}</b><div class="sttimes">${t.map(x=>x.url?`<a class="btn sm ghost" href="${esc(x.url)}" target="_blank" rel="noopener">${ldn(x.ts,{hour:'2-digit',minute:'2-digit'})}</a>`:`<span class="btn sm ghost">${ldn(x.ts,{hour:'2-digit',minute:'2-digit'})}</span>`).join('')}</div></div></div>`}).join('');
+  return `<section class="stbox"><h2>Showtimes at ${esc(c.name)}</h2><div class="chips">${days.slice(0,8).map(x=>`<button class="chip ${x===cur?'on':''}" data-stday="${x}">${x===days[0]&&x===day(nowTs)?'Today':ldn(x+'T12:00:00Z',{weekday:'short',day:'numeric',month:'short'})}</button>`).join('')}</div>${rows}<p class="sub">Listings from <a href="https://www.datathistle.com/" target="_blank" rel="noopener">Data Thistle</a>, updated ${ldn(d.updated,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. Tap a time to book.</p></section>`}
 async function vCinemas(el,ok){
   el.innerHTML=loading('Loading what’s on…');
-  const L=await Promise.all([1,2].map(page=>api('/movie/now_playing',{region:'GB',language:'en-GB',page})));if(!ok())return;
+  const[L,SD]=await Promise.all([Promise.all([1,2].map(page=>api('/movie/now_playing',{region:'GB',language:'en-GB',page}))),stLoad()]);if(!ok())return;
   const seen=new Set(),films=[];for(const l of L)for(const f of l.results)if(!seen.has(f.id)){seen.add(f.id);films.push(f)}
   films.sort((a,b)=>b.popularity-a.popularity);
-  el.innerHTML=`<div class="head"><div><h1>In UK cinemas now</h1><p class="lede">Showtimes open a search for ${esc(S.town||'cinemas near you')}. Set your town and favourite cinemas in Settings.</p></div></div><div class="links">${cinemaLinks()}</div><section class="posters">${films.map(f=>pcard(f,`<a class="btn sm" href="${shows(f.title)}" target="_blank" rel="noopener">Showtimes</a>`)).join('')}</section>`;
+  el.innerHTML=stHTML(SD,films)+`<div class="head"><div><h1>In UK cinemas now</h1><p class="lede">Showtimes open a search for ${esc(S.town||'cinemas near you')}. Set your town and favourite cinemas in Settings.</p></div></div><div class="links">${cinemaLinks()}</div><section class="posters">${films.map(f=>pcard(f,`<a class="btn sm" href="${shows(f.title)}" target="_blank" rel="noopener">Showtimes</a>`)).join('')}</section>`;
 }
 let QUERY='';
 async function vSearch(el,ok){
@@ -1119,6 +1133,7 @@ document.addEventListener('click',async e=>{
   if(ds.pchk){const[kind,ref]=ds.pchk.split('|');const e=pFind(kind,ref);if(!e)return;t.disabled=true;t.textContent='Checking…';try{const p=await pCheck(kind,e);if(!p)alertBox(kind==='vg'?'Add your IsThereAnyDeal key in Settings first.':'Add your Discogs token in Settings first.');else{kind==='vg'?openVG(Number(ref)):openAlbum(ref);render()}}catch(err){alertBox(err.message)}return}
   if(ds.signin!==undefined||ds.signup!==undefined||ds.forgot!==undefined){acctAct(ds.signup!==undefined?'signup':ds.forgot!==undefined?'forgot':'signin',t);return}
   if(ds.signout!==undefined){if(confirm('Sign out? Your lists stay safe in your account and come back when you sign in again.'))signOut();return}
+  if(ds.stday){STDAY=ds.stday;render();return}
   if(ds.syncacct!==undefined){t.textContent='Syncing…';await syncPull(false);if(S.syncErr){t.textContent='Failed';alertBox(S.syncErr)}else location.reload();return}
   if(ds.runjob){t.disabled=true;t.textContent='Starting…';try{const r=await fetch(`${GHR}/actions/workflows/${ds.runjob}/dispatches`,{method:'POST',headers:ghH(),body:JSON.stringify({ref:'main'})});if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===403||r.status===404?'. The token needs Actions: Read and write.':''));t.textContent='Started ✓';setTimeout(jobsLoad,5000);setTimeout(()=>{PD=null},60000)}catch(err){t.textContent='Run now';t.disabled=false;alertBox(err.message)}return}
   if(ds.syncnow!==undefined){t.disabled=true;await ghSyncNow();t.textContent=S.ghErr?S.ghErr:'Synced ✓';return}
