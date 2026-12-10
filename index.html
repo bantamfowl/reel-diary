@@ -785,7 +785,7 @@ const onSale=(id,name)=>{const it=pdItem(id,name);return it&&Object.values(it.st
 let ghT=null;function ghSync(){if(!S.gh)return;clearTimeout(ghT);ghT=setTimeout(ghSyncNow,3000)}
 async function ghSyncNow(){if(!S.gh)return;{const body=JSON.stringify(G.filter(e=>e.status==='want').map(e=>({id:e.id,name:e.name,kind:'vg'})),null,1);const api='https://api.github.com/repos/bantamfowl/reel-diary/contents/prices/watch.json',hd={Authorization:'Bearer '+S.gh,Accept:'application/vnd.github+json'};try{const cur=await fetch(api,{headers:hd});const j=cur.ok?await cur.json():{};if(j.content&&atob(j.content.replace(/\n/g,''))===body)return;const r=await fetch(api,{method:'PUT',headers:hd,body:JSON.stringify({message:'Update game wishlist for price tracking',content:btoa(unescape(encodeURIComponent(body))),sha:j.sha})});S.ghOk=r.ok?TODAY:'';S.ghErr=r.ok?'':'GitHub said '+r.status;LS.set('rd.settings',S);return r.ok}catch(e){S.ghErr=e.message;LS.set('rd.settings',S)}}}
 /* ---------- account + sync: Supabase (email + password sign-in, Postgres table with row-level security), over plain REST ---------- */
-const SB={url:'',key:''};// project URL + publishable (anon) key: public by design; row-level security keeps each user's rows private
+const SB={url:'https://wxsjirqlrvkyuyumcflh.supabase.co',key:'sb_publishable_AhQ8iwD48jIvVLuERUAOmw_sOLY2A24'};// project URL + publishable (anon) key: public by design; row-level security keeps each user's rows private
 const fbOn=()=>!!(SB.url&&SB.key);
 const AUTH=()=>LS.get('rd.auth',null);const setAuth=a=>{try{a?localStorage.setItem('rd.auth',JSON.stringify(a)):localStorage.removeItem('rd.auth')}catch(e){}};
 const signedIn=()=>fbOn()&&!!AUTH();
