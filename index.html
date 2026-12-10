@@ -98,6 +98,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .pc{display:flex;flex-direction:column;gap:6px}
 .pc .po{border:0;padding:0;background:var(--card);border-radius:10px;overflow:hidden;aspect-ratio:2/3;width:100%}
 .pc .po img{width:100%;height:100%;object-fit:cover}
+#main{padding-bottom:80px}.fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:7;width:62px;height:62px;border-radius:20px;border:0;background:#2f9e5b;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer}.fab .ic{width:26px;height:26px;stroke:#fff}.fab .fplus{position:absolute;top:3px;right:6px;font:800 20px/1 Inter,system-ui,sans-serif}.fab:active{transform:scale(.95)}@media(max-width:600px){.fab{bottom:calc(86px + env(safe-area-inset-bottom));right:14px;width:56px;height:56px}}.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}.qbtn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600}.qbtn .ic{width:28px;height:28px}.qpick{padding:24px}
 .cal[hidden],.deckw[hidden]{display:none!important}.calv{display:flex;justify-content:flex-end;margin:14px 0 -4px}.deckw{margin-top:16px}.dnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;scrollbar-width:thin;outline:0;-webkit-overflow-scrolling:touch}.dcard{flex:0 0 min(84vw,340px);scroll-snap-align:center;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.dcard.mark{box-shadow:0 0 0 3px var(--acc)}.dpo{position:relative;aspect-ratio:2/3;background:var(--bg);display:block;width:62%;margin:14px auto 0;border:0;padding:0;border-radius:10px;overflow:hidden}.dblurb{margin:8px 0 0;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.dcast{margin:6px 0 0;font-size:13px;white-space:pre-line}.stgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:6px 0}.stg{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}.stg small{display:block;font-size:11px;opacity:.7;font-weight:600}.stg b{font-size:14px}.stgi{font-size:16px;width:18px;text-align:center}.stg.yes{border-color:#2f9e5b;background:color-mix(in srgb,#2f9e5b 14%,var(--card))}.stg.yes .stgi{color:#2f9e5b}.stg.no .stgi{color:#d64545}.stg.unk{opacity:.75}
 .tag.sting{background:#2a1a10;color:#f2c14e;border-color:#2a1a10}.tag.sting.none{background:var(--card);color:var(--ink)}.tag.sting.unk{background:var(--card);color:var(--mute,#777);font-weight:600}.dpo img{width:100%;height:100%;object-fit:cover;display:block}.dpo .ph{width:100%;height:100%;display:grid;place-items:center;opacity:.5}.dpo .ph svg{width:64px;height:64px}.ddate{position:absolute;left:10px;top:10px;background:rgba(15,8,10,.85);color:#fff;border-radius:12px;padding:6px 10px;font-size:12px;text-align:center;line-height:1.1}.ddate b{display:block;font-size:22px;font-family:'Big Shoulders Display',sans-serif}.dmark{position:absolute;right:10px;top:10px;background:var(--acc);color:#fff;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:600}.dinfo{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px}.dinfo .lk{font-size:1.05rem;font-weight:700;text-align:left}.dact{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .stbox{background:var(--card);border-radius:14px;padding:16px;margin:8px 0 22px}.stbox h2{margin:0 0 10px}.strow{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.strow .po{width:64px}.sttimes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;height:auto;padding-top:6px;padding-bottom:6px}.stt small{font-weight:400;font-size:11px;opacity:.75}
@@ -682,6 +683,22 @@ async function scOne(b){if(!S.omdb||!b.isConnected)return;const f=b.dataset.film
   if(b.querySelector('.scb'))return;b.insertAdjacentHTML('beforeend',n!=null?`<span class="scb ${n>=60?'fresh':'rotten'}" title="Rotten Tomatoes">${n>=60?'🍅':'🟢'} ${n}%</span>`:`<span class="scb" title="IMDb rating">★ ${esc(im)}</span>`)}
 function scScan(){if(!S.omdb||!scIO)return;document.querySelectorAll('.po[data-film]:not([data-sc]),.po[data-show]:not([data-sc])').forEach(b=>{b.dataset.sc='1';scIO.observe(b)})}
 /*calflip*/
+/* ---------- quick add: one floating + everywhere, wearing the current section's symbol ---------- */
+const QSEC={screen:'Film',page:'Book series',tv:'TV show',music:'Album or artist',game:'Game',table:'Board game',rpg:'RPG'};
+function curSec(){const[r]=location.hash.slice(1).split('/');return SEC[VIEWS[r]?r:'trailers']||'screen'}
+function fabSync(){let b=$('#fab');if(!b){b=document.createElement('button');b.id='fab';b.className='fab';b.type='button';document.body.appendChild(b)}const sec=curSec();
+  b.innerHTML=`<span class="fplus">+</span>${sec==='all'?'':secIc(sec)}`;b.setAttribute('aria-label',sec==='all'?'Add something':'Add a '+(QSEC[sec]||'thing').toLowerCase());b.dataset.qadd=sec}
+function goSub(hash,sec){if(curSec()===sec&&(location.hash===hash||hash==='#tv'||hash==='#music'))render();else location.hash=hash;let n=0;const t=setInterval(()=>{const s=document.querySelector('#main .badd');if(s||++n>20){clearInterval(t);if(s){s.scrollIntoView({behavior:'smooth',block:'start'});s.querySelector('input')?.focus()}}},150)}
+function qadd(sec){
+  if(sec==='all'){modal(`<section class="qpick"><h2>Add something</h2><div class="qgrid">${Object.entries(QSEC).map(([s,l])=>`<button class="qbtn" data-qadd="${s}">${secIc(s)}<span>${l}</span></button>`).join('')}</div></section>`);return}
+  if($('.qpick'))close();
+  if(sec==='screen'){if(curSec()!=='screen')location.hash='#trailers';setTimeout(()=>{scrollTo({top:0,behavior:'smooth'});$('#q')?.focus()},250);return}
+  if(sec==='page'){BADD=true;goSub('#books/series','page');return}
+  if(sec==='tv'){TST.add=true;goSub('#tv','tv');return}
+  if(sec==='music'){MST.add=true;goSub('#music','music');return}
+  if(sec==='game'){GST.add=true;goSub('#gamelist','game');return}
+  if(sec==='table'||sec==='rpg'){CST[sec].add=true;goSub(sec==='table'?'#tabletop':'#rpg',sec);return}}
+
 /* ---------- flip-through view for every calendar: built from the rendered month list ---------- */
 let CALV=LS.get('rd.calview','list');
 const bigImg=u=>String(u||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/').replace(/\/media\/resize\/\d+\//,'/media/resize/640/').replace(/\/front-\d+$/,'/front-500');
@@ -1064,7 +1081,7 @@ async function render(){
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.sec===sec));
   const SB=subsFor(sec),sn=$('#subnav');sn.hidden=!SB;if(SB){sn.innerHTML=SB.map(([r,l])=>`<a href="#${r}">${l}</a>`).join('');const cur='#'+v+(sub?'/'+sub:'');sn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===cur))}
   const nm=({screen:'Film Junkies',page:'Page Junkies',game:'Game Junkies',music:'Music Junkies',tv:'TV Junkies',table:'Tabletop Junkies',rpg:'RPG Junkies',all:'Calendar'})[sec];
-  document.title=nm+' · Junkie Monkey';$('#brand').textContent=nm;const ic=sec==='all'?$('#calb .ic'):document.querySelector(`#nav a[data-sec="${sec}"] .ic`);if(ic)$('#brandIcon').innerHTML=ic.outerHTML;$('.logo').setAttribute('href',$('#nav a.on')?.getAttribute('href')||'#trailers');$('#sf').hidden=sec!=='screen';
+  document.title=nm+' · Junkie Monkey';fabSync();$('#brand').textContent=nm;const ic=sec==='all'?$('#calb .ic'):document.querySelector(`#nav a[data-sec="${sec}"] .ic`);if(ic)$('#brandIcon').innerHTML=ic.outerHTML;$('.logo').setAttribute('href',$('#nav a.on')?.getAttribute('href')||'#trailers');$('#sf').hidden=sec!=='screen';
   const el=$('#main'),my=++RV,ok=()=>my===RV;
   $('#calb').classList.toggle('on',sec==='all');if(!S.key&&(SEC[v]==='screen'||SEC[v]==='tv')){el.innerHTML=setupHTML();return}
   try{await VIEWS[v](el,ok)}catch(e){if(ok())el.innerHTML=errBox(e)}
@@ -1176,6 +1193,7 @@ document.addEventListener('click',async e=>{
   if(ds.pchk){const[kind,ref]=ds.pchk.split('|');const e=pFind(kind,ref);if(!e)return;t.disabled=true;t.textContent='Checking…';try{const p=await pCheck(kind,e);if(!p)alertBox(kind==='vg'?'Add your IsThereAnyDeal key in Settings first.':'Add your Discogs token in Settings first.');else{kind==='vg'?openVG(Number(ref)):openAlbum(ref);render()}}catch(err){alertBox(err.message)}return}
   if(ds.signin!==undefined||ds.signup!==undefined||ds.forgot!==undefined){acctAct(ds.signup!==undefined?'signup':ds.forgot!==undefined?'forgot':'signin',t);return}
   if(ds.signout!==undefined){if(confirm('Sign out? Your lists stay safe in your account and come back when you sign in again.'))signOut();return}
+  if(ds.qadd){qadd(ds.qadd);return}
   if(ds.stday){STDAY=ds.stday;render();return}
   if(ds.calv){CALV=ds.calv;try{localStorage.setItem('rd.calview',JSON.stringify(CALV))}catch(e){}calApply();return}
   if(ds.dk){deckStep(t.closest('.deckw').querySelector('.deck'),+ds.dk);return}
