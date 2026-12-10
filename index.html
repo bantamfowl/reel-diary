@@ -252,6 +252,7 @@ img.box{object-fit:contain!important;background:var(--card)}.fb>img.box{aspect-r
 .wepb{display:block;width:100%;text-align:left;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}.epst{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:16px 16px 0 0}
 [data-tadd="1"],[data-madd="1"],[data-gadd="1"],[data-cadd$="|1"],button[data-badd]{display:none!important}
 .epnav{justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+li.brow:has(.mpk){flex-wrap:wrap}.mpk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;margin-top:6px}.mpk .chip{min-height:32px;padding:4px 10px;font-size:13px}.arth{margin-bottom:-10px}.arth>img{width:160px;aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}.arcv .cov{width:160px;display:block;border-radius:12px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -919,16 +920,19 @@ async function openAlbum(id){
   <h3>Tracklist</h3>${tracks}
   <div class="links"><a class="btn sm ghost" href="https://www.discogs.com/search/?q=${qq}&type=master" target="_blank" rel="noopener">Discogs</a><a class="btn sm ghost" href="https://open.spotify.com/search/${qq}" target="_blank" rel="noopener">Spotify</a><a class="btn sm ghost" href="https://music.apple.com/gb/search?term=${qq}" target="_blank" rel="noopener">Apple Music</a><a class="btn sm ghost" href="https://musicbrainz.org/release-group/${id}" target="_blank" rel="noopener">MusicBrainz</a></div></div></div>`);
 }
-const mBtns=id=>{const a=albumOf(id);return `<span class="mtg"><button class="btn sm ${a?.status==='want'?'':'ghost'}" data-mtog="${id}|want">${a?.status==='want'?'Wanted ✓':'Want'}</button><button class="btn sm ${a?.status==='own'?'':'ghost'}" data-mtog="${id}|own">${a?.status==='own'?'Own ✓':'Own'}</button></span>`};
+const mBtns=id=>{const a=albumOf(id);if(a?.status==='own')return `<span class="mtg"><button class="btn sm" data-mpick="${id}">Owned${(a.formats||[]).length?' · '+esc(a.formats.join(', ')):''} ▾</button></span>`;return `<span class="mtg"><button class="btn sm ${a?.status==='want'?'':'ghost'}" data-mtog="${id}|want">${a?.status==='want'?'Wanted ✓':'Want'}</button><button class="btn sm ghost" data-mpick="${id}">Own…</button></span>`};
+const mPicker=id=>{const a=albumOf(id),own=a?.status==='own',F=own?(a.formats||[]):[];return `<span class="mtg mpk" data-mpk="${id}"><span class="sub">I own it on:</span>${FMTS.map(f=>`<button class="chip ${F.includes(f)?'on':''}" data-mfmt="${id}|${f}">${f}</button>`).join('')}${own?`<button class="chip" data-mtog="${id}|own">Don’t own</button>`:''}<button class="chip" data-mdone="${id}">Done</button></span>`};
 const artRow=x=>{const a=albumOf(x.id);return `<li class="brow" data-mrow="${x.id}"><span class="mrow">${covImg(x.id,x.title)}<span><button class="lk" data-alb="${x.id}">${esc(x.title)}</button><br><span class="sub">${x.date>TODAY?'<b class="soonb">Out '+esc(mdate(x.date))+'</b>':esc(x.date.slice(0,4))}${x.type!=='Album'?' · '+esc(x.type):''}${a?.status==='own'&&(a.formats||[]).length?' · on '+esc(a.formats.join(', ')):''}</span></span></span>${mBtns(x.id)}</li>`};
 async function mToggle(id,s){const a=albumOf(id);if(a&&a.status===s){M.albums=M.albums.filter(x=>x.id!==id);saveM()}else await mAdd(id,s)}
 async function openArtist(id){
-  if(!id)return;modal(loading('Loading artist…'));let ar,d;try{ar=await mb(`artist/${id}?inc=genres`);d=await discog(id)}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}
+  if(!id)return;modal(loading('Loading artist…'));let ar,d,aimg='';try{ar=await mb(`artist/${id}?inc=genres+url-rels`);d=await discog(id)}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}
   const f=followedArt(id),life=ar['life-span']||{},mine=M.albums.filter(x=>x.artistId===id);
   const meta=[ar.type,ar.area?.name,life.begin?(life.begin.slice(0,4)+(life.ended?'–'+(life.end||'').slice(0,4):'')):'',(ar.genres||[]).sort((x,y)=>y.count-x.count).slice(0,3).map(g=>g.name).join(', ')].filter(Boolean);
   const row=artRow;
   const albums=d.filter(x=>x.type==='Album'),eps=d.filter(x=>x.type!=='Album');
-  modal(`<div class="fbd bk"></div><div class="set"><h2>${esc(ar.name)}</h2><p class="meta">${meta.map(esc).join(' · ')}</p>${ar.disambiguation?`<p class="sub">${esc(ar.disambiguation)}</p>`:''}
+  const wq=(ar.relations||[]).find(r=>r.type==='wikidata')?.url?.resource?.split('/').pop();if(wq&&/^Q\d+$/.test(wq)){try{const r=await sparql(`SELECT ?img WHERE {wd:${wq} wdt:P18 ?img} LIMIT 1`);if(r[0]?.img)aimg=cimg(r[0].img,600)}catch(e){}}
+  const fbk=mine.find(x=>x.status==='own')||albums.slice().reverse().find(x=>x.date&&x.date<=TODAY)||albums[0];
+  modal(`<div class="fbd bk"></div><div class="fb arth">${aimg?`<img src="${esc(aimg)}" alt="" onerror="this.remove()">`:fbk?`<span class="arcv">${covImg(fbk.id,ar.name,500)}</span>`:ph(ar.name)}<div></div></div><div class="set"><h2>${esc(ar.name)}</h2><p class="meta">${meta.map(esc).join(' · ')}</p>${ar.disambiguation?`<p class="sub">${esc(ar.disambiguation)}</p>`:''}
   <div class="tl" style="margin:10px 0"><button class="btn sm ${f?'':'ghost'}" data-mfol="${id}|${esc(ar.name)}">${f?'Following ✓':'Follow for new releases'}</button></div>
   ${mine.length?`<p class="mine"><b>In your collection:</b> ${mine.filter(x=>x.status==='own').length} · on your wantlist: ${mine.filter(x=>x.status==='want').length}</p>`:''}
   <h3>Albums (${albums.length})</h3>${albums.length?`<ul class="bl">${albums.map(row).join('')}</ul>`:'<p class="sub">None listed.</p>'}
@@ -1318,6 +1322,9 @@ document.addEventListener('click',async e=>{
   if(ds.art!==undefined){if(ds.art)openArtist(ds.art);return}
   if(ds.madd){MST.add=ds.madd==='1';if(!MST.add)MST.res=null;render();setTimeout(()=>$('#mq')?.focus(),50);return}
   if(ds.mtab){MST.tab=ds.mtab;render();return}
+  if(ds.mpick){const sp=t.closest('.mtg');if(sp)sp.outerHTML=mPicker(ds.mpick);return}
+  if(ds.mfmt){const[id,f]=ds.mfmt.split('|');t.disabled=true;try{await mAdd(id,'own',f)}catch(err){alertBox(err.message);return}const sp=t.closest('.mtg');if(sp)sp.outerHTML=mPicker(id);if(ov.hidden)render();return}
+  if(ds.mdone){const sp=t.closest('.mtg');if(sp)sp.outerHTML=mBtns(ds.mdone);if(ov.hidden)render();else if(!$('#ov .fb'))render();return}
   if(ds.mtog){const[id,s]=ds.mtog.split('|');t.disabled=true;try{await mToggle(id,s)}catch(err){alertBox(err.message);return}document.querySelectorAll(`[data-mtog^="${id}|"]`).forEach(b=>{const sp=b.closest('.mtg');if(sp&&!sp.dataset.done){sp.dataset.done=1;sp.outerHTML=mBtns(id)}});if(ov.hidden)render();else if(!$('#ov .fb'))render();return}
   if(ds.mset){const[id,s,f]=ds.mset.split('|');t.disabled=true;try{await mAdd(id,s,f)}catch(err){alertBox(err.message);return}if(!ov.hidden&&ov.querySelector('.fb'))openAlbum(id);else if(!ov.hidden&&ov.querySelector('.set h2'))t.outerHTML='<span class="sub">Wanted ✓</span>';else t.outerHTML='<span class="sub">Added ✓</span>';render();return}
   if(ds.mrm){M.albums=M.albums.filter(a=>a.id!==ds.mrm);saveM();close();render();return}
