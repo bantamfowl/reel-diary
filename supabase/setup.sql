@@ -22,6 +22,8 @@ create or replace function public.first_admin() returns trigger language plpgsql
   as $$ begin if not exists (select 1 from public.app_admins) then insert into public.app_admins values (new.id); end if; return new; end $$;
 drop trigger if exists first_admin on auth.users;
 create trigger first_admin after insert on auth.users for each row execute function public.first_admin();
+-- If accounts already exist, the earliest one becomes the owner.
+insert into public.app_admins select id from auth.users where not exists (select 1 from public.app_admins) order by created_at limit 1;
 
 -- App-wide API keys: every signed-in person can read, only the owner can change.
 create table if not exists public.app_config (id int primary key, v text not null, t bigint not null);
