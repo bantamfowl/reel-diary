@@ -242,6 +242,7 @@ img.box{object-fit:contain!important;background:var(--card)}.fb>img.box{aspect-r
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){.cal{grid-template-columns:58px minmax(0,1fr)}.cal>.d b{font-size:28px}.cal>.d span{font-size:13px}.ci{grid-template-columns:80px minmax(0,1fr) auto;gap:12px}.ci img,.ci .ph,.ci img.box{width:80px}.row{grid-template-columns:80px minmax(0,1fr)}.row img,.row .ph{width:80px}}
 .row>img,.row>.ph,.ci img,.ci .ph,.un img,.pc img{cursor:pointer}
+.row .ph,.ci .ph,.un .po .ph,.pc .po .ph,.fb>.ph,.bcv .ph{background:linear-gradient(160deg,#6b1a2e,#2a0b14);color:#f6e6ea;opacity:1;font-weight:600;font-size:12px;line-height:1.25;padding:6px;overflow:hidden;word-break:break-word}
 </style>
 </head>
 <body>
@@ -447,11 +448,14 @@ async function vSearch(el,ok){
 /* ---------- books (series tracker) ---------- */
 let B=LS.get('rd.books',[]);const saveB=()=>{LS.set('rd.books',B);badge()};
 let BADD=false,BRES=[],BPICK=null,BQ='';
-const OLF='key,title,author_name,author_key,first_publish_year,cover_i,series_key,series_name,series_position,language';
+const OLF='key,title,author_name,author_key,first_publish_year,cover_i,series_key,series_name,series_position,language,editions,editions.cover_i';
+const cvOf=d=>d.cover_i||d.editions?.docs?.find(e=>e.cover_i)?.cover_i||null;
+const OMNI=/\b(trilogy|quartet|omnibus|box(ed)?[- ]?set|bundle|collection set|books? set|set of \d|\d[- ]books?|books? \d+ ?[-–&] ?\d+|shrink[- ]wrapped|untitled|issue \d+|collected|volume \w+|paperback|hardcover)\b/i;
+const normB=t=>normT(String(t).replace(/\s*[\(\[].*$/,''));
 const COVER=(id,s='M')=>id?`https://covers.openlibrary.org/b/id/${id}-${s}.jpg`:'';
 function ol(q,extra=''){const u='https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&fields='+OLF+extra;if(mem.has(u))return mem.get(u);const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const p=fetch(u,{signal:ac.signal}).finally(()=>clearTimeout(tm)).catch(()=>{throw new Error('Couldn’t reach Open Library. Check your connection and try again.')}).then(r=>{if(!r.ok)throw new Error('Open Library answered with error '+r.status+'.');return r.json()});mem.set(u,p);p.catch(()=>mem.delete(u));return p}
 const posOf=(d,sk)=>{const i=(d.series_key||[]).indexOf(sk);const v=parseFloat((d.series_position||[])[i]);return isNaN(v)?null:v};
-const bk=(d,sk)=>({key:d.key,title:d.title,year:d.first_publish_year||null,cover:d.cover_i||null,pos:sk?posOf(d,sk):null,read:false});
+const bk=(d,sk)=>({key:d.key,title:d.title,year:d.first_publish_year||null,cover:cvOf(d),pos:sk?posOf(d,sk):null,read:false});
 const sortBooks=a=>a.sort((x,y)=>(x.pos??999)-(y.pos??999)||(x.year||9999)-(y.year||9999));
 const BLANGS=[['eng','English'],['fre','French'],['ger','German'],['spa','Spanish'],['ita','Italian'],['por','Portuguese'],['dut','Dutch'],['swe','Swedish'],['dan','Danish'],['nor','Norwegian'],['pol','Polish'],['jpn','Japanese']];
 const bLangs=()=>(S.bookLangs&&S.bookLangs.length)?S.bookLangs:['eng'];
@@ -460,12 +464,12 @@ const enLike=t=>/^[\x20-\x7E‘’“”–—…]*$/.test(t)&&String(t).toLower
 /* keep books in the reader's languages; drop untagged translations of a work they already have */
 function bookLangFilter(docs){const L=bLangs();const tagged=docs.filter(d=>d.language?.length);
   return docs.filter(d=>{if(d.language?.length)return d.language.some(x=>L.includes(x));
-    if(!L.includes('eng')||L.length>1)return true;if(enLike(d.title))return true;if(!/^[\x20-\x7E‘’“”–—…]*$/.test(d.title))return false;
+    if(!L.includes('eng'))return true;if(enLike(d.title))return true;if(L.length>1)return false;if(!/^[\x20-\x7E‘’“”–—…]*$/.test(d.title))return false;
     const y=d.first_publish_year;return !tagged.some(o=>o.language.some(x=>L.includes(x))&&o.first_publish_year&&y&&Math.abs(o.first_publish_year-y)<=1)})}
 const isEng=d=>bookLangFilter([d]).length>0;
 const normT=t=>String(t).toLowerCase().replace(/^(the|a|an)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim();
 async function seriesBooks(sk){const r=await ol('series_key:'+sk,'&limit=200');const seen=new Set();return sortBooks(r.docs.filter(d=>!seen.has(d.key)&&seen.add(d.key)).map(d=>bk(d,sk)).filter(b=>b.pos!==null))}
-async function authorBooks(ak,name){const r=await ol(name?`author:"${String(name).replace(/"/g,'')}"`:'author_key:'+ak,'&sort=old&limit=300');const seen=new Set();return bookLangFilter(r.docs).filter(d=>{const t=normT(d.title);if(seen.has(t))return false;seen.add(t);return true}).map(d=>bk(d,null))}
+async function authorBooks(ak,name){const r=await ol(name?`author:"${String(name).replace(/"/g,'')}"`:'author_key:'+ak,'&sort=old&limit=300');const seen=new Map(),out=[];for(const d of bookLangFilter(r.docs)){if(OMNI.test(d.title))continue;const t=normB(d.title),b=bk(d,null),o=seen.get(t);if(o){if(!o.cover&&b.cover)o.cover=b.cover;continue}seen.set(t,b);out.push(b)}return out}
 const yNow0=()=>new Date().getFullYear();const nextOf=s=>s.books.find(b=>!b.read);
 function badge(){const n=B.reduce((a,s)=>a+(s.new||[]).length+(s.lastNew||[]).length,0)+(typeof A!=='undefined'?A.reduce((x,a)=>x+(a.new||[]).length,0):0);const a=document.getElementById('bbdg');if(a)a.textContent=n?String(n):'';if(typeof COLL!=='undefined'){for(const[k,id]of[['table','tbdg'],['rpg','rbdg']]){const m=COLL[k].reduce((x,e)=>x+(e.new||[]).length,0);const el=document.getElementById(id);if(el)el.textContent=m?String(m):''}}if(typeof M!=='undefined'){const m=M.artists.reduce((x,a)=>x+(a.new||[]).length,0);const el=document.getElementById('mbdg');if(el)el.textContent=m?String(m):''}}
 async function checkSeries(s){
@@ -489,7 +493,7 @@ function bookCard(s){
 }
 function addPanel(){
   if(BPICK)return `<section class="badd"><h2>Which books are in this series?</h2><p class="sub">Open Library doesn’t list a series for this book, so here are ${esc(BPICK.author)}’s books in publishing order. Tick the ones in the series.</p><div class="field"><label for="bsn">Series name</label><input id="bsn" value="${esc(BPICK.name)}"></div><ul class="bl pick">${BPICK.books.map((b,i)=>`<li><label><input type="checkbox" data-bsel="${i}" ${b.sel?'checked':''}> ${esc(b.title)} <span class="sub">${esc(b.year||'')}</span></label></li>`).join('')}</ul><div class="tl"><button class="btn" data-bsave>Save series</button><button class="btn ghost" data-bcancel>Cancel</button></div></section>`;
-  return `<section class="badd"><form id="bsf" class="sf2"><input id="bq" type="search" enterkeyhint="search" placeholder="A book you’ve read, e.g. The Colour of Magic" value="${esc(BQ)}" aria-label="Search books"><button class="btn" type="submit">Search</button><button class="btn ghost" type="button" data-bcancel>Cancel</button></form><div id="bres">${BRES.map((d,i)=>`<div class="ci"><div>${d.cover_i?`<img loading="lazy" src="${COVER(d.cover_i,'S')}" alt="">`:ph('')}</div><div><button class="lk" data-book="${esc(d.key)}">${esc(d.title)}</button><div class="sub">${(d.author_name||[]).slice(0,2).map(authLink).join(', ')}${d.first_publish_year?' · '+d.first_publish_year:''}${d.series_name?.length?` · <b>${esc(d.series_name[0])}${posOf(d,d.series_key[0])!=null?' #'+posOf(d,d.series_key[0]):''}</b>`:''}</div></div><button class="btn sm" data-bpick="${i}">I’ve read this</button></div>`).join('')}</div></section>`;
+  return `<section class="badd"><form id="bsf" class="sf2"><input id="bq" type="search" enterkeyhint="search" placeholder="A book you’ve read, e.g. The Colour of Magic" value="${esc(BQ)}" aria-label="Search books"><button class="btn" type="submit">Search</button><button class="btn ghost" type="button" data-bcancel>Cancel</button></form><div id="bres">${BRES.map((d,i)=>`<div class="ci"><div>${cvOf(d)?`<img loading="lazy" src="${COVER(cvOf(d),'M')}" alt="">`:ph(d.title)}</div><div><button class="lk" data-book="${esc(d.key)}">${esc(d.title)}</button><div class="sub">${(d.author_name||[]).slice(0,2).map(authLink).join(', ')}${d.first_publish_year?' · '+d.first_publish_year:''}${d.series_name?.length?` · <b>${esc(d.series_name[0])}${posOf(d,d.series_key[0])!=null?' #'+posOf(d,d.series_key[0]):''}</b>`:''}</div></div><button class="btn sm" data-bpick="${i}">I’ve read this</button></div>`).join('')}</div></section>`;
 }
 function olJson(path){const u='https://openlibrary.org'+path;if(mem.has(u))return mem.get(u);const p=fetch(u).then(r=>{if(!r.ok)throw new Error('Open Library answered with error '+r.status+'.');return r.json()},()=>{throw new Error('Couldn’t reach Open Library.')});mem.set(u,p);p.catch(()=>mem.delete(u));return p}
 const cleanDesc=d=>{let t=typeof d==='string'?d:d?.value||'';t=t.split(/\r?\n-{3,}/)[0].replace(/\[([^\]]+)\]\[\d+\]/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/^\s*\[\d+\]:.*$/gm,'').replace(/[*_]{1,2}([^*_]+)[*_]{1,2}/g,'$1').trim();return t};
@@ -497,10 +501,10 @@ async function openBook(key,sid){
   modal(loading('Loading book…'));
   const s=sid?B.find(x=>x.id===sid):null,inS=s?.books.find(b=>b.key===key);
   let w={},d={};if(!key.startsWith('wd:')){try{[w,d]=await Promise.all([olJson(key+'.json'),ol('key:'+key,'&limit=1').then(r=>r.docs[0]||{})])}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}}
-  const fields='&fields=key,title,author_name,first_publish_year,cover_i,series_key,series_name,series_position,number_of_pages_median,ratings_average,ratings_count';
+  const fields='&fields=key,title,author_name,first_publish_year,cover_i,series_key,series_name,series_position,number_of_pages_median,ratings_average,ratings_count,editions,editions.cover_i';
   let x=d;if(!key.startsWith('wd:'))try{x=(await ol('key:'+key,fields+'&limit=1')).docs[0]||d}catch(e){}
   const title=w.title||x.title||inS?.title||'',author=(x.author_name||[s?.author||'']).join(', '),year=x.first_publish_year||inS?.year||'';
-  const cover=(w.covers||[]).find(c=>c>0)||x.cover_i||inS?.cover;
+  const cover=(w.covers||[]).find(c=>c>0)||cvOf(x)||inS?.cover;
   const desc=cleanDesc(w.description);
   const subj=[...new Set((w.subjects||[]).filter(t=>t.length<32&&!/fiction|general|\(|--|nyt|large type|accessible/i.test(t)))].slice(0,6);
   const ser=x.series_name?.length?`${x.series_name[0]}${posOf(x,x.series_key[0])!=null?', book '+posOf(x,x.series_key[0]):''}`:(s?s.name:'');
@@ -543,7 +547,7 @@ function shelfHTML(part){const cur=R.filter(r=>!r.done),done=R.filter(r=>r.done)
 const CVT=new Set();
 async function fillCovers(){const objs=[];for(const s of B)objs.push(...s.books);for(const a of (typeof A!=='undefined'?A:[]))objs.push(...(a.new||[]),...(a.latest?[a.latest]:[]));objs.push(...R);
   const need=objs.filter(b=>!b.cover&&/^\/works\/OL\d+W$/.test(b.key||'')&&!CVT.has(b.key)).slice(0,24);if(!need.length)return 0;need.forEach(b=>CVT.add(b.key));
-  const keys=[...new Set(need.map(b=>b.key))];let n=0;try{const r=await ol('key:('+keys.join(' OR ')+')','&limit=50');const m=new Map(r.docs.filter(d=>d.cover_i).map(d=>[d.key,d.cover_i]));for(const b of objs)if(!b.cover&&m.has(b.key)){b.cover=m.get(b.key);n++}}catch(e){}
+  const keys=[...new Set(need.map(b=>b.key))];let n=0;try{const r=await ol('key:('+keys.join(' OR ')+')','&limit=50');const m=new Map(r.docs.filter(d=>cvOf(d)).map(d=>[d.key,cvOf(d)]));for(const b of objs)if(!b.cover&&m.has(b.key)){b.cover=m.get(b.key);n++}}catch(e){}
   if(n){saveB();if(typeof saveA==='function')saveA();saveR()}return n}
 async function vBooks(el,ok){
   if(!el.dataset.cvf){el.dataset.cvf='1';fillCovers().then(n=>{delete el.dataset.cvf;if(n&&ok())render()})}
@@ -572,7 +576,7 @@ async function wdBooks(sid,author){
   for(const r of rows){const q=qid(r.b);if(/^Q\d+$/.test(r.bLabel))continue;const o=by.get(q)||{wd:q,title:r.bLabel,pos:null,year:null};const p=parseFloat(r.ord);if(!isNaN(p))o.pos=p;if(r.date){const y=parseInt(r.date.slice(0,4));if(!o.year||y<o.year)o.year=y}by.set(q,o)}
   const list=[...by.values()].filter(b=>!b.year||b.year<=new Date().getFullYear()+3);
   const last=(author||'').split(' ').pop();
-  await pool(list,4,async b=>{try{const r=await ol(`title:"${sq(b.title)}"${last?` author:"${sq(last)}"`:''}`,'&limit=1');const d=r.docs[0];if(d){b.key=d.key;b.cover=d.cover_i||null;if(!b.year)b.year=d.first_publish_year||null}}catch(e){}if(!b.key)b.key='wd:'+b.wd;b.read=false});
+  await pool(list,4,async b=>{try{const r=await ol(`title:"${sq(b.title)}"${last?` author:"${sq(last)}"`:''}`,'&limit=1');const d=r.docs[0];if(d){b.key=d.key;b.cover=cvOf(d);if(!b.year)b.year=d.first_publish_year||null}}catch(e){}if(!b.key)b.key='wd:'+b.wd;b.read=false});
   return sortBooks(list);
 }
 async function wdTitle(q){const v=[...new Set([q,q.replace(/\b\w/g,c=>c.toUpperCase()),q.toLowerCase(),q.charAt(0).toUpperCase()+q.slice(1).toLowerCase()])].map(x=>`"${sq(x)}"@en`).join(' ');
@@ -1224,6 +1228,7 @@ async function makeIcs(){
 }
 
 /* ---------- events ---------- */
+document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||im.closest('.cov')||im.dataset.fb)return;im.dataset.fb=1;const box=im.closest('.row,.ci,.un,.pc,.bs,.dcard,.fb');const t=box?.querySelector('.lk,h2')?.textContent||'';const d=document.createElement('div');d.className='ph';d.textContent=t.trim().slice(0,40);im.replaceWith(d)},true);
 document.addEventListener('click',async e=>{
   if(!e.target.closest('button,a,[data-book],input,label,select,textarea')&&e.target.closest('img,.ph,.aic')){const box=e.target.closest('.row,.ci,.un,.pc,.bs,.ai');const lk=box&&[...box.querySelectorAll('.lk')].find(x=>Object.keys(x.dataset).length||x.getAttribute('href'));if(lk){lk.click();return}}
   const t=e.target.closest('button,a,[data-book]');if(!t)return;const ds=t.dataset;
