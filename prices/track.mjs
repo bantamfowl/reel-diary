@@ -1,5 +1,5 @@
-// Daily price check for the video games on Peter's wishlist.
-// Reads prices/watch.json (written by the app), asks each store's own price service for UK prices,
+// Daily price check for the video games on everyone's wishlists.
+// Reads the wishlists from the Supabase database (needs the SUPABASE_SECRET repo secret; falls back to prices/watch.json), asks each store's own price service for UK prices,
 // and keeps a history in prices/data.json, which the app reads.
 import fs from 'node:fs';
 const UA={'User-Agent':'JunkiesPersonalApp/1.0 (personal price tracker)'};
@@ -20,7 +20,11 @@ async function xbox(name){const s=await get(`https://displaycatalog.mp.microsoft
   const pr=p.Products?.[0]?.DisplaySkuAvailabilities?.flatMap(s=>s.Availabilities||[]).map(a=>a.OrderManagementData?.Price).find(x=>x&&x.ListPrice>0);
   if(!pr)return null;return {store:'Xbox Store',price:pr.ListPrice,regular:pr.MSRP||pr.ListPrice,url:`https://www.xbox.com/en-GB/games/store/x/${d.ProductId}`}}
 const today=new Date().toISOString().slice(0,10);
-const watch=fs.existsSync('prices/watch.json')?JSON.parse(fs.readFileSync('prices/watch.json','utf8')):[];
+async function fromSupabase(){const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET;if(!url||!key)return null;
+  const r=await fetch(url+'/rest/v1/user_data?k=eq.rd.games&select=v',{headers:{apikey:key}});if(!r.ok)throw new Error('Supabase said '+r.status+' '+(await r.text()).slice(0,200));
+  const m=new Map();for(const row of await r.json()){try{for(const e of JSON.parse(row.v))if(e&&e.status==='want'&&e.id&&e.name)m.set(String(e.id),{id:e.id,name:e.name,kind:'vg'})}catch{}}
+  console.log('Wishlisted games from Supabase:',m.size);return[...m.values()]}
+const watch=(await fromSupabase())??(fs.existsSync('prices/watch.json')?JSON.parse(fs.readFileSync('prices/watch.json','utf8')):[]);
 const data=fs.existsSync('prices/data.json')?JSON.parse(fs.readFileSync('prices/data.json','utf8')):{items:{}};
 for(const w of watch.filter(x=>x.kind==='vg').slice(0,150)){
   const stores={};for(const [k,fn] of [['switch',nintendo],['steam',steam],['xbox',xbox]]){try{const r=await fn(w.name);if(r)stores[k]=r}catch(e){console.log('skip',k,w.name,e.message)}await sleep(700)}
