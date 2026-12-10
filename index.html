@@ -183,6 +183,14 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .lk.au{font-weight:600;font-size:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .gc .po{aspect-ratio:1/1;background:#fff}
 .gc .po img{object-fit:contain}
+.upn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.un{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--card);border-radius:16px;padding:14px}
+.un .po{border:0;padding:0;border-radius:8px;overflow:hidden;aspect-ratio:2/3;background:var(--bg)}
+.un .po img{width:100%;height:100%;object-fit:cover}
+.un>div>.lk{font-size:19px}
+.sea{border-top:1px solid var(--line);padding:6px 0}
+.sea summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eps .brow input{margin-top:4px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
 .ac{background:var(--card);border-radius:12px;padding:12px 14px}
 .ac>div>.lk.au{font-size:18px}
@@ -521,12 +529,62 @@ function vColl(k){return async(el,ok)=>{
   el.innerHTML=`<div class="head"><div><h1>${k==='rpg'?'Roleplaying games':'Board games'}</h1><p class="lede">${L.length?`${own.length} owned · ${want.length} on your wishlist · ${L.reduce((a,e)=>a+(e.plays||[]).length,0)} ${k==='rpg'?'sessions':'plays'} logged`:`Keep a wishlist and a collection of ${c.noun}s, log ${k==='rpg'?'sessions':'plays'}, and hear about new ${c.extras}.`}</p></div><div class="chips">${st.add?'':`<button class="btn" data-cadd="${k}|1">Add a ${k==='rpg'?'game':'game'}</button>`}</div></div>${add}<div class="chips" style="margin-bottom:14px">${tabs}</div>${list.length?`<section class="posters">${list.map(e=>gameCard(k,e)).join('')}</section>`:`<div class="empty">Nothing here yet. Tap “Add a game” and search for one.</div>`}<p class="hint" style="margin-top:20px">Game data from Wikidata and Wikipedia. Coverage of ${c.extras} is patchy for smaller games.</p>`;
   if(!el.dataset.cchk){const due=L.filter(e=>e.follow!==false&&(!e.checked||(pd(TODAY)-pd(e.checked))/864e5>=7));if(due.length){el.dataset.cchk='1';let f=0;for(const e of due){try{f+=await cCheck(k,e)}catch(err){}}delete el.dataset.cchk;if(f&&ok())render()}}
 }}
+/* ---------- TV Junkies (episode tracking) ---------- */
+let TV=LS.get('rd.tv',[]);const saveTV=()=>LS.set('rd.tv',TV);
+const TST={tab:'next',add:false,res:[],q:''};
+const tvD=id=>api('/tv/'+id,{language:'en-GB',append_to_response:'videos,watch/providers',include_video_language:'en,null'});
+const tvS=(id,n)=>api(`/tv/${id}/season/${n}`,{language:'en-GB'});
+const ek=(s,e)=>s+'x'+e;
+const epLab=(s,e)=>`S${s} E${e}`;
+const seasonsOf=d=>(d.seasons||[]).filter(s=>s.season_number>0&&s.episode_count>0).sort((a,b)=>a.season_number-b.season_number);
+function nextEp(sh,d){for(const s of seasonsOf(d))for(let e=1;e<=s.episode_count;e++)if(!sh.watched[ek(s.season_number,e)])return{s:s.season_number,e};return null}
+const watchedCount=sh=>Object.keys(sh.watched||{}).length;
+const totalEps=d=>seasonsOf(d).reduce((a,s)=>a+s.episode_count,0);
+const lastW=sh=>Object.values(sh.watched||{}).sort().pop()||sh.added||'';
+function tvAddObj(d,status){let sh=TV.find(x=>x.id===d.id);if(!sh){sh={id:d.id,name:d.name,poster:d.poster_path,watched:{},status,added:TODAY};TV.push(sh)}else sh.status=status;saveTV();return sh}
+async function nextInfo(sh){const d=await tvD(sh.id);const n=nextEp(sh,d);let ep=null;if(n){try{ep=(await tvS(sh.id,n.s)).episodes.find(x=>x.episode_number===n.e)}catch(e){}}return{d,n,ep}}
+const provMine=d=>{const p=d['watch/providers']?.results?.GB;const fl=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set(S.services.map(Number));return{mine:[...new Set(fl.filter(x=>mine.has(x.provider_id)).map(x=>x.provider_name))],other:[...new Set(fl.filter(x=>!mine.has(x.provider_id)).map(x=>x.provider_name))],link:p?.link}};
+async function vTV(el,ok){
+  const watching=TV.filter(s=>s.status==='watching'),want=TV.filter(s=>s.status==='want'),done=TV.filter(s=>s.status==='done');
+  const tabs=[['next',`Up next (${watching.length})`],['soon','Upcoming'],['want',`Watchlist (${want.length})`],['done',`Finished (${done.length})`]].map(([t,l])=>`<button class="chip ${TST.tab===t?'on':''}" data-ttab="${t}">${l}</button>`).join('');
+  const add=TST.add?`<section class="badd"><form id="tsf" class="sf2"><input id="tq" type="search" enterkeyhint="search" value="${esc(TST.q)}" placeholder="Search for a show, e.g. Slow Horses" aria-label="Search shows"><button class="btn" type="submit">Search</button><button class="btn ghost" type="button" data-tadd="0">Cancel</button></form><div id="tres">${TST.res.map(r=>`<div class="ci"><div>${r.poster_path?`<img loading="lazy" src="${IMG(r.poster_path,'w92')}" alt="">`:ph('')}</div><div><button class="lk" data-show="${r.id}">${esc(r.name)}</button><div class="sub">${esc((r.first_air_date||'').slice(0,4))}${r.origin_country?.length?' · '+esc(r.origin_country.join(', ')):''}</div></div><div class="acts"><button class="btn sm ghost" data-tset="${r.id}|want">Later</button><button class="btn sm" data-tset="${r.id}|watching">Watching</button></div></div>`).join('')}</div></section>`:'';
+  const head=`<div class="head"><div><h1>Your shows</h1><p class="lede">${TV.length?`${watching.length} watching · ${TV.reduce((a,s)=>a+watchedCount(s),0)} episodes watched`:'Follow shows, tick off episodes and see what’s next.'}</p></div><div class="chips">${TST.add?'':'<button class="btn" data-tadd="1">Add a show</button>'}</div></div>${add}<div class="chips" style="margin-bottom:14px">${tabs}</div>`;
+  const list=TST.tab==='want'?want:TST.tab==='done'?done:watching;
+  if(TST.tab==='want'||TST.tab==='done'){el.innerHTML=head+(list.length?`<section class="posters">${list.map(s=>`<article class="pc"><button class="po" data-show="${s.id}">${s.poster?`<img loading="lazy" src="${IMG(s.poster)}" alt="">`:ph(s.name)}</button><button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${watchedCount(s)} episodes watched</div></article>`).join('')}</section>`:`<div class="empty">Nothing here yet.</div>`);return}
+  if(!watching.length&&TST.tab==='next'){el.innerHTML=head+`<div class="empty">Tap “Add a show”, search, and choose “Watching”. Then tick off episodes as you go.</div>`;return}
+  el.innerHTML=head+loading('Working out your next episodes…');
+  const src=TST.tab==='soon'?[...watching,...want]:watching;
+  const info=await pool(src,5,async sh=>({sh,...await nextInfo(sh)}));if(!ok())return;
+  if(TST.tab==='soon'){
+    const rows=info.filter(Boolean).filter(x=>x.d.next_episode_to_air).map(x=>({sh:x.sh,d:x.d,ep:x.d.next_episode_to_air})).sort((a,b)=>(a.ep.air_date||'9').localeCompare(b.ep.air_date||'9'));
+    el.innerHTML=head+(rows.length?`<div class="cal">${rows.map(({sh,d,ep})=>`<div class="d ${ep.air_date===TODAY?'today':''}"><b>${ep.air_date?pd(ep.air_date).getDate():'?'}</b><span>${ep.air_date?esc(pd(ep.air_date).toLocaleDateString('en-GB',{weekday:'short',month:'short'})):'TBC'}</span></div><div class="f"><div class="ci">${sh.poster?`<img loading="lazy" src="${IMG(sh.poster,'w92')}" alt="">`:ph('')}<div><button class="lk" data-show="${sh.id}">${esc(sh.name)}</button><div class="sub">${epLab(ep.season_number,ep.episode_number)}${ep.name&&!/^Episode \d+$/.test(ep.name)?' · '+esc(ep.name):''}${ep.episode_number===1?' · <b class="soonb">New season</b>':''}</div></div><span class="sub">${esc(d.networks?.[0]?.name||'')}</span></div></div>`).join('')}</div>`:`<div class="empty">No announced episode dates for your shows yet.</div>`);return}
+  const rows=info.filter(Boolean).map(x=>{const aired=x.ep&&x.ep.air_date&&x.ep.air_date<=TODAY;return{...x,aired}}).sort((a,b)=>(b.aired-a.aired)||(a.aired?lastW(b.sh).localeCompare(lastW(a.sh)):(a.ep?.air_date||'9').localeCompare(b.ep?.air_date||'9')));
+  el.innerHTML=head+`<section class="upn">${rows.map(({sh,d,n,ep,aired})=>{const tot=totalEps(d),w=watchedCount(sh),pm=provMine(d);return `<article class="un"><button class="po" data-show="${sh.id}">${sh.poster?`<img loading="lazy" src="${IMG(sh.poster)}" alt="">`:ph(sh.name)}</button><div><button class="lk" data-show="${sh.id}">${esc(sh.name)}</button><div class="bar2"><i style="width:${tot?Math.round(w/tot*100):0}%"></i></div><div class="sub">${w} of ${tot} episodes</div>${n?`<p class="nx"><span class="sub">${aired?'Next up':'Coming'}</span><b>${epLab(n.s,n.e)}${ep?.name&&!/^Episode \d+$/.test(ep.name)?' · '+esc(ep.name):''}</b><span class="sub">${ep?.air_date?(aired?'Aired '+esc(fmt(ep.air_date)):'<b class="soonb">Airs '+esc(fmt(ep.air_date,{weekday:'short',day:'numeric',month:'short'}))+'</b>'):'Date not announced'}${pm.mine.length?' · On '+esc(pm.mine.join(', ')):''}</span></p>${aired?`<button class="btn sm" data-tw="${sh.id}|${n.s}|${n.e}">Watched ${epLab(n.s,n.e)}</button>`:''}`:`<p class="nx"><b>All caught up.</b><span class="sub">${d.status==='Ended'||d.status==='Canceled'?'This show has ended.':'Waiting for new episodes.'}</span></p>${d.status==='Ended'||d.status==='Canceled'?`<button class="btn sm ghost" data-tset="${sh.id}|done">Move to Finished</button>`:''}`}</div></article>`}).join('')}</section>`;
+}
+async function openShow(id){
+  modal(loading('Loading show…'));let d;try{d=await tvD(id)}catch(e){modal(`<div class="set">${errBox(e)}</div>`);return}
+  const sh=TV.find(x=>x.id===id),pm=provMine(d),tr=(d.videos?.results||[]).filter(v=>v.site==='YouTube'&&(v.type==='Trailer'||v.type==='Teaser')).sort((a,b)=>b.published_at.localeCompare(a.published_at));
+  const ss=seasonsOf(d),n=sh?nextEp(sh,d):null;
+  modal(`<div class="fbd" style="${d.backdrop_path?`background-image:url('${IMG(d.backdrop_path,'w1280')}')`:''}"></div><div class="fb">${d.poster_path?`<img src="${IMG(d.poster_path)}" alt="">`:ph(d.name)}<div><h2>${esc(d.name)}</h2><p class="meta">${[(d.first_air_date||'').slice(0,4),d.networks?.[0]?.name,ss.length+' season'+(ss.length===1?'':'s'),d.status==='Returning Series'?'Returning':d.status,(d.genres||[]).slice(0,2).map(g=>g.name).join(', ')].filter(Boolean).map(esc).join(' · ')}</p>
+  <div class="tl" style="margin:10px 0">${[['watching','Watching'],['want','Watchlist'],['done','Finished']].map(([s,l])=>`<button class="btn sm ${sh?.status===s?'':'ghost'}" data-tset="${id}|${s}">${sh?.status===s?l+' ✓':l}</button>`).join('')}${sh?`<button class="btn sm ghost" data-trm="${id}">Remove</button>`:''}</div>
+  ${n&&sh?`<p class="mine"><b>Next up:</b> ${epLab(n.s,n.e)}</p>`:''}
+  <p>${esc(d.overview)}</p>
+  ${tr.length?`<div class="tl">${tr.slice(0,3).map(v=>`<a class="btn sm ${v.type==='Trailer'?'':'ghost'}" ${playAttrs(v,d.name)}>${PLAY.replace('<svg','<svg width="14" height="14" fill="currentColor"')} ${esc(v.name.length>30?v.name.slice(0,28)+'…':v.name)}</a>`).join('')}</div>`:''}
+  <h3>Streaming in the UK</h3>${pm.mine.length?`<p class="mine"><b>On your services:</b> ${esc(pm.mine.join(', '))}</p>`:''}${pm.other.length?`<p class="sub">${pm.mine.length?'Also on':'On'}: ${esc(pm.other.join(', '))}</p>`:''}${!pm.mine.length&&!pm.other.length?'<p class="sub">Not on any UK streaming service.</p>':''}
+  ${d.next_episode_to_air?`<p class="sub">Next episode airs <b>${esc(fmt(d.next_episode_to_air.air_date,{weekday:'long',day:'numeric',month:'long'}))}</b> (${epLab(d.next_episode_to_air.season_number,d.next_episode_to_air.episode_number)}).</p>`:''}
+  <h3>Episodes</h3>${ss.map(s=>{const w=sh?Array.from({length:s.episode_count},(_,i)=>sh.watched[ek(s.season_number,i+1)]).filter(Boolean).length:0;return `<details class="sea" data-sea="${id}|${s.season_number}"><summary><b>Season ${s.season_number}</b> <span class="sub">${w} of ${s.episode_count} watched${s.air_date?' · '+esc(s.air_date.slice(0,4)):''}</span></summary><div class="eps">Loading…</div></details>`}).join('')}
+  </div></div>`);
+}
+async function fillSeason(det){const[id,n]=det.dataset.sea.split('|').map(Number);const box=det.querySelector('.eps');let s;try{s=await tvS(id,n)}catch(e){box.textContent=e.message;return}const sh=TV.find(x=>x.id===id);
+  box.innerHTML=`<div class="tl" style="margin:6px 0"><button class="btn sm ghost" data-tseason="${id}|${n}|1">Mark season watched</button><button class="btn sm ghost" data-tseason="${id}|${n}|0">Clear season</button></div><ul class="bl">${s.episodes.map(e=>{const fut=!e.air_date||e.air_date>TODAY;return `<li class="brow"><input type="checkbox" aria-label="Watched ${epLab(n,e.episode_number)}" data-tep="${id}|${n}|${e.episode_number}" ${sh?.watched[ek(n,e.episode_number)]?'checked':''} ${fut?'disabled':''}><span><b>${e.episode_number}.</b> ${esc(e.name)} <span class="sub">${e.air_date?esc(fmt(e.air_date)):'TBC'}${fut?' · not aired':''}</span><br><button class="lk sub" data-tupto="${id}|${n}|${e.episode_number}" ${fut?'hidden':''}>Watched up to here</button></span></li>`}).join('')}</ul>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.sea')&&d.open&&!d.dataset.filled){d.dataset.filled='1';fillSeason(d)}},true);
+async function tvMarkUpTo(id,n,e){const d=await tvD(id);const sh=TV.find(x=>x.id===id)||tvAddObj(d,'watching');for(const s of seasonsOf(d)){if(s.season_number>n)break;const lim=s.season_number<n?s.episode_count:e;for(let i=1;i<=lim;i++)if(!sh.watched[ek(s.season_number,i)])sh.watched[ek(s.season_number,i)]=TODAY}saveTV()}
 const soon=(name,what)=>async el=>{el.innerHTML=`<div class="head"><div><h1>${name}</h1><p class="lede">Coming soon.</p></div></div><div class="empty" style="text-align:left"><p><b>What this section will do:</b> ${what}</p><p>Tell me in the chat which of these sections you’d like built next.</p></div>`};
 const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,search:vSearch,books:vBooks,
   games:soon('Game Junkies','track games you want to play, see trailers and release dates, and which of your platforms or subscriptions (such as Game Pass or PlayStation Plus) have them.'),
   music:soon('Music Junkies','follow your favourite artists, get told about new albums and singles, and keep a list of albums to listen to.'),
   tabletop:vColl('table'),rpg:vColl('rpg'),
-  tv:soon('TV Junkies','track the shows you watch, see when new episodes and seasons air in the UK, which of your streaming services has them, and the trailers for new seasons.')};
+  tv:vTV};
 const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',music:'music',tv:'tv',tabletop:'table',rpg:'rpg'};
 async function render(){
   const r=location.hash.slice(1);const v=VIEWS[r]?r:'trailers';
@@ -536,7 +594,7 @@ async function render(){
   const nm=({screen:'Screen Junkies',page:'Page Junkies',game:'Game Junkies',music:'Music Junkies',tv:'TV Junkies',table:'Tabletop Junkies',rpg:'RPG Junkies'})[sec];
   document.title=nm;$('#brand').textContent=nm;const ic=document.querySelector(`#nav a[data-sec="${sec}"] .ic`);if(ic)$('#brandIcon').innerHTML=ic.outerHTML;$('.logo').setAttribute('href',$('#nav a.on')?.getAttribute('href')||'#trailers');$('#sf').hidden=sec!=='screen';
   const el=$('#main'),my=++RV,ok=()=>my===RV;
-  if(!S.key&&SEC[v]==='screen'){el.innerHTML=setupHTML();return}
+  if(!S.key&&(SEC[v]==='screen'||SEC[v]==='tv')){el.innerHTML=setupHTML();return}
   try{await VIEWS[v](el,ok)}catch(e){if(ok())el.innerHTML=errBox(e)}
 }
 
@@ -607,6 +665,14 @@ document.addEventListener('click',async e=>{
   if(ds.rate){RATE=Number(ds.rate)===RATE?0:Number(ds.rate);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',Number(b.dataset.rate)<=RATE));return}
   if(t.dataset.book){openBook(t.dataset.book,t.dataset.sid);return}
   if(ds.author){openAuthor(ds.author);return}
+  if(ds.show){openShow(Number(ds.show));return}
+  if(ds.tadd){TST.add=ds.tadd==='1';if(!TST.add)TST.res=[];render();setTimeout(()=>$('#tq')?.focus(),50);return}
+  if(ds.ttab){TST.tab=ds.ttab;render();return}
+  if(ds.tset){const[id,s]=ds.tset.split('|');t.disabled=true;try{const d=await tvD(Number(id));tvAddObj(d,s)}catch(err){alertBox(err.message);return}if(!ov.hidden&&ov.querySelector('.fb'))openShow(Number(id));TST.tab=s==='watching'?'next':s;if(ov.hidden){TST.add=false;TST.res=[]}render();return}
+  if(ds.trm){TV=TV.filter(x=>x.id!==Number(ds.trm));saveTV();close();render();return}
+  if(ds.tw){const[id,s,e]=ds.tw.split('|').map(Number);const sh=TV.find(x=>x.id===id);if(sh){sh.watched[ek(s,e)]=TODAY;saveTV();render()}return}
+  if(ds.tupto){const[id,s,e]=ds.tupto.split('|').map(Number);await tvMarkUpTo(id,s,e);openShow(id);render();return}
+  if(ds.tseason){const[id,s,on]=ds.tseason.split('|').map(Number);const d=await tvD(id);const sh=TV.find(x=>x.id===id)||tvAddObj(d,'watching');const ss=(await tvS(id,s)).episodes;for(const e of ss){if(on&&e.air_date&&e.air_date<=TODAY)sh.watched[ek(s,e.episode_number)]=sh.watched[ek(s,e.episode_number)]||TODAY;if(!on)delete sh.watched[ek(s,e.episode_number)]}saveTV();openShow(id);render();return}
   if(ds.game){const[k,q]=ds.game.split('|');openGame(k,q);return}
   if(ds.cadd){const[k,v]=ds.cadd.split('|');CST[k].add=v==='1';if(v!=='1'){CST[k].res=[]}render();setTimeout(()=>$('#cq')?.focus(),50);return}
   if(ds.ctab){const[k,v]=ds.ctab.split('|');CST[k].tab=v;render();return}
@@ -633,16 +699,17 @@ document.addEventListener('click',async e=>{
   if(ds.mo){CAL.m+=Number(ds.mo);if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}render();return}
   if(ds.ics!==undefined){t.disabled=true;try{await makeIcs()}finally{t.disabled=false}return}
   if(ds.retry!==undefined){render();return}
-  if(ds.export!==undefined){download('reel-diary-backup.json','application/json',JSON.stringify({app:'reel-diary',v:1,saved:TODAY,watch:W,books:B,authors:A,table:COLL.table,rpg:COLL.rpg,settings:{...S,key:''}},null,1));return}
+  if(ds.export!==undefined){download('reel-diary-backup.json','application/json',JSON.stringify({app:'reel-diary',v:1,saved:TODAY,watch:W,tv:TV,books:B,authors:A,table:COLL.table,rpg:COLL.rpg,settings:{...S,key:''}},null,1));return}
   if(ds.import!==undefined){$('#imp').click();return}
 });
-$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();for(const k of['table','rpg'])if(Array.isArray(j[k])){for(const e of j[k])if(!COLL[k].some(x=>x.q===e.q))COLL[k].push(e);saveC(k)}if(Array.isArray(j.authors)){for(const a of j.authors)if(!followed(a.name))A.push(a);saveA()}if(Array.isArray(j.books)){const ids=new Set(B.map(s=>s.id));B=[...B,...j.books.filter(s=>!ids.has(s.id))];saveB()}if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Junkies backup.')}e.target.value=''});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();if(Array.isArray(j.tv)){for(const s of j.tv)if(!TV.some(x=>x.id===s.id))TV.push(s);saveTV()}for(const k of['table','rpg'])if(Array.isArray(j[k])){for(const e of j[k])if(!COLL[k].some(x=>x.q===e.q))COLL[k].push(e);saveC(k)}if(Array.isArray(j.authors)){for(const a of j.authors)if(!followed(a.name))A.push(a);saveA()}if(Array.isArray(j.books)){const ids=new Set(B.map(s=>s.id));B=[...B,...j.books.filter(s=>!ids.has(s.id))];saveB()}if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Junkies backup.')}e.target.value=''});
 function alertBox(m){modal(`<div class="set"><p>${esc(m)}</p></div>`)}
 $('#gear').addEventListener('click',openSettings);
 $('#sf').addEventListener('submit',e=>{e.preventDefault();QUERY=$('#q').value.trim();if(location.hash==='#search')render();else location.hash='search'});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.btog){const[sid,k]=t.dataset.btog.split('|');const s=B.find(x=>x.id===sid);const b=s?.books.find(x=>x.key===k);if(b){b.read=t.checked;saveB();render()}}if(t.dataset.bsel&&BPICK){BPICK.books[Number(t.dataset.bsel)].sel=t.checked}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.tep){const[id,s,ep]=t.dataset.tep.split('|').map(Number);let sh=TV.find(x=>x.id===id);if(!sh)sh=tvAddObj(await tvD(id),'watching');if(t.checked)sh.watched[ek(s,ep)]=TODAY;else delete sh.watched[ek(s,ep)];saveTV();render();return}if(t.dataset.btog){const[sid,k]=t.dataset.btog.split('|');const s=B.find(x=>x.id===sid);const b=s?.books.find(x=>x.key===k);if(b){b.read=t.checked;saveB();render()}}if(t.dataset.bsel&&BPICK){BPICK.books[Number(t.dataset.bsel)].sel=t.checked}});
 document.addEventListener('submit',e=>{
   const f=e.target;
+  if(f.id==='tsf'){e.preventDefault();TST.q=$('#tq').value.trim();if(!TST.q)return;const box=$('#tres');box.innerHTML=loading('Searching…');api('/search/tv',{query:TST.q,language:'en-GB'}).then(r=>{TST.res=r.results.slice(0,12);if(!TST.res.length){box.innerHTML='<div class="empty">No shows found.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
   if(f.id==='csf'){e.preventDefault();const k=f.dataset.k;CST[k].q=$('#cq').value.trim();if(!CST[k].q)return;const box=$('#cres');box.innerHTML=loading('Searching…');cSearch(k,CST[k].q).then(r=>{const m=new Map();for(const x of r)if(!m.has(x.item))m.set(x.item,x);CST[k].res=[...m.values()].sort((x,y)=>(/edition|expansion/i.test(x.desc||'')-/edition|expansion/i.test(y.desc||''))||((y.date||'').localeCompare(x.date||'')));if(!CST[k].res.length){box.innerHTML='<div class="empty">No matches. Try the full name.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
   if(f.id==='cplayf'){e.preventDefault();const k=f.dataset.k,q=f.dataset.q;cAdd(k,q,(COLL[k].find(x=>x.q===q)||{}).status||'own').then(en=>{en.plays=en.plays||[];en.plays.push({date:$('#cpd').value||TODAY,note:$('#cpn').value.trim()});saveC(k);openGame(k,q);render()})}
   if(f.id==='bsf'){e.preventDefault();BQ=$('#bq').value.trim();if(!BQ)return;const box=$('#bres');box.innerHTML=loading('Searching Open Library…');bookSearch(BQ).then(r=>{BRES=r;if(!BRES.length){box.innerHTML='<div class="empty">No books found. Try the exact title.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
