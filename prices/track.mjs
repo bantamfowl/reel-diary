@@ -24,7 +24,7 @@ async function fromSupabase(){const url=process.env.SUPABASE_URL,key=process.env
   const r=await fetch(url+'/rest/v1/user_data?k=eq.rd.games&select=v',{headers:{apikey:key}});if(!r.ok)throw new Error('Supabase said '+r.status+' '+(await r.text()).slice(0,200));
   const m=new Map();for(const row of await r.json()){try{for(const e of JSON.parse(row.v))if(e&&e.status==='want'&&e.id&&e.name)m.set(String(e.id),{id:e.id,name:e.name,kind:'vg'})}catch{}}
   console.log('Wishlisted games from Supabase:',m.size);return[...m.values()]}
-const watch=(await fromSupabase())??(fs.existsSync('prices/watch.json')?JSON.parse(fs.readFileSync('prices/watch.json','utf8')):[]);
+const fromDb=await fromSupabase();const watch=fromDb??(fs.existsSync('prices/watch.json')?JSON.parse(fs.readFileSync('prices/watch.json','utf8')):[]);
 const data=fs.existsSync('prices/data.json')?JSON.parse(fs.readFileSync('prices/data.json','utf8')):{items:{}};
 for(const w of watch.filter(x=>x.kind==='vg').slice(0,150)){
   const stores={};for(const [k,fn] of [['switch',nintendo],['steam',steam],['xbox',xbox]]){try{const r=await fn(w.name);if(r)stores[k]=r}catch(e){console.log('skip',k,w.name,e.message)}await sleep(700)}
@@ -33,4 +33,4 @@ for(const w of watch.filter(x=>x.kind==='vg').slice(0,150)){
   if(min!=null){it.history=(it.history||[]).filter(h=>h.d!==today);it.history.push({d:today,p:min});it.history=it.history.slice(-400);it.low=Math.min(it.low??Infinity,min);it.now=min}
   data.items[w.id]=it;console.log(w.name,JSON.stringify(stores))}
 for(const id of Object.keys(data.items))if(!watch.some(w=>String(w.id)===id))delete data.items[id];
-data.updated=new Date().toISOString();fs.writeFileSync('prices/data.json',JSON.stringify(data));
+data.updated=new Date().toISOString();data.db=!!fromDb;fs.writeFileSync('prices/data.json',JSON.stringify(data));

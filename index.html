@@ -1070,6 +1070,7 @@ function todoHTML(){const it=[
   ...(isAdmin()?[[!!S.rawg,'RAWG key','Needed for Game Junkies. Free at rawg.io/apidocs (tap “Get API key”), then paste it below.','https://rawg.io/apidocs']]:[]),
   ...(isAdmin()?[[!!S.omdb,'OMDb key','For Rotten Tomatoes and IMDb scores on films and TV. Free at omdbapi.com (choose the FREE plan, then click the link in the email), then paste it below.','https://www.omdbapi.com/apikey.aspx']]:[]),
   ...(fbOn()?[[signedIn()&&!S.syncErr,'Sign in','Create an account (or sign in) at the top of Settings, so your lists follow you to every device.']]:[]),
+  ...(isAdmin()&&fbOn()?[[!!PD?.db,'Supabase secret in GitHub','Lets the daily price check read everyone’s game wishlists (and the showtimes job read everyone’s cinema). In Supabase: Project Settings › API Keys › copy the Secret key (sb_secret_…). On GitHub: the reel-diary repo › Settings › Secrets and variables › Actions › New repository secret, named SUPABASE_SECRET. Then run the price check below. Never share the key.','https://github.com/bantamfowl/reel-diary/settings/secrets/actions/new']]:[]),
   ...(isAdmin()?[[!!S.gh,'Run background jobs from here (optional)','A GitHub token (Actions: read and write) lets you start the price check from Settings › Background jobs. The daily check runs without it.','https://github.com/settings/personal-access-tokens/new']]:[]),
   ...(isAdmin()?[[!!S.itad,'IsThereAnyDeal key','For automatic PC game prices and deal alerts. Free: sign up, then register an app to get a key.','https://isthereanydeal.com/apps/my/']]:[]),
   ...(isAdmin()?[[!!S.discogs,'Discogs token','For automatic vinyl prices. Free: make a Discogs account, then Settings › Developers › Generate new token.','https://www.discogs.com/settings/developers']]:[]),
@@ -1230,7 +1231,7 @@ warn();
 badge();
 window.addEventListener('hashchange',render);
 render();
-if(signedIn()){$('#savedwhere').textContent='Your lists are saved to your account and sync across your devices.';syncPull(false).then(ch=>{if(ch)location.reload()})}
+pdLoad();if(signedIn()){$('#savedwhere').textContent='Your lists are saved to your account and sync across your devices.';syncPull(false).then(ch=>{if(ch)location.reload()})}
 document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(document.visibilityState==='visible')syncPull(false).then(ch=>{if(ch)location.reload()});else if(PULLED&&dirtyKeys().length)syncPush()});
 }
 </script>
