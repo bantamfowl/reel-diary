@@ -241,6 +241,7 @@ img.box{object-fit:contain!important;background:var(--card)}.fb>img.box{aspect-r
 @media(max-width:600px){.jk{display:none}.gear{order:1;margin-left:auto}.calb~.gear{margin-left:0}.sf{order:2}.sf[hidden]{display:none}.bs{grid-template-columns:80px minmax(0,1fr)}.bcv img,.bcv .ph{width:80px}.bs h2{font-size:26px}nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--vel2);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12)}nav a{flex-direction:column;gap:3px;text-align:center;padding:7px 0 6px;font-size:11px;line-height:1.1;letter-spacing:-.01em;border-radius:12px}nav a .ic{width:22px;height:22px}nav a .bdg:not(:empty){position:absolute;margin:-2px 0 0 18px}nav a{position:relative}main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}#ov{padding:max(12px,env(safe-area-inset-top)) 8px calc(80px + env(safe-area-inset-bottom))}.fb{padding:0 16px 20px}.set{padding:20px 16px}.sf{margin-left:0;width:100%}.sf input{width:100%;flex:1}.next{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:72px minmax(0,1fr)}.cal>.d b{font-size:32px}.fb{grid-template-columns:minmax(0,1fr);margin-top:-40px}.fb>img,.fb>.ph{width:120px}.fb h2{margin-top:4px}.row{grid-template-columns:52px minmax(0,1fr)}.row img,.row .ph{width:52px}.acts{grid-column:1/-1;justify-content:start}.top{position:sticky;top:0;padding-top:env(safe-area-inset-top)}.top .bar{column-gap:10px;row-gap:8px;padding-top:8px;padding-bottom:8px}.top #gear{margin-left:0}.screen{aspect-ratio:auto}.screen img,.screen>.ph{aspect-ratio:16/9;height:auto}.screen .cap{position:static;background:#000;padding:12px 14px 14px}.big{inset:0 0 auto 0;aspect-ratio:16/9}.big span{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){.cal{grid-template-columns:58px minmax(0,1fr)}.cal>.d b{font-size:28px}.cal>.d span{font-size:13px}.ci{grid-template-columns:80px minmax(0,1fr) auto;gap:12px}.ci img,.ci .ph,.ci img.box{width:80px}.row{grid-template-columns:80px minmax(0,1fr)}.row img,.row .ph{width:80px}}
+.row>img,.row>.ph,.ci img,.ci .ph,.un img,.pc img{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1215,6 +1216,7 @@ async function makeIcs(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
+  if(!e.target.closest('button,a,[data-book],input,label,select,textarea')&&e.target.closest('img,.ph,.aic')){const box=e.target.closest('.row,.ci,.un,.pc,.bs,.ai');const lk=box&&[...box.querySelectorAll('.lk')].find(x=>Object.keys(x.dataset).length||x.getAttribute('href'));if(lk){lk.click();return}}
   const t=e.target.closest('button,a,[data-book]');if(!t)return;const ds=t.dataset;
   if(ds.airplay!==undefined){const v=$('#ov video');if(v?.webkitShowPlaybackTargetPicker)v.webkitShowPlaybackTargetPicker();return}
   if(ds.ytout!==undefined){S.ytOut=true;LS.set('rd.settings',S);close();render();return}
