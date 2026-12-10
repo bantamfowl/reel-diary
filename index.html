@@ -244,7 +244,7 @@ img.box{object-fit:contain!important;background:var(--card)}.fb>img.box{aspect-r
 </div></header>
 <div class="subnav" id="subnav"><a href="#trailers">Trailers</a><a href="#watchlist">My list</a><a href="#calendar">Calendar</a><a href="#cinemas">Cinemas</a></div>
 <main id="main"><div class="load"><i></i>Loading…<p class="hint" style="max-width:520px;margin:14px auto">If this never changes, whatever you opened it with isn’t running the app. That usually happens in a file preview, such as the Claude app, an iPhone or iPad Files preview, or an email preview. Open the file in Chrome, Safari or Firefox on a computer instead.</p></div></main>
-<footer class="foot">Film data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Board game and RPG data from Wikidata and Wikipedia. Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a> and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>. Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB. Your list and diary are saved in this browser only; use Settings to back them up.</footer>
+<footer class="foot">Film data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Board game and RPG data from Wikidata and Wikipedia. Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a> and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>. Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB. <span id="savedwhere">Your lists are saved in this browser only; use Settings to back them up.</span></footer>
 <div id="ov" hidden></div>
 <input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
@@ -801,7 +801,7 @@ let ADMIN=LS.get('rd.admin',false);const isAdmin=()=>!fbOn()||ADMIN;
 async function cfgReq(tbl,opt={}){const tok=await idTok();const r=await fetch(SB.url+'/rest/v1/'+tbl,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error(r.status===404?'The database isn’t set up yet: run setup.sql in Supabase (SQL Editor › New query › paste › Run), then sign in again.':'Couldn’t '+(opt.method&&!tbl.startsWith('rpc/')?'save':'load')+' the app keys ('+r.status+').');return r.status===204?null:r.json().catch(()=>null)}
 async function sysPull(){ADMIN=!!(await cfgReq('rpc/is_admin',{method:'POST',body:'{}'}));localStorage.setItem('rd.admin',JSON.stringify(ADMIN));
   const sys={};const[a]=await cfgReq('app_config?select=v&id=eq.1')||[];if(a)Object.assign(sys,JSON.parse(a.v));if(ADMIN){const[b]=await cfgReq('admin_config?select=v&id=eq.1')||[];if(b)Object.assign(sys,JSON.parse(b.v))}
-  const keep=Object.fromEntries([...SYSK,...ADMK].map(k=>[k,sys[k]||'']));
+  const keep=Object.fromEntries([...SYSK,...ADMK].map(k=>[k,sys[k]||S[k]||'']));// never wipe a key this device already has
   if(ADMIN){// first run for the owner: lift keys already on this device into the shared config
     const up=[...SYSK,...ADMK].filter(k=>!sys[k]&&S[k]);if(up.length){for(const k of up)keep[k]=S[k];await sysPush(keep)}}
   Object.assign(S,keep);localStorage.setItem('rd.sys',JSON.stringify(keep));saveS()}
@@ -834,7 +834,7 @@ async function syncPull(force){if(!signedIn())return false;let ch=false;try{awai
   for(const k of SYNCK)if(!have.has(k)&&localStorage.getItem(k)!=null&&!((m.t[k]||0)>(m.s[k]||0)))m.t[k]=Date.now();// only here: send it up
   setSM(m);PULLED=true;if(ch)S=Object.assign(S,LS.get('rd.settings',{}));syncOk();if(dirtyKeys().length)await syncPush();return ch}catch(e){syncFail(e);return false}}
 function acctHTML(){if(!fbOn())return'';const a=AUTH();
-  if(a&&signedIn())return`<div class="field acct"><label>Your account</label><div class="sub">Signed in as <b>${esc(a.email)}</b>. ${S.syncErr?'<b>'+esc(S.syncErr)+'</b>':S.syncOk?'Synced '+esc(new Date(S.syncOk).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</div><div class="tl" style="margin-top:8px"><button class="btn sm ghost" type="button" data-syncacct>Sync now</button><button class="btn sm ghost" type="button" data-signout>Sign out</button></div><span class="hint">Your lists, keys and settings follow you to any device you sign in on.</span></div>`;
+  if(a&&signedIn())return`<div class="field acct"><label>Your account</label><div class="sub">Signed in as <b>${esc(a.email)}</b>${ADMIN?' (app owner)':''}. ${S.syncErr?'<b>'+esc(S.syncErr)+'</b>':S.syncOk?'Synced '+esc(new Date(S.syncOk).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</div><div class="tl" style="margin-top:8px"><button class="btn sm ghost" type="button" data-syncacct>Sync now</button><button class="btn sm ghost" type="button" data-signout>Sign out</button></div><span class="hint">Your lists, keys and settings follow you to any device you sign in on.</span></div>`;
   return`<div class="field acct"><label>Your account</label><div class="sub">${S.syncErr&&/signed out/.test(S.syncErr)?'<b>'+esc(S.syncErr)+'</b> ':''}Sign in to keep your lists, keys and settings on all your devices.</div><input id="aem" type="email" autocomplete="username" inputmode="email" placeholder="Email" style="margin-top:8px"><input id="apw" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" style="margin-top:6px"><div class="tl" style="margin-top:8px"><button class="btn sm" type="button" data-signin>Sign in</button><button class="btn sm ghost" type="button" data-signup>Create account</button><button class="btn sm ghost" type="button" data-forgot>Forgot password</button></div><span class="hint" id="amsg"></span></div>`}
 async function acctAct(kind,btn){const em=$('#aem')?.value.trim(),pw=$('#apw')?.value||'',msg=$('#amsg');const say=t=>{if(msg)msg.textContent=t};
   try{if(kind==='forgot'){if(!em)return say('Type your email above first.');await sbAuth('recover',{email:em});return say('Check your email for a link to set a new password.')}
@@ -1103,7 +1103,7 @@ document.addEventListener('click',async e=>{
   if(ds.pchk){const[kind,ref]=ds.pchk.split('|');const e=pFind(kind,ref);if(!e)return;t.disabled=true;t.textContent='Checking…';try{const p=await pCheck(kind,e);if(!p)alertBox(kind==='vg'?'Add your IsThereAnyDeal key in Settings first.':'Add your Discogs token in Settings first.');else{kind==='vg'?openVG(Number(ref)):openAlbum(ref);render()}}catch(err){alertBox(err.message)}return}
   if(ds.signin!==undefined||ds.signup!==undefined||ds.forgot!==undefined){acctAct(ds.signup!==undefined?'signup':ds.forgot!==undefined?'forgot':'signin',t);return}
   if(ds.signout!==undefined){if(confirm('Sign out? Your lists stay safe in your account and come back when you sign in again.'))signOut();return}
-  if(ds.syncacct!==undefined){t.textContent='Syncing…';const ch=await syncPull(false);if(ch)location.reload();else{t.textContent=S.syncErr?'Failed':'Synced ✓'}return}
+  if(ds.syncacct!==undefined){t.textContent='Syncing…';await syncPull(false);if(S.syncErr){t.textContent='Failed';alertBox(S.syncErr)}else location.reload();return}
   if(ds.runjob){t.disabled=true;t.textContent='Starting…';try{if(ds.runjob==='prices.yml'&&await ghSyncNow()){t.textContent='Started ✓';setTimeout(jobsLoad,5000);return}const r=await fetch(`${GHR}/actions/workflows/${ds.runjob}/dispatches`,{method:'POST',headers:ghH(),body:JSON.stringify({ref:'main'})});if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===403||r.status===404?'. The token needs Actions: Read and write.':''));t.textContent='Started ✓';setTimeout(jobsLoad,5000);setTimeout(()=>{PD=null},60000)}catch(err){t.textContent='Run now';t.disabled=false;alertBox(err.message)}return}
   if(ds.syncnow!==undefined){t.disabled=true;await ghSyncNow();t.textContent=S.ghErr?S.ghErr:'Synced ✓';return}
   if(ds.vg){openVG(Number(ds.vg));return}
@@ -1196,7 +1196,7 @@ warn();
 badge();
 window.addEventListener('hashchange',render);
 render();
-if(signedIn())syncPull(false).then(ch=>{if(ch)location.reload()});
+if(signedIn()){$('#savedwhere').textContent='Your lists are saved to your account and sync across your devices.';syncPull(false).then(ch=>{if(ch)location.reload()})}
 document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(document.visibilityState==='visible')syncPull(false).then(ch=>{if(ch)location.reload()});else if(PULLED&&dirtyKeys().length)syncPush()});
 }
 </script>
