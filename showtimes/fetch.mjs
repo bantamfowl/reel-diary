@@ -26,8 +26,8 @@ const out={updated:now.toISOString(),source:'Data Thistle',cinemas:{}};
 for(const[k,c]of want){try{const p=await findPlace(c);if(!p){console.log('No Data Thistle place for',c.name);out.cinemas[k]={name:c.name,missing:true};continue}
     const pid=p.place_id||p.id;const evs=await all(`/events?place_id=${encodeURIComponent(pid)}&min_date=${now.toISOString()}&max_date=${max.toISOString()}&limit=20`);
     const films=[];for(const e of evs){const times=[];for(const s of e.schedules||[]){if((s.place_id||s.place?.place_id)&&String(s.place_id||s.place?.place_id)!==String(pid))continue;
-        for(const pf of s.performances||[]){if(!pf.ts)continue;const book=(pf.links||[]).find(l=>l.type==='booking')||(s.links||[]).find(l=>l.type==='booking');times.push({ts:pf.ts,url:book?.url||''})}}
-      times.sort((a,b)=>a.ts.localeCompare(b.ts));if(times.length)films.push({name:e.name,id:e.event_id,tags:e.tags||[],times:times.map(({ts,url})=>({ts,url}))})}
+        for(const pf of s.performances||[]){if(!pf.ts)continue;const book=(pf.links||[]).find(l=>l.type==='booking')||(s.links||[]).find(l=>l.type==='booking');times.push({ts:pf.ts,url:book?.url||'',dur:pf.duration||null})}}
+      times.sort((a,b)=>a.ts.localeCompare(b.ts));const dur=times.map(t=>t.dur).find(Boolean)||null;if(times.length)films.push({name:e.name,id:e.event_id,dur,tags:e.tags||[],times:times.map(({ts,url})=>({ts,url}))})}
     films.sort((a,b)=>b.times.length-a.times.length);
     out.cinemas[k]={name:p.name,place_id:pid,address:[p.address,p.town,p.postal_code].filter(x=>typeof x==='string').join(', '),films};console.log(p.name,'→',films.length,'films,',films.reduce((n,f)=>n+f.times.length,0),'showings')}
   catch(e){console.log('Failed for',c.name,e.message);out.cinemas[k]={name:c.name,error:e.message.slice(0,200)}}}
