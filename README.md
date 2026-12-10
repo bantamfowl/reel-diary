@@ -1,6 +1,6 @@
-# Reel Diary
+# Junkie Monkey
 
-A personal film tracker: newest trailers, a want-to-see list and diary with star ratings, UK where-to-watch (streaming, rent, buy), UK cinema showtime links, and a month-by-month UK release calendar you can export to your own calendar.
+A personal tracker for films, TV, books, games, music, board games and tabletop RPGs (originally "Reel Diary").
 
 ## Get started (about 5 minutes)
 
