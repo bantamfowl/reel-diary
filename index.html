@@ -798,7 +798,7 @@ const toAuth=j=>({uid:j.user.id,email:j.user.email,id:j.access_token,rt:j.refres
 function clearLocal(){for(const k of[...SYNCK,'rd.syncmeta','rd.sys','rd.admin'])localStorage.removeItem(k)}
 /* app-wide keys: app_config is readable by every signed-in user, admin_config (GitHub token) and writing both only by the admin */
 let ADMIN=LS.get('rd.admin',false);const isAdmin=()=>!fbOn()||ADMIN;
-async function cfgReq(tbl,opt={}){const tok=await idTok();const r=await fetch(SB.url+'/rest/v1/'+tbl,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('Couldn’t '+(opt.method?'save':'load')+' the app keys ('+r.status+').');return r.status===204?null:r.json().catch(()=>null)}
+async function cfgReq(tbl,opt={}){const tok=await idTok();const r=await fetch(SB.url+'/rest/v1/'+tbl,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error(r.status===404?'The database isn’t set up yet: run setup.sql in Supabase (SQL Editor › New query › paste › Run), then sign in again.':'Couldn’t '+(opt.method&&!tbl.startsWith('rpc/')?'save':'load')+' the app keys ('+r.status+').');return r.status===204?null:r.json().catch(()=>null)}
 async function sysPull(){ADMIN=!!(await cfgReq('rpc/is_admin',{method:'POST',body:'{}'}));localStorage.setItem('rd.admin',JSON.stringify(ADMIN));
   const sys={};const[a]=await cfgReq('app_config?select=v&id=eq.1')||[];if(a)Object.assign(sys,JSON.parse(a.v));if(ADMIN){const[b]=await cfgReq('admin_config?select=v&id=eq.1')||[];if(b)Object.assign(sys,JSON.parse(b.v))}
   const keep=Object.fromEntries([...SYSK,...ADMK].map(k=>[k,sys[k]||'']));
