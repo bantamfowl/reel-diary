@@ -1,15 +1,24 @@
 name: prices
 on:
+  schedule:
+    - cron: '15 6 * * *'
   workflow_dispatch:
   push:
-    paths: ['prices/**', '.github/workflows/prices.yml']
+    paths: ['prices/watch.json', 'prices/track.mjs', '.github/workflows/prices.yml']
 permissions:
-  contents: read
+  contents: write
+concurrency: prices
 jobs:
-  probe:
+  track:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node prices/probe.mjs
+      - run: node prices/track.mjs
+      - name: Save prices
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add prices/data.json
+          git diff --cached --quiet || (git commit -m "Daily prices" && git pull --rebase && git push)
