@@ -1,0 +1,13 @@
+name: Keep database awake
+# Supabase's free plan pauses a project after a week without use; one small query a day prevents that.
+on:
+  schedule: [{cron: '40 5 * * *'}]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          curl -sS -o /dev/null -w 'HTTP %{http_code}\n'
+          "https://wxsjirqlrvkyuyumcflh.supabase.co/rest/v1/app_config?select=id&limit=1"
+          -H "apikey: sb_publishable_AhQ8iwD48jIvVLuERUAOmw_sOLY2A24"
