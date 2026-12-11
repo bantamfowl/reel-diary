@@ -2,13 +2,27 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5a0f24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Junkie Monkey">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/640x1136.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <title>Junkie Monkey</title>
@@ -297,6 +311,12 @@ nav a.on .ic{color:var(--acc)}
 .tpb{display:flex;gap:6px}.tpb .btn{min-width:44px;min-height:44px;padding:0 6px;font-size:16px;justify-content:center}.tpb .btn[disabled],.tq .btn[disabled]{opacity:.3;pointer-events:none}
 .row.tq[hidden]{display:none}.tq .acts{grid-column:auto}.tpf{width:100%;max-width:360px;padding:10px 12px;margin:4px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px}
 @media(max-width:600px){.row.tp{grid-template-columns:22px 44px minmax(0,1fr) auto;gap:8px}.row.tq{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.row.tp img,.row.tp .ph,.row.tp .cov,.row.tq img,.row.tq .ph,.row.tq .cov{width:44px}.rk{font-size:24px}.tpb{gap:4px}.tpb .btn{min-width:40px;padding:0}.tq .acts{grid-column:auto}}
+/* home-screen app feel: no rubber-band bounce, no double-tap zoom, no grey tap flash, no long-press menus on controls */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+a,button,input,select,textarea,label,[role=button]{touch-action:manipulation}
+nav,.subnav,button,.fab,.logo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ov{overscroll-behavior:contain}
+.offl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));white-space:nowrap;z-index:50;background:#1d1014;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}@media(max-width:600px){.offl{bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -1712,6 +1732,9 @@ render();
 pdLoad();if(signedIn()){if($('#savedwhere'))$('#savedwhere').textContent='Your lists are saved to your account and sync across your devices.';syncPull(false).then(ch=>{if(ch)location.reload()})}
 document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(document.visibilityState==='visible')syncPull(false).then(ch=>{if(ch)location.reload()});else if(PULLED&&dirtyKeys().length)syncPush()});
 }
+// Offline support (sw.js) and an "offline" pill so it's clear why searches fail.
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})).catch(()=>{})}
+(()=>{let el;const f=()=>{if(navigator.onLine){el?.remove();el=null}else if(!el){el=document.createElement('div');el.className='offl';el.setAttribute('role','status');el.textContent='You’re offline';document.body.append(el)}};addEventListener('online',f);addEventListener('offline',f);f()})();
 </script>
 </body>
 </html>
