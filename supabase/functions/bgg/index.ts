@@ -71,12 +71,25 @@ async function things(ids: string[]): Promise<Map<string, Art>> {
   }
   return out;
 }
+// RPGGeek "rpg" entries are game lines whose own picture is usually the logo, so use the cover of the line's core book instead
+const CORE = [/core (set|rule ?book|rules)/i, /core\b/i, /rule ?book/i, /player'?s'? (handbook|guide)/i, /starter|beginner|quick ?start/i];
+const coreScore = (n: string) => { const i = CORE.findIndex((re) => re.test(n)); return i < 0 ? CORE.length : i; };
+function bestCover(arts: Art[]): Art {
+  const ok = arts.filter((a): a is NonNullable<Art> => !!a && !!(a.img || a.thumb) && !/homebrew|screen|dice|cards?\b|deck|map|token|miniature/i.test(a.name));
+  ok.sort((a, b) => coreScore(a.name) - coreScore(b.name) || +a.ref.split('/')[1] - +b.ref.split('/')[1]);
+  return ok[0] || null;
+}
 async function family(id: string): Promise<Art> {
   const xml = await bgg('family?id=' + id);
   const it = items(xml)[0];
   if (!it) return null;
   const nm = it.match(/<name type="primary"[^>]*value="([^"]*)"/);
-  return { ref: 'rpg/' + id, img: fixUrl(tag(it, 'image')), thumb: fixUrl(tag(it, 'thumbnail')), name: nm ? unx(nm[1]) : '' };
+  const own: Art = { ref: 'rpg/' + id, img: fixUrl(tag(it, 'image')), thumb: fixUrl(tag(it, 'thumbnail')), name: nm ? unx(nm[1]) : '' };
+  const ids = [...it.matchAll(/<link\b[^>]*\bid="(\d+)"/g)].map((m) => m[1]).slice(0, 40);
+  if (!ids.length) return own;
+  const books = await things(ids).catch(() => new Map<string, Art>());
+  const best = bestCover([...books.values()]);
+  return best ? { ...best, ref: own.ref } : own;
 }
 // best matching id for a name: exact name first (closest year), else the first result whose name starts with it
 async function findId(name: string, kind: string, year?: number): Promise<string> {
@@ -87,7 +100,7 @@ async function findId(name: string, kind: string, year?: number): Promise<string
     const rows = items(xml).map((it) => ({ id: attr(it, 'id'), name: (it.match(/<name[^>]*value="([^"]*)"/) || [])[1] || '', year: +(attr(it.match(/<yearpublished[^>]*\/>/)?.[0] || '', 'value') || 0) }))
       .map((r) => ({ ...r, n: norm(unx(r.name)) }));
     let c = rows.filter((r) => r.n === n);
-    if (!c.length && !exactOnly) c = rows.filter((r) => r.n.startsWith(n + ' ')).sort((a, b) => a.n.length - b.n.length);
+    if (!c.length && !exactOnly) c = rows.filter((r) => r.n.startsWith(n + ' ') && !/homebrew|screen|dice|cards?\b|deck|map|token|miniature/.test(r.n)).sort((a, b) => coreScore(a.n) - coreScore(b.n) || a.n.length - b.n.length);
     if (year && c.length > 1) c.sort((a, b) => Math.abs((a.year || 0) - year) - Math.abs((b.year || 0) - year));
     return c[0]?.id || '';
   };

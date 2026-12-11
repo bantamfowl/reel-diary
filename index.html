@@ -710,7 +710,7 @@ let BGGOFF=0,BGGANS=0;const BGGC=new Map();
 const bggOk=()=>!!LS.get('rd.bggok',null);
 const bggRef=r=>r.bgg&&/^\d+$/.test(r.bgg)?'boardgame/'+r.bgg:r.rpgg&&/^(rpg|rpgitem)\/\d+$/.test(r.rpgg)?r.rpgg:'';
 async function bggArt(k,rows){rows=rows.filter(r=>r&&!r.bimg);if(!rows.length||!signedIn()||Date.now()-BGGOFF<10*6e4)return rows;
-  const key=r=>k+'|'+(bggRef(r)||ct(r.itemLabel||r.title||'').toLowerCase()),put=(r,a)=>{if(a&&(a.thumb||a.img)){r.bimg=a.thumb||a.img;r.bbig=a.img||a.thumb;r.bref=a.ref;r.img=r.bimg}};
+  const key=r=>k+'|'+(bggRef(r)||ct(r.itemLabel||r.title||'').toLowerCase()),put=(r,a)=>{if(a&&(a.thumb||a.img)){r.bimg=a.thumb||a.img;r.bbig=a.img||a.thumb;r.bref=a.ref;r.bname=a.name||'';r.img=r.bimg}};
   const todo=[];for(const r of rows){if(BGGC.has(key(r)))put(r,BGGC.get(key(r)));else todo.push(r)}
   for(let i=0;i<todo.length;i+=25){const part=todo.slice(i,i+25);const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
     try{const body=JSON.stringify({items:part.map(x=>({ref:bggRef(x),name:ct(x.itemLabel||x.title||''),kind:k==='rpg'?'rpg':'boardgame',year:x.date?parseInt(x.date):x.year||undefined}))}),tok=await idTok();
@@ -784,10 +784,12 @@ function vColl(k){return async(el,ok)=>{
   const list=st.tab==='want'?want:st.tab==='own'||st.tab==='list'?own:played.slice().sort((a,b)=>(b.plays.map(p=>p.date||'').sort().pop()||'').localeCompare(a.plays.map(p=>p.date||'').sort().pop()||''));
   const add=st.add?`<section class="badd"><form id="csf" data-k="${k}" class="sf2"><input id="cq" type="search" enterkeyhint="search" value="${esc(st.q)}" placeholder="Search for a ${c.noun}, e.g. ${c.eg}" aria-label="Search"><button class="btn" type="submit">Search</button><button class="btn ghost" type="button" data-cadd="${k}|0">Cancel</button></form><div id="cres" class="posters">${st.res.map(r=>rCard({at:`data-game="${k}|${esc(qid(r.item))}"`,title:ct(r.itemLabel),img:r.img?cimg(r.img,400):'',sq:1,sub:`${esc(r.desc||'')}${r.date&&!(r.desc||'').includes(r.date.slice(0,4))?' · '+r.date.slice(0,4):''}`,btns:`<button class="btn sm ghost" data-cset="${k}|${esc(qid(r.item))}|want">Want</button><button class="btn sm" data-cset="${k}|${esc(qid(r.item))}|own">Own</button>`})).join('')}</div></section>`:'';
   el.innerHTML=`<div class="head"><div><h1>${k==='rpg'?'Roleplaying games':'Board games'}</h1><p class="lede">${L.length?`${own.length} owned · ${want.length} in your queue · ${L.reduce((a,e)=>a+(e.plays||[]).length,0)} ${k==='rpg'?'sessions':'plays'} logged`:`Keep a queue and a collection of ${c.noun}s, log ${k==='rpg'?'sessions':'plays'}, and hear about new ${c.extras}.`}</p></div><div class="chips">${st.add?'':`<button class="btn" data-cadd="${k}|1">Add a ${k==='rpg'?'game':'game'}</button>`}</div></div>${add}${collBody(k,st.tab,own,want)}${L.some(e=>e.bgg)?`<p class="hint" style="margin-top:20px">${bggBy()}</p>`:''}`;
-  const noB=L.filter(e=>!e.bgg&&(!e.bchk||(pd(TODAY)-pd(e.bchk))/864e5>=14)).slice(0,25);
+  /* RPG lines (rpg/…) first got the line's logo; look again for the core book's cover (needs the updated function) */
+  const famRe=e=>/^rpg\//.test(e.bgg||'')&&!e.core&&e.bchk2!==TODAY;
+  const noB=L.filter(e=>(!e.bgg&&(!e.bchk||(pd(TODAY)-pd(e.bchk))/864e5>=14))||famRe(e)).slice(0,25);
   if(noB.length&&signedIn()&&!el.dataset.bart){el.dataset.bart='1';(async()=>{let n=0;try{const ids=new Map((await sparql(`SELECT ?item ?bgg ?rpgg WHERE { VALUES ?item {${noB.map(e=>'wd:'+e.q).filter(x=>/^wd:Q\d+$/.test(x)).join(' ')}} ${BGQ} }`).catch(()=>[])).map(r=>[qid(r.item),r]));
-      const rows=noB.map(e=>({e,itemLabel:e.title,year:e.year,bgg:ids.get(e.q)?.bgg,rpgg:ids.get(e.q)?.rpgg}));const t0=Date.now();await bggArt(k,rows);
-      if(BGGANS>=t0)for(const r of rows){r.e.bchk=TODAY;if(r.bimg){r.e.img=r.bimg;r.e.big=r.bbig;r.e.bgg=r.bref;n++}}}catch(err){}saveC(k);delete el.dataset.bart;if(n&&ok())render()})()}
+      const rows=noB.map(e=>({e,itemLabel:e.title,year:e.year,bgg:ids.get(e.q)?.bgg,rpgg:famRe(e)?e.bgg:ids.get(e.q)?.rpgg}));for(const r of rows)if(famRe(r.e))r.e.bchk2=TODAY;const t0=Date.now();await bggArt(k,rows);
+      if(BGGANS>=t0)for(const r of rows){r.e.bchk=TODAY;if(r.bimg){if(r.e.img!==r.bimg)n++;r.e.img=r.bimg;r.e.big=r.bbig;r.e.bgg=r.bref;if(r.bname&&normT(r.bname)!==normT(r.e.title))r.e.core=1}}}catch(err){}saveC(k);delete el.dataset.bart;if(n&&ok())render()})()}
   const noArt=L.filter(e=>!e.art2&&!e.bgg).slice(0,6);if(noArt.length&&!el.dataset.art){el.dataset.art='1';(async()=>{let n=0;for(const e of noArt){e.art2=TODAY;try{const i=await cInfo(e.q);if(!e.bgg&&i.img&&i.img!==e.img){e.img=i.img;n++}}catch(err){}}saveC(k);delete el.dataset.art;if(n&&ok())render()})()}
   if(!el.dataset.cchk){const due=L.filter(e=>e.follow!==false&&(!e.checked||(pd(TODAY)-pd(e.checked))/864e5>=7));if(due.length){el.dataset.cchk='1';let f=0;for(const e of due){try{f+=await cCheck(k,e)}catch(err){}}delete el.dataset.cchk;if(f&&ok())render()}}
 }}
