@@ -706,7 +706,7 @@ const WPQ=`OPTIONAL{?wp schema:about ?item; schema:isPartOf <https://en.wikipedi
 async function addArt(rows){const need=rows.filter(r=>r.wp||(!r.img&&r.pwp));if(!need.length)return rows;const m=await wpThumbs(need.flatMap(r=>[r.wp,r.pwp]));for(const r of need)if(!r.bimg)r.img=(r.wp&&m[r.wp])||r.img||(r.pwp&&m[r.pwp])||'';return rows}
 /* real box and cover art from BoardGameGeek, through our Supabase function "bgg" (holds the BGG_TOKEN; BGG has no CORS).
    Wikidata often has the BGG id (P2339 board games, P7226 RPGGeek); otherwise the function looks the name up. */
-let BGGOFF=0;const BGGC=new Map();
+let BGGOFF=0,BGGANS=0;const BGGC=new Map();
 const bggOk=()=>!!LS.get('rd.bggok',null);
 const bggRef=r=>r.bgg&&/^\d+$/.test(r.bgg)?'boardgame/'+r.bgg:r.rpgg&&/^(rpg|rpgitem)\/\d+$/.test(r.rpgg)?r.rpgg:'';
 async function bggArt(k,rows){rows=rows.filter(r=>r&&!r.bimg);if(!rows.length||!signedIn()||Date.now()-BGGOFF<10*6e4)return rows;
@@ -716,8 +716,8 @@ async function bggArt(k,rows){rows=rows.filter(r=>r&&!r.bimg);if(!rows.length||!
     try{const r=await fetch(SB.url+'/functions/v1/bgg',{method:'POST',signal:ac.signal,headers:{apikey:SB.key,Authorization:'Bearer '+await idTok(),'Content-Type':'application/json'},
         body:JSON.stringify({items:part.map(x=>({ref:bggRef(x),name:ct(x.itemLabel||x.title||''),kind:k==='rpg'?'rpg':'boardgame',year:x.date?parseInt(x.date):x.year||undefined}))})});
       if(!r.ok){if(r.status===401||r.status===404||r.status===503)BGGOFF=Date.now();break}
-      const j=await r.json();(j.results||[]).forEach((a,n)=>{BGGC.set(key(part[n]),a);put(part[n],a)});try{localStorage.setItem('rd.bggok',TODAY)}catch(e){}}
-    catch(e){break}finally{clearTimeout(to)}}
+      const j=await r.json();BGGANS=Date.now();(j.results||[]).forEach((a,n)=>{BGGC.set(key(part[n]),a);put(part[n],a)});try{localStorage.setItem('rd.bggok',TODAY)}catch(e){}}
+    catch(e){BGGOFF=Date.now();break}finally{clearTimeout(to)}}
   return rows}
 const bggBy=()=>`<a class="bggby" href="https://boardgamegeek.com" target="_blank" rel="noopener">Powered by BGG</a>`;
 async function cSearch1(k,q){return sparql(`SELECT DISTINCT ?item ?itemLabel ?date ?img ?desc ?wp ?pwp ?bgg ?rpgg WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:endpoint "www.wikidata.org"; wikibase:api "EntitySearch"; mwapi:search "${sq(q)}"; mwapi:language "en"; mwapi:limit "50". ?item wikibase:apiOutputItem mwapi:item. } ?item wdt:P31/wdt:P279* wd:${CFG[k].cls}. OPTIONAL{?item wdt:P577 ?date} OPTIONAL{?item wdt:P18 ?img} ${WPQ} ${BGQ} OPTIONAL{?item schema:description ?desc FILTER(lang(?desc)="en")} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en". } } LIMIT 80`)}
@@ -781,10 +781,10 @@ function vColl(k){return async(el,ok)=>{
   const list=st.tab==='want'?want:st.tab==='own'||st.tab==='list'?own:played.slice().sort((a,b)=>(b.plays.map(p=>p.date||'').sort().pop()||'').localeCompare(a.plays.map(p=>p.date||'').sort().pop()||''));
   const add=st.add?`<section class="badd"><form id="csf" data-k="${k}" class="sf2"><input id="cq" type="search" enterkeyhint="search" value="${esc(st.q)}" placeholder="Search for a ${c.noun}, e.g. ${c.eg}" aria-label="Search"><button class="btn" type="submit">Search</button><button class="btn ghost" type="button" data-cadd="${k}|0">Cancel</button></form><div id="cres" class="posters">${st.res.map(r=>rCard({at:`data-game="${k}|${esc(qid(r.item))}"`,title:ct(r.itemLabel),img:r.img?cimg(r.img,400):'',sq:1,sub:`${esc(r.desc||'')}${r.date&&!(r.desc||'').includes(r.date.slice(0,4))?' · '+r.date.slice(0,4):''}`,btns:`<button class="btn sm ghost" data-cset="${k}|${esc(qid(r.item))}|want">Want</button><button class="btn sm" data-cset="${k}|${esc(qid(r.item))}|own">Own</button>`})).join('')}</div></section>`:'';
   el.innerHTML=`<div class="head"><div><h1>${k==='rpg'?'Roleplaying games':'Board games'}</h1><p class="lede">${L.length?`${own.length} owned · ${want.length} in your queue · ${L.reduce((a,e)=>a+(e.plays||[]).length,0)} ${k==='rpg'?'sessions':'plays'} logged`:`Keep a queue and a collection of ${c.noun}s, log ${k==='rpg'?'sessions':'plays'}, and hear about new ${c.extras}.`}</p></div><div class="chips">${st.add?'':`<button class="btn" data-cadd="${k}|1">Add a ${k==='rpg'?'game':'game'}</button>`}</div></div>${add}${collBody(k,st.tab,own,want)}${L.some(e=>e.bgg)?`<p class="hint" style="margin-top:20px">${bggBy()}</p>`:''}`;
-  const noB=L.filter(e=>!e.bgg&&(!e.bart||(pd(TODAY)-pd(e.bart))/864e5>=14)).slice(0,25);
+  const noB=L.filter(e=>!e.bgg&&(!e.bchk||(pd(TODAY)-pd(e.bchk))/864e5>=14)).slice(0,25);
   if(noB.length&&signedIn()&&!el.dataset.bart){el.dataset.bart='1';(async()=>{let n=0;try{const ids=new Map((await sparql(`SELECT ?item ?bgg ?rpgg WHERE { VALUES ?item {${noB.map(e=>'wd:'+e.q).filter(x=>/^wd:Q\d+$/.test(x)).join(' ')}} ${BGQ} }`).catch(()=>[])).map(r=>[qid(r.item),r]));
-      const rows=noB.map(e=>({e,itemLabel:e.title,year:e.year,bgg:ids.get(e.q)?.bgg,rpgg:ids.get(e.q)?.rpgg}));await bggArt(k,rows);
-      if(Date.now()-BGGOFF>10*6e4)for(const r of rows){r.e.bart=TODAY;if(r.bimg){r.e.img=r.bimg;r.e.big=r.bbig;r.e.bgg=r.bref;n++}}}catch(err){}saveC(k);delete el.dataset.bart;if(n&&ok())render()})()}
+      const rows=noB.map(e=>({e,itemLabel:e.title,year:e.year,bgg:ids.get(e.q)?.bgg,rpgg:ids.get(e.q)?.rpgg}));const t0=Date.now();await bggArt(k,rows);
+      if(BGGANS>=t0)for(const r of rows){r.e.bchk=TODAY;if(r.bimg){r.e.img=r.bimg;r.e.big=r.bbig;r.e.bgg=r.bref;n++}}}catch(err){}saveC(k);delete el.dataset.bart;if(n&&ok())render()})()}
   const noArt=L.filter(e=>!e.art2&&!e.bgg).slice(0,6);if(noArt.length&&!el.dataset.art){el.dataset.art='1';(async()=>{let n=0;for(const e of noArt){e.art2=TODAY;try{const i=await cInfo(e.q);if(!e.bgg&&i.img&&i.img!==e.img){e.img=i.img;n++}}catch(err){}}saveC(k);delete el.dataset.art;if(n&&ok())render()})()}
   if(!el.dataset.cchk){const due=L.filter(e=>e.follow!==false&&(!e.checked||(pd(TODAY)-pd(e.checked))/864e5>=7));if(due.length){el.dataset.cchk='1';let f=0;for(const e of due){try{f+=await cCheck(k,e)}catch(err){}}delete el.dataset.cchk;if(f&&ok())render()}}
 }}
