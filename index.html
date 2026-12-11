@@ -311,8 +311,8 @@ nav a.on .ic{color:var(--acc)}
 .tpb{display:flex;gap:6px}.tpb .btn{min-width:44px;min-height:44px;padding:0 6px;font-size:16px;justify-content:center}.tpb .btn[disabled],.tq .btn[disabled]{opacity:.3;pointer-events:none}
 .row.tq[hidden]{display:none}.tq .acts{grid-column:auto}.tpf{width:100%;max-width:360px;padding:10px 12px;margin:4px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px}
 @media(max-width:600px){.row.tp{grid-template-columns:22px 44px minmax(0,1fr) auto;gap:8px}.row.tq{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.row.tp img,.row.tp .ph,.row.tp .cov,.row.tq img,.row.tq .ph,.row.tq .cov{width:44px}.rk{font-size:24px}.tpb{gap:4px}.tpb .btn{min-width:40px;padding:0}.tq .acts{grid-column:auto}}
-/* home-screen app feel: no rubber-band bounce, no double-tap zoom, no grey tap flash, no long-press menus on controls */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+/* home-screen app feel: page always fills the screen so the bottom bar never shifts on short sections; no double-tap zoom, no grey tap flash, no long-press menus on controls */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;min-height:100lvh}
 a,button,input,select,textarea,label,[role=button]{touch-action:manipulation}
 nav,.subnav,button,.fab,.logo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ov{overscroll-behavior:contain}
