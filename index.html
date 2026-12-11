@@ -932,7 +932,7 @@ async function vAll(el,ok){const c=CALS.all,{gte,lte,title}=monthRange(c),y=c.y;
   for(const k of['table','rpg'])if(on(k))for(const e of COLL[k])for(const x of e.new||[])if(x.year===y)undated.push({k,sec:k,html:`<button class="lk" data-game="${k}|${esc(x.q)}">${esc(x.title)}</button> <span class="sub">for ${esc(e.title)}</span>`});
   const by={};for(const it of items)(by[it.date]=by[it.date]||[]).push(it);
   const row=it=>`<div class="ci">${it.img?`<img loading="lazy" src="${esc(it.img)}" alt="" onerror="this.replaceWith(document.createElement('span'))">`:`<span class="aic">${secIc(it.sec)}</span>`}<div>${it.html}</div><span class="aic sm" title="${ALLF[it.k]}">${secIc(it.sec)}</span></div>`;
-  const und=c.m===new Date().getMonth()&&y===new Date().getFullYear()&&undated.length?`<h2 class="month">Due sometime in ${y}</h2><p class="sub">Books and game expansions usually only have a year.</p>${undated.map(it=>`<div class="ci"><span class="aic">${secIc(it.sec)}</span><div>${it.html}</div><span></span></div>`).join('')}`:'';
+  const und=c.m===new Date().getMonth()&&y===new Date().getFullYear()&&undated.length?`<h2 class="month">Due sometime in ${y}</h2>${undated.map(it=>`<div class="ci"><span class="aic">${secIc(it.sec)}</span><div>${it.html}</div><span></span></div>`).join('')}`:'';
   el.innerHTML=head+(items.length?calBody(by,row):`<div class="empty" style="margin-top:16px">Nothing from your lists comes out in ${esc(title)}.</div>`)+und+(!S.key?'<p class="hint">Add your TMDB key in Settings to include films and TV.</p>':'');}
 /* ---------- Music Junkies (MusicBrainz + Cover Art Archive) ---------- */
 let M=LS.get('rd.music',{albums:[],artists:[]});if(!M.albums)M={albums:[],artists:[]};const saveM=()=>{LS.set('rd.music',M);badge()};
@@ -1097,6 +1097,7 @@ const isDeal=e=>e&&e.target&&curP(e)!=null&&curP(e)<=e.target;
 /* Settings > Credits. STANDING RULE (Peter, 11 Dec): data-source credits and "how it works" notes go here, never on section pages.
    Only legally required attribution stays where data is shown (RAWG link on game pages, JustWatch on where-to-watch, Data Thistle on showtimes). */
 const HOW=[
+  ['Calendar','Books and game expansions usually only have a release year, so they’re listed under “Due sometime in” the year.'],
   ['Films','UK cinema dates are the national release date. Big releases open at Odeon and the other chains that day; smaller films may not reach every cinema, so check before you go.'],
   ['Showtimes','Fetched once a day. “Ends” times allow about 20–30 minutes of ads and trailers, so finish times are estimates. Tap a time to book.'],
   ['TV','UK episode dates come from TVmaze where listed; otherwise the home-country date is marked (e.g. “US date”), or your own UK delay from an episode’s sheet.'],
