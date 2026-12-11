@@ -1,0 +1,137 @@
+// Junkie Monkey: BoardGameGeek proxy for Tabletop and RPG Junkies (box and cover art).
+// BGG's XML API needs a registered app token and can't be called from a web page (no CORS),
+// so this Supabase Edge Function holds the token and looks up images for signed-in users.
+//
+// Setup (Supabase dashboard): Edge Functions › Deploy a new function › Via Editor › name it  bgg  › paste this file › Deploy.
+// Then Edge Functions › Secrets: add BGG_TOKEN (from boardgamegeek.com/applications, non-commercial use).
+// In the function's Details, turn OFF "Verify JWT" (this code checks the user itself).
+//
+// Request:  POST { items: [{ ref?: "boardgame/123" | "rpgitem/456" | "rpg/789", name?: "Wavelength", kind: "boardgame" | "rpg", year?: 2019 }] }  (max 25)
+// Response: { results: [{ ref, img, thumb, name } | null, ...] }  in the same order.
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json', ...extra } });
+
+const okUsers = new Map<string, number>();
+async function userOk(req: Request): Promise<boolean> {
+  const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!jwt || jwt.startsWith('sb_')) return false;
+  const until = okUsers.get(jwt);
+  if (until && until > Date.now()) return true;
+  const key = req.headers.get('apikey') || Deno.env.get('SUPABASE_ANON_KEY') || '';
+  const r = await fetch(Deno.env.get('SUPABASE_URL') + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + jwt } });
+  if (!r.ok) return false;
+  if (okUsers.size > 500) okUsers.clear();
+  okUsers.set(jwt, Date.now() + 10 * 60 * 1000);
+  return true;
+}
+
+const API = 'https://boardgamegeek.com/xmlapi2/';
+async function bgg(path: string): Promise<string> {
+  const token = Deno.env.get('BGG_TOKEN');
+  if (!token) throw Object.assign(new Error('BGG_TOKEN secret is not set'), { code: 'no_secrets' });
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(API + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/xml' } });
+    if (r.status === 401 || r.status === 403) throw Object.assign(new Error('BGG refused the token (' + r.status + ')'), { code: 'bad_secrets' });
+    if (r.status === 200) return await r.text();
+    if (r.status !== 202 && r.status !== 429 && r.status < 500) throw new Error('BGG error ' + r.status);
+    await new Promise((res) => setTimeout(res, 700 * (i + 1)));
+  }
+  throw new Error('BGG is busy, try again');
+}
+
+const unx = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+const tag = (xml: string, t: string) => { const m = xml.match(new RegExp('<' + t + '>\\s*([^<]*?)\\s*</' + t + '>')); return m ? unx(m[1]) : ''; };
+const attr = (xml: string, a: string) => { const m = xml.match(new RegExp('\\s' + a + '="([^"]*)"')); return m ? unx(m[1]) : ''; };
+const items = (xml: string) => [...xml.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>|<item\b[^>]*\/>/g)].map((m) => m[0]);
+const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const fixUrl = (u: string) => (u && u.startsWith('//') ? 'https:' + u : u);
+
+type Art = { ref: string; img: string; thumb: string; name: string } | null;
+const cache = new Map<string, { at: number; v: Art }>();
+const DAY = 864e5;
+const fromCache = (k: string) => { const c = cache.get(k); return c && Date.now() - c.at < 7 * DAY ? c : null; };
+const toCache = (k: string, v: Art) => { if (cache.size > 3000) cache.clear(); cache.set(k, { at: Date.now(), v }); };
+
+// image + thumbnail for things (boardgame / rpgitem), max 20 ids per call
+async function things(ids: string[]): Promise<Map<string, Art>> {
+  const out = new Map<string, Art>();
+  for (let i = 0; i < ids.length; i += 20) {
+    const xml = await bgg('thing?id=' + ids.slice(i, i + 20).join(','));
+    for (const it of items(xml)) {
+      const id = attr(it, 'id'), type = attr(it, 'type');
+      const nm = it.match(/<name type="primary"[^>]*value="([^"]*)"/);
+      out.set(id, { ref: type + '/' + id, img: fixUrl(tag(it, 'image')), thumb: fixUrl(tag(it, 'thumbnail')), name: nm ? unx(nm[1]) : '' });
+    }
+  }
+  return out;
+}
+async function family(id: string): Promise<Art> {
+  const xml = await bgg('family?id=' + id);
+  const it = items(xml)[0];
+  if (!it) return null;
+  const nm = it.match(/<name type="primary"[^>]*value="([^"]*)"/);
+  return { ref: 'rpg/' + id, img: fixUrl(tag(it, 'image')), thumb: fixUrl(tag(it, 'thumbnail')), name: nm ? unx(nm[1]) : '' };
+}
+// best matching id for a name: exact name first (closest year), else the first result whose name starts with it
+async function findId(name: string, kind: string, year?: number): Promise<string> {
+  const type = kind === 'rpg' ? 'rpgitem' : 'boardgame';
+  const q = encodeURIComponent(name);
+  const pick = (xml: string, exactOnly: boolean) => {
+    const n = norm(name);
+    const rows = items(xml).map((it) => ({ id: attr(it, 'id'), name: (it.match(/<name[^>]*value="([^"]*)"/) || [])[1] || '', year: +(attr(it.match(/<yearpublished[^>]*\/>/)?.[0] || '', 'value') || 0) }))
+      .map((r) => ({ ...r, n: norm(unx(r.name)) }));
+    let c = rows.filter((r) => r.n === n);
+    if (!c.length && !exactOnly) c = rows.filter((r) => r.n.startsWith(n + ' ')).sort((a, b) => a.n.length - b.n.length);
+    if (year && c.length > 1) c.sort((a, b) => Math.abs((a.year || 0) - year) - Math.abs((b.year || 0) - year));
+    return c[0]?.id || '';
+  };
+  let id = pick(await bgg(`search?type=${type}&exact=1&query=${q}`), true);
+  if (!id) id = pick(await bgg(`search?type=${type}&query=${q}`), false);
+  return id;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
+  if (!(await userOk(req))) return json({ error: 'Sign in to Junkie Monkey first.', code: 'not_signed_in' }, 401);
+  let list: { ref?: string; name?: string; kind?: string; year?: number }[] = [];
+  try { ({ items: list } = await req.json()); } catch { /* fall through */ }
+  if (!Array.isArray(list) || list.length > 25) return json({ error: 'Bad request' }, 400);
+  try {
+    const res: Art[] = new Array(list.length).fill(null);
+    const refs: string[] = [];
+    // 1) turn names into ids where there's no BGG id yet
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i] || {};
+      let ref = String(x.ref || '');
+      if (!/^(boardgame|boardgameexpansion|rpgitem|rpg)\/\d+$/.test(ref)) ref = '';
+      if (!ref && x.name && typeof x.name === 'string' && x.name.length < 200) {
+        const ck = 'n:' + (x.kind || '') + ':' + norm(x.name) + ':' + (x.year || '');
+        const c = fromCache(ck);
+        if (c) ref = c.v?.ref || '';
+        else { const id = await findId(x.name, x.kind || 'boardgame', x.year); ref = id ? (x.kind === 'rpg' ? 'rpgitem/' : 'boardgame/') + id : ''; toCache(ck, ref ? { ref, img: '', thumb: '', name: '' } : null); }
+      }
+      refs[i] = ref;
+    }
+    // 2) fetch images: things in batches, RPG families one by one
+    const need = [...new Set(refs.filter((r) => r && !r.startsWith('rpg/') && !fromCache('r:' + r)).map((r) => r.split('/')[1]))];
+    if (need.length) { const m = await things(need); for (const id of need) { const r = refs.find((x) => x.split('/')[1] === id)!; toCache('r:' + r, m.get(id) || null); } }
+    for (let i = 0; i < refs.length; i++) {
+      const r = refs[i];
+      if (!r) continue;
+      let c = fromCache('r:' + r);
+      if (!c && r.startsWith('rpg/')) { toCache('r:' + r, await family(r.split('/')[1]).catch(() => null)); c = fromCache('r:' + r); }
+      res[i] = c?.v && (c.v.img || c.v.thumb) ? c.v : null;
+    }
+    return json({ results: res }, 200, { 'Cache-Control': 'private, max-age=3600' });
+  } catch (e) {
+    const err = e as Error & { code?: string };
+    return json({ error: err.message, code: err.code || 'bgg_failed' }, 503);
+  }
+});
