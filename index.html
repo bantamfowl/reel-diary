@@ -163,6 +163,7 @@ body.hasfab #main{padding-bottom:80px}.fab{position:fixed;right:20px;bottom:calc
 #ov[hidden]{display:none}
 .sheet{position:relative;background:var(--bg);border-radius:18px;width:min(860px,100%);overflow:hidden;margin-bottom:4vh}
 .sheet.wide{width:min(1100px,100%);background:#000;color:#fff}
+.sheet.hasqa>.x{right:auto;left:14px}.qa{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:40;width:44px;height:44px;border-radius:50%;border:0;background:#2f9e5b;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;padding:0}.qa[hidden]{display:none}.qa svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.qa.done{background:#1f6b3e}.qa:active{transform:scale(.93)}
 .x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.35);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:1}
 .vid{aspect-ratio:16/9}
 .vid iframe{width:100%;height:100%;border:0;display:block}
@@ -1482,7 +1483,29 @@ async function render(){
 const ov=$('#ov');
 const SEQA=['film','show','vg','alb','game','book'];let SEQ=null;
 const seqNav=()=>{if(!SEQ)return '';const{a,vals,i}=SEQ,pv=vals[i-1],nx=vals[i+1];if(!pv&&!nx)return '';const at=(x,j)=>`data-${a}="${esc(x.v)}" ${x.sid?`data-sid="${esc(x.sid)}"`:''} data-seqi="${j}"`;return `<div class="tl epnav seqnav">${pv?`<button class="btn sm ghost" ${at(pv,i-1)} data-swipe-prev>‹ Previous</button>`:'<span></span>'}<span class="sub">${i+1} of ${vals.length}</span>${nx?`<button class="btn sm ghost" ${at(nx,i+1)} data-swipe-next>Next ›</button>`:'<span></span>'}</div>`};
-function modal(html,cls=''){if(SEQ&&!/data-swipe-(next|prev)/.test(html)&&!/class="load"/.test(html.slice(0,60)))html+=seqNav();ov.innerHTML=`<div class="sheet ${cls}" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;ov.hidden=false;document.body.style.overflow='hidden';ov.querySelector('.x').focus()}
+function modal(html,cls=''){if(SEQ&&!/data-swipe-(next|prev)/.test(html)&&!/class="load"/.test(html.slice(0,60)))html+=seqNav();ov.innerHTML=`<div class="sheet ${cls}" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button><button class="qa" type="button" data-qa hidden></button>${html}</div>`;ov.hidden=false;document.body.style.overflow='hidden';qaSync();ov.querySelector('.x').focus()}
+/* green quick-action button on item detail sheets: sits where the × was (× moves to the left), and does the next step for that item */
+const QAIC={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg>'};
+let QAT=null;
+function qaPick(sh){const q=x=>sh.querySelector(x),all=x=>[...sh.querySelectorAll(x)],on=b=>b&&!b.classList.contains('ghost'),fb=q('.fb');if(!fb||fb.classList.contains('arth'))return null;
+  // film
+  const w=q('.fb [data-want]');if(w){const t=w.textContent.trim();if(t==='+ Queue')return[w,'plus','Add to watchlist'];return[q('[data-seenbtn]'),'check',t==='Seen'?'Edit diary entry':'I’ve seen it',t==='Seen']}
+  // TV and video games: queue, then watching/playing, then finished
+  for(const[a,mid,ml,dl]of[['tset','watching','Start watching','Mark finished'],['gset','playing','Start playing','Mark as played']]){const bs=all(`.fb [data-${a}]`);if(!bs.length)continue;const by=v=>bs.find(b=>b.dataset[a].endsWith('|'+v)),cur=bs.find(on)?.dataset[a].split('|').pop();
+    if(!cur)return[by('want'),'plus','Add to queue'];if(cur==='want')return[by(mid),'play',ml];if(cur===mid)return[by('done'),'check',dl];return[null,'check','Finished',true]}
+  // board games and RPGs
+  const cs=all('.fb [data-cset]');if(cs.length){if(!cs.some(on))return[cs.find(b=>b.dataset.cset.endsWith('|want')),'plus','Add to queue'];return[q('[data-cplay]'),'check',q('[data-k="rpg"]')?'Log a session':'Log a play']}
+  // albums
+  const mw=q('.fb [data-mset$="|want"]'),mh=q('.fb [data-mheard]');if(mh){if(!on(mw)&&!on(mh)&&!q('.fb [data-mrm]'))return[mw,'plus','Add to queue'];return on(mh)?[null,'check','Listened',true]:[mh,'check','Mark as listened']}
+  // books
+  const br=q('.fb [data-bread]');if(br)return[br,'check','I’ve read it'];if(q('.fb [data-bunread]'))return[null,'check','Read',true];
+  if(q('.fb .shelfbox'))return[null,'check','On your shelf',true];const bs=q('.fb [data-bstart="book"]');if(bs)return[bs,'plus','Start reading'];
+  return null}
+function qaSync(){const sh=ov.querySelector('.sheet'),b=sh?.querySelector(':scope>.qa');if(!b)return;const r=qaPick(sh);QAT=r?.[0]||null;
+  if(!r||(!r[0]&&!r[3])){b.hidden=true;sh.classList.remove('hasqa');return}
+  b.hidden=false;sh.classList.add('hasqa');b.classList.toggle('done',!!r[3]);b.innerHTML=QAIC[r[1]];b.setAttribute('aria-label',r[2]);b.title=r[2]}
+function qaGo(){const t=QAT;if(!t||!t.isConnected){const row=ov.querySelector('.fb .tl');row?.scrollIntoView({behavior:'smooth',block:'center'});return}
+  t.click();setTimeout(()=>{const f=ov.querySelector('#seenf:not([hidden]),#cplayf:not([hidden])');if(f){f.scrollIntoView({behavior:'smooth',block:'center'})}qaSync()},60)}
 function closeNow(){SEQ=null;ov.hidden=true;ov.innerHTML='';document.body.style.overflow=''}
 function close(){closeNow()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
@@ -1618,6 +1641,7 @@ document.addEventListener('click',async e=>{
   if(ds.pchk){const[kind,ref]=ds.pchk.split('|');const e=pFind(kind,ref);if(!e)return;t.disabled=true;t.textContent='Checking…';try{const p=await pCheck(kind,e);if(!p)alertBox(kind==='vg'?'Add your IsThereAnyDeal key in Settings first.':'Add your Discogs token in Settings first.');else{kind==='vg'?openVG(Number(ref)):openAlbum(ref);render()}}catch(err){alertBox(err.message)}return}
   if(ds.signin!==undefined||ds.signup!==undefined||ds.forgot!==undefined){acctAct(ds.signup!==undefined?'signup':ds.forgot!==undefined?'forgot':'signin',t);return}
   if(ds.signout!==undefined){if(confirm('Sign out? Your lists stay safe in your account and come back when you sign in again.'))signOut();return}
+  if(ds.qa!==undefined){qaGo();return}
   if(ds.qadd){qadd(ds.qadd);return}
   if(ds.stday){STDAY=ds.stday;render();return}
   if(ds.calv){CALV=ds.calv;try{localStorage.setItem('rd.calview',JSON.stringify(CALV))}catch(e){}calApply();return}
