@@ -49,7 +49,7 @@ nav a:hover:not(.on){background:rgba(255,255,255,.12)}
 .sf input{width:min(220px,46vw);padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-size:16px}
 .sf input::placeholder{color:#e8c5ce}
 .sf[hidden]{display:none}
-@media(max-width:1400px){.jk{display:none}}
+.jk{display:none}
 .sf[hidden]~.gear{margin-left:auto}
 .go{flex:none;border:0;background:var(--acc);color:#fff;font-weight:700;border-radius:999px;padding:0 16px;min-height:44px}
 .gear{flex:none;background:transparent;border:0;color:#fff;border-radius:50%;width:44px;height:44px;padding:10px;display:grid;place-items:center;opacity:.9}
@@ -259,6 +259,30 @@ li.brow:has(.mpk){flex-wrap:wrap}.mpk{display:flex;flex-wrap:wrap;gap:6px;align-
 @media(max-width:600px){.mnav h2{font-size:24px}}
 .usd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 6px}
 .ukd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.ukd .sub{flex-basis:100%}.ukd .chip{min-height:32px;padding:4px 10px;font-size:13px}
+/* section nav as angled, overlapping folder tabs: the open one sits in front, joined to the page */
+@media(min-width:601px){
+.top .bar{padding-bottom:0}
+nav{order:9;flex:1 0 100%;flex-wrap:nowrap;gap:0;padding:6px 14px 0 4px;margin-top:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a,nav a.on,nav a:hover:not(.on){position:relative;flex:none;background:none;border-radius:0;padding:11px 22px 10px;margin-right:-12px;color:#f4dce2;white-space:nowrap}
+nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#7a1f3a,#62142c);border:1px solid rgba(255,255,255,.16);border-bottom:0;border-radius:11px 11px 0 0;transform:perspective(36px) rotateX(4deg);transform-origin:bottom;box-shadow:4px 0 8px -2px rgba(0,0,0,.45)}
+nav a:nth-child(1){z-index:7}nav a:nth-child(2){z-index:6}nav a:nth-child(3){z-index:5}nav a:nth-child(4){z-index:4}nav a:nth-child(5){z-index:3}nav a:nth-child(6){z-index:2}nav a:nth-child(7){z-index:1}
+nav a:hover:not(.on)::before{background:linear-gradient(180deg,#8f2846,#6e1833)}
+nav a.on{z-index:9;color:var(--ink)}
+nav a.on::before{background:var(--bg);border-color:transparent;box-shadow:0 -2px 10px rgba(0,0,0,.35)}
+nav a.on .ic{color:var(--acc)}
+}
+/* narrower screens: closed tabs show just their icon, the open one keeps its name */
+@media(min-width:601px) and (max-width:899px){nav a:not(.on){font-size:0;gap:0;padding:11px 18px 10px}nav a:not(.on) .bdg{font-size:11px}}
+/* phone: the bottom bar's tabs hang down from the page, the open one joined to it */
+@media(max-width:600px){
+nav{gap:0;padding:0 6px calc(6px + env(safe-area-inset-bottom));box-shadow:none}
+nav a,nav a.on{background:none;border-radius:0;padding:9px 0 7px;margin:0 -3px;color:#f4dce2}
+nav a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#6a1730,#55112a);border:1px solid rgba(255,255,255,.12);border-top:0;border-radius:0 0 10px 10px;transform:perspective(30px) rotateX(-4deg);transform-origin:top;box-shadow:3px 0 6px -2px rgba(0,0,0,.45)}
+nav a:nth-child(1){z-index:7}nav a:nth-child(2){z-index:6}nav a:nth-child(3){z-index:5}nav a:nth-child(4){z-index:4}nav a:nth-child(5){z-index:3}nav a:nth-child(6){z-index:2}nav a:nth-child(7){z-index:1}
+nav a.on{z-index:9;color:var(--ink)}
+nav a.on::before{background:var(--bg);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+nav a.on .ic{color:var(--acc)}
+}
 </style>
 </head>
 <body>
