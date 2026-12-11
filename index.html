@@ -713,8 +713,11 @@ async function bggArt(k,rows){rows=rows.filter(r=>r&&!r.bimg);if(!rows.length||!
   const key=r=>k+'|'+(bggRef(r)||ct(r.itemLabel||r.title||'').toLowerCase()),put=(r,a)=>{if(a&&(a.thumb||a.img)){r.bimg=a.thumb||a.img;r.bbig=a.img||a.thumb;r.bref=a.ref;r.img=r.bimg}};
   const todo=[];for(const r of rows){if(BGGC.has(key(r)))put(r,BGGC.get(key(r)));else todo.push(r)}
   for(let i=0;i<todo.length;i+=25){const part=todo.slice(i,i+25);const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
-    try{const r=await fetch(SB.url+'/functions/v1/bgg',{method:'POST',signal:ac.signal,headers:{apikey:SB.key,Authorization:'Bearer '+await idTok(),'Content-Type':'application/json'},
-        body:JSON.stringify({items:part.map(x=>({ref:bggRef(x),name:ct(x.itemLabel||x.title||''),kind:k==='rpg'?'rpg':'boardgame',year:x.date?parseInt(x.date):x.year||undefined}))})});
+    try{const body=JSON.stringify({items:part.map(x=>({ref:bggRef(x),name:ct(x.itemLabel||x.title||''),kind:k==='rpg'?'rpg':'boardgame',year:x.date?parseInt(x.date):x.year||undefined}))}),tok=await idTok();
+      /* the function is normally called bgg; Peter's copy is named big. A missing function fails CORS, so try each name */
+      const names=[...new Set([LS.get('rd.bggfn','bgg'),'bgg','big'])];let r=null;
+      for(const fn of names){try{r=await fetch(SB.url+'/functions/v1/'+fn,{method:'POST',signal:ac.signal,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body});if(r.status===404){r=null;continue}LS.set('rd.bggfn',fn);break}catch(e){if(ac.signal.aborted)throw e;r=null}}
+      if(!r){BGGOFF=Date.now();break}
       if(!r.ok){if(r.status===401||r.status===404||r.status===503)BGGOFF=Date.now();break}
       const j=await r.json();BGGANS=Date.now();(j.results||[]).forEach((a,n)=>{BGGC.set(key(part[n]),a);put(part[n],a)});try{localStorage.setItem('rd.bggok',TODAY)}catch(e){}}
     catch(e){BGGOFF=Date.now();break}finally{clearTimeout(to)}}
