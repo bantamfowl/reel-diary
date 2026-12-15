@@ -845,6 +845,47 @@ const ukWhere=d=>{const p=d?.['watch/providers']?.results?.GB;const fr=[...(p?.f
   const m=fr.find(x=>mine.has(x.provider_id))||fr[0];if(m)return m.provider_name;const n=d?.networks?.[0];return n?n.name+(n.origin_country&&n.origin_country!=='GB'?' ('+n.origin_country+')':''):''};
 const ukProv=d=>{const p=d?.['watch/providers']?.results?.GB;const fr=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set((S.services||[]).map(Number));return fr.find(x=>mine.has(x.provider_id))||fr[0]||null};
 const provMine=d=>{const p=d['watch/providers']?.results?.GB;const fl=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set(S.services.map(Number));return{mine:[...new Set(fl.filter(x=>mine.has(x.provider_id)).map(x=>x.provider_name))],other:[...new Set(fl.filter(x=>!mine.has(x.provider_id)).map(x=>x.provider_name))],link:p?.link}};
+/* Shared trailer/video feed (stage + Up next + grid), used by Music and Tabletop/RPG Videos tabs. it: {yt,title,line,sub,img,det} */
+const ytImg=(yt,q='hqdefault')=>`https://i.ytimg.com/vi/${encodeURIComponent(yt)}/${q}.jpg`;
+function vidFeed(feed,detLabel='Details'){if(!feed.length)return '';const h=feed[0],rest=feed.slice(1);
+  const pa=x=>playAttrs({key:x.yt},x.title);
+  const card=x=>`<article class="tc"><a class="thumb" ${pa(x)} aria-label="Play ${esc(x.line)}"><img loading="lazy" src="${esc(x.img||ytImg(x.yt))}" alt=""><span class="pl">${PLAY}</span></a><div class="tm"><div>${x.det?`<button class="lk" ${x.det}>${esc(x.title)}</button>`:`<b>${esc(x.title)}</b>`}<div class="sub">${esc(x.line)}</div>${x.sub?`<div class="sub">${esc(x.sub)}</div>`:''}</div></div></article>`;
+  return `<section class="stage"><div class="screen"><img src="${esc(h.img||ytImg(h.yt,'maxresdefault'))}" alt="" onerror="this.onerror=null;this.src='${ytImg(h.yt)}'"><a class="big" ${pa(h)} aria-label="Play ${esc(h.line)}"><span>${PLAY}</span></a><div class="cap"><div><h2>${esc(h.title)}</h2><div class="sub">${esc(h.line)}</div>${h.sub?`<div class="sub">${esc(h.sub)}</div>`:''}</div>${h.det?`<button class="btn sm" ${h.det}>${detLabel}</button>`:''}</div></div><div class="next"><h3>Up next</h3>${rest.slice(0,4).map(x=>`<a class="ni" ${pa(x)}><img loading="lazy" src="${esc(x.img||ytImg(x.yt,'mqdefault'))}" alt=""><span><b>${esc(x.title)}</b><span class="sub">${esc(x.line)}</span></span></a>`).join('')}</div></section><section class="grid">${rest.slice(4).map(card).join('')}</section>`}
+/* Music Videos tab: music videos of your artists, from Wikidata (YouTube video ID, P1651, on songs/albums) */
+let MVF='all';
+async function vMusicVideos(el,ok){
+  const fol=new Set(M.artists.map(a=>a.id)),ids=[...new Set([...M.artists.map(a=>a.id),...M.albums.map(a=>a.artistId)].filter(x=>/^[0-9a-f-]{36}$/.test(x||'')))].slice(0,150);
+  const chips=[['all','All your artists'],['fol','Following']].map(([k,t])=>`<button class="chip ${MVF===k?'on':''}" data-mvf="${k}">${t}</button>`).join('');
+  const head=`<div class="head"><div><h1>Music videos</h1><p class="lede">Videos from the artists you follow or collect, newest first.</p></div><div class="chips">${chips}</div></div>`;
+  if(!ids.length){el.innerHTML=head+`<div class="empty">Follow an artist, or add an album, and their music videos will show up here.</div>`;return}
+  el.innerHTML=loading('Finding music videos…');
+  const rows=await sparql(`SELECT ?s ?sL ?yt ?d ?mb WHERE { VALUES ?mb {${ids.map(x=>'"'+x+'"').join(' ')}} ?a wdt:P434 ?mb. ?s wdt:P175 ?a; wdt:P1651 ?yt. OPTIONAL{?s wdt:P577 ?d} SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". ?s rdfs:label ?sL. } } LIMIT 2000`);
+  if(!ok())return;
+  const ANM=new Map([...M.albums.map(a=>[a.artistId,a.artist]),...M.artists.map(a=>[a.id,a.name])]);
+  const best=new Map();for(const r of rows){if(!r.sL||/^Q\d+$/.test(r.sL))continue;if(MVF==='fol'&&!fol.has(r.mb))continue;const c=best.get(r.yt);if(!c||(r.d||'')<(c.d||''))best.set(r.yt,r)}
+  const feed=[...best.values()].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,120).map(r=>({yt:r.yt,title:r.sL,line:[ANM.get(r.mb),r.d?String(r.d).slice(0,4):''].filter(Boolean).join(' · '),det:`data-art="${esc(r.mb)}"`}));
+  el.innerHTML=head+(feed.length?vidFeed(feed,'Artist'):`<div class="empty">No music videos found for ${MVF==='fol'?'the artists you follow':'your artists'} yet.</div>`);
+}
+/* Tabletop/RPG Videos tab: YouTube videos linked on BoardGameGeek / RPGGeek, through the bgg Supabase function */
+const CVF={table:'all',rpg:'all'};const bggVidOk=()=>!!LS.get('rd.bggvok',null);
+async function bggPost(body){const tok=await idTok();const names=[...new Set([LS.get('rd.bggfn','bgg'),'bgg','big'])];
+  for(const fn of names){let r;try{r=await fetch(SB.url+'/functions/v1/'+fn,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){continue}if(r.status===404)continue;LS.set('rd.bggfn',fn);return r}return null}
+function vCollVideos(k){return async(el,ok)=>{
+  const L=COLL[k].filter(e=>/^(boardgame|boardgameexpansion|rpgitem|rpg)\/\d+$/.test(e.bgg||''));const f=CVF[k];
+  const chips=[['all','All'],['instructional',k==='rpg'?'How to play':'How to play'],['review','Reviews'],['session',k==='rpg'?'Actual plays':'Playthroughs']].map(([c,t])=>`<button class="chip ${f===c?'on':''}" data-cvf="${k}|${c}">${t}</button>`).join('');
+  const head=`<div class="head"><div><h1>${k==='rpg'?'RPG videos':'Board game videos'}</h1><p class="lede">How-to-play guides, reviews and more for the ${k==='rpg'?'roleplaying games':'games'} on your lists, newest first.</p></div><div class="chips">${chips}</div></div>`;
+  if(!signedIn()){el.innerHTML=head+`<div class="empty">Sign in (Settings) to see videos.</div>`;return}
+  if(!L.length){el.innerHTML=head+`<div class="empty">Add a ${k==='rpg'?'game':'board game'} to your lists and its videos will show up here once its BoardGameGeek box art has loaded.</div>`;return}
+  el.innerHTML=loading('Finding videos…');
+  const all={};let bad=false;
+  for(let i=0;i<L.length;i+=25){const part=L.slice(i,i+25);try{const r=await bggPost({videos:part.map(e=>e.bgg)});if(!r||!r.ok){bad=true;break}const j=await r.json();if(!j.videos){bad=true;break}Object.assign(all,j.videos);try{localStorage.setItem('rd.bggvok',TODAY)}catch(e){}}catch(e){bad=true;break}}
+  if(!ok())return;
+  if(bad&&!Object.keys(all).length){el.innerHTML=head+`<div class="empty">Videos aren’t available yet. ${isAdmin()?'The BoardGameGeek function in Supabase needs updating: see the To do list in Settings.':'The app’s owner needs to finish setting this up.'}</div>`;return}
+  const CAT={instructional:'How to play',review:'Review',session:k==='rpg'?'Actual play':'Playthrough',unboxing:'Unboxing',interview:'Interview',humor:'Humour',other:'Video'};
+  const feed=[];for(const e of L){const v=(all[e.bgg]||[]).filter(x=>!x.lang||/english/i.test(x.lang)).filter(x=>f==='all'||x.cat===f).slice(0,f==='all'?4:8);for(const x of v)feed.push({yt:x.yt,title:x.title||e.title,line:[e.title,CAT[x.cat]||'Video'].join(' · '),sub:x.date?ago(x.date):'',date:x.date||'',det:`data-game="${k}|${esc(e.q)}"`})}
+  feed.sort((a,b)=>b.date.localeCompare(a.date));
+  el.innerHTML=head+(feed.length?vidFeed(feed.slice(0,120),'Details'):`<div class="empty">No videos match this filter yet.</div>`)+bggBy();
+}}
 /* TV trailers tab: same stage + grid look as Film's Trailers */
 let TVTF='all';
 const tvQBtn=d=>{const sh=TV.find(x=>x.id===d.id);return sh?`<button class="btn sm ghost" data-show="${d.id}">${sh.status==='watching'?'Watching':sh.status==='done'?'Finished':'In queue'} ✓</button>`:`<button class="btn sm" data-ttq="${d.id}">+ Queue</button>`};
@@ -1486,18 +1527,18 @@ function vTop(sec){return async el=>{const L=topList(sec),inTop=new Set(L.map(r=
     :`<div class="empty">${L.length?TOPC(TOPW[sec])+' is already in your Top 10.':'Nothing here yet. Things you finish show up here, ready to add.'}</div>`)}}
 const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,search:vSearch,books:vBooks,
   games:vGames,gamelist:vGList,gamecal:vGCal,gameshows:vGShows,
-  music:vMusic,
+  music:vMusic,musicvideos:vMusicVideos,tablevideos:vCollVideos('table'),rpgvideos:vCollVideos('rpg'),
   tabletop:vColl('table'),rpg:vColl('rpg'),
   tv:vTV,tvtrailers:vTVTrailers,all:vAll};
-const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',tv:'tv',tvtrailers:'tv',tabletop:'table',rpg:'rpg',all:'all'};
+const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',musicvideos:'music',tablevideos:'table',rpgvideos:'rpg',tv:'tv',tvtrailers:'tv',tabletop:'table',rpg:'rpg',all:'all'};
 const QM=s=>!s?'want':s==='library'?'own':s;const SUBSET={tv:s=>{TST.tab=!s?'watching':s==='library'?'done':s==='queue'?'want':s},music:s=>{MST.tab=QM(s)},tabletop:s=>{CST.table.tab=QM(s)},rpg:s=>{CST.rpg.tab=QM(s)},books:s=>{BTAB=s||'now'},gamelist:s=>{GST.gl=s==='queue'?'want':s==='library'?'done':'playing'},watchlist:s=>{WL=s==='library'?'seen':'want'}};
 let BTAB='now';
-function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Now',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/library',n('Library',L.filter(e=>e.status==='own').length)],[rt+'/cal','Calendar'],[rt+'/top','Top 10'],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],[rt+'/new',n('Expansions',nw)]]};
+function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Now',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/library',n('Library',L.filter(e=>e.status==='own').length)],[rt+'/cal','Calendar'],[rt+'/top','Top 10'],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],[rt+'/new',n('Expansions',nw)],[k+'videos','Videos']]};
   return ({screen:[['watchlist','Now'],['watchlist/library','Library'],['calendar','Calendar'],['watchlist/top','Top 10'],['trailers','Trailers'],['cinemas','Cinemas']],
   game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamelist/top','Top 10'],['games','Trailers'],['gameshows','Shows']],
   page:[['books/now','Now'],['books/library','Library'],['books/cal','Calendar'],['books/top','Top 10'],['books/series','Series'],['books/authors','Following']],
   tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tv/top','Top 10'],['tvtrailers','Trailers']],
-  music:[['music',n('Now',M.albums.filter(a=>a.status==='want').length)],['music/library',n('Library',M.albums.filter(a=>a.status==='own').length)],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/top','Top 10'],['music/artists','Following']],
+  music:[['music',n('Now',M.albums.filter(a=>a.status==='want').length)],['music/library',n('Library',M.albums.filter(a=>a.status==='own').length)],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/top','Top 10'],['musicvideos','Videos'],['music/artists','Following']],
   table:cl('table','tabletop'),rpg:cl('rpg','rpg')})[sec]}
 async function render(){
   const[r,sub0]=location.hash.slice(1).split('/');const v=VIEWS[r]?r:'watchlist';let sub=sub0||'';const AL=({tv:{want:'',queue:'',next:'',watching:'',done:'library'},music:{want:'',queue:'',own:'library',list:'library'},tabletop:{want:'',queue:'',own:'library',list:'library'},rpg:{want:'',queue:'',own:'library',list:'library'},books:{'':'now',mine:'library',next:'now'},gamelist:{want:'',queue:'',playing:'',done:'library'},watchlist:{want:'',queue:'',seen:'library'}})[v];if(AL&&sub in AL){sub=AL[sub];history.replaceState(null,'','#'+v+(sub?'/'+sub:''))}SUBSET[v]?.(sub);
@@ -1572,6 +1613,7 @@ function todoHTML(){const it=[
   ...(isAdmin()&&fbOn()?[[igdbOk(),'Game data from IGDB, step 2: the Supabase function','Open the link and tap the copy button to copy the function’s code. In Supabase: Edge Functions › Deploy a new function › Via Editor, name it igdb, replace the sample with the copied code, Deploy. In the function’s Details, turn off “Verify JWT” and save. Then Edge Functions › Secrets: add TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET with the two values from step 1. Open Game Junkies to check: this ticks itself once IGDB answers.','https://github.com/bantamfowl/reel-diary/blob/main/supabase/functions/igdb/index.ts']]:[]),
   ...(isAdmin()&&fbOn()?[[bggOk(),'Box art from BoardGameGeek, step 1: a BGG app','Board games and RPGs show Wikipedia pictures (often a photo or a logo) until this is set up. Sign in to boardgamegeek.com (a free account), open the link and register an application: non-commercial, name e.g. Junkie Monkey, describe it as a personal collection tracker that shows box art. Once it’s approved, create a token for it and copy it.','https://boardgamegeek.com/applications']]:[]),
   ...(isAdmin()&&fbOn()?[[bggOk(),'Box art from BoardGameGeek, step 2: the Supabase function','Open the link and tap the copy button to copy the function’s code. In Supabase: Edge Functions › Deploy a new function › Via Editor, name it bgg, replace the sample with the copied code, Deploy. In the function’s Details, turn off “Verify JWT” and save. Then Edge Functions › Secrets: add BGG_TOKEN with the token from step 1. Open Tabletop Junkies to check: covers switch to box art and this ticks itself.','https://github.com/bantamfowl/reel-diary/blob/main/supabase/functions/bgg/index.ts']]:[]),
+  ...(isAdmin()&&fbOn()&&bggOk()?[[bggVidOk(),'Videos from BoardGameGeek: update the function','The Videos tabs in Tabletop and RPG Junkies need the newest version of your BoardGameGeek function. Open the link and copy the code. In Supabase: Edge Functions › your function (bgg, or big) › Code, paste over everything and Deploy.','https://github.com/bantamfowl/reel-diary/blob/main/supabase/functions/bgg/index.ts']]:[]),
   ...(isAdmin()?[[!!S.rawg,'RAWG key','Needed for Game Junkies. Free at rawg.io/apidocs (tap “Get API key”), then paste it below.','https://rawg.io/apidocs']]:[]),
   ...(isAdmin()?[[!!S.omdb,'OMDb key','For Rotten Tomatoes and IMDb scores on films and TV. Free at omdbapi.com (choose the FREE plan, then click the link in the email), then paste it below.','https://www.omdbapi.com/apikey.aspx']]:[]),
   ...(fbOn()?[[signedIn()&&!S.syncErr,'Sign in','Create an account (or sign in) at the top of Settings, so your lists follow you to every device.']]:[]),
@@ -1740,6 +1782,8 @@ document.addEventListener('click',async e=>{
   if(ds.bseen){const s=B.find(x=>x.id===ds.bseen);if(s){s.lastNew=[];saveB();render()}return}
   if(ds.tf){TF=ds.tf;render();return}
   if(ds.tvtf){TVTF=ds.tvtf;render();return}
+  if(ds.mvf){MVF=ds.mvf;render();return}
+  if(ds.cvf){const[k,c]=ds.cvf.split('|');CVF[k]=c;render();return}
   if(ds.ttq){t.disabled=true;try{tvAddObj(await tvD(Number(ds.ttq)),'want')}catch(err){alertBox(err.message);t.disabled=false;return}render();return}
   if(ds.wl){WL=ds.wl;render();return}
   if(ds.wf){WF=ds.wf;WL='want';render();return}

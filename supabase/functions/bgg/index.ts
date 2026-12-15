@@ -8,6 +8,9 @@
 //
 // Request:  POST { items: [{ ref?: "boardgame/123" | "rpgitem/456" | "rpg/789", name?: "Wavelength", kind: "boardgame" | "rpg", year?: 2019 }] }  (max 25)
 // Response: { results: [{ ref, img, thumb, name } | null, ...] }  in the same order.
+// Videos:   POST { videos: ["boardgame/123" | "rpgitem/456" | "rpg/789", ...] }  (max 25)
+//           -> { videos: { "boardgame/123": [{ yt, title, cat, lang, date }], ... } }  YouTube videos users linked on BGG/RPGGeek.
+//           For an RPG line (rpg/…) the videos come from its core book.
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -109,12 +112,58 @@ async function findId(name: string, kind: string, year?: number): Promise<string
   return id;
 }
 
+// YouTube videos linked to things (newest first), cached a day
+const vcache = new Map<string, { at: number; v: Vid[] }>();
+type Vid = { yt: string; title: string; cat: string; lang: string; date: string };
+const ytId = (u: string) => (u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1] || '';
+async function thingVideos(ids: string[]): Promise<Map<string, Vid[]>> {
+  const out = new Map<string, Vid[]>();
+  for (let i = 0; i < ids.length; i += 20) {
+    const xml = await bgg('thing?videos=1&id=' + ids.slice(i, i + 20).join(','));
+    for (const it of items(xml)) {
+      const vids = [...it.matchAll(/<video\b[^>]*\/?>/g)].map((m) => m[0])
+        .map((v) => ({ yt: ytId(attr(v, 'link')), title: attr(v, 'title'), cat: attr(v, 'category'), lang: attr(v, 'language'), date: attr(v, 'postdate').slice(0, 10) }))
+        .filter((v) => v.yt).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+      out.set(attr(it, 'id'), vids);
+    }
+  }
+  return out;
+}
+async function coreBook(fid: string): Promise<string> {
+  const xml = await bgg('family?id=' + fid);
+  const it = items(xml)[0];
+  if (!it) return '';
+  const ids = [...it.matchAll(/<link\b[^>]*\bid="(\d+)"/g)].map((m) => m[1]).slice(0, 40);
+  if (!ids.length) return '';
+  const best = bestCover([...(await things(ids)).values()]);
+  return best ? best.ref.split('/')[1] : ids[0];
+}
+async function videos(refs: string[]): Promise<Record<string, Vid[]>> {
+  const res: Record<string, Vid[]> = {};
+  const idOf = new Map<string, string>();
+  for (const r of refs) {
+    const c = vcache.get(r);
+    if (c && Date.now() - c.at < DAY) { res[r] = c.v; continue; }
+    idOf.set(r, r.startsWith('rpg/') ? await coreBook(r.split('/')[1]).catch(() => '') : r.split('/')[1]);
+  }
+  const ids = [...new Set([...idOf.values()].filter(Boolean))];
+  const m = ids.length ? await thingVideos(ids) : new Map<string, Vid[]>();
+  for (const [r, id] of idOf) { const v = m.get(id) || []; res[r] = v; if (vcache.size > 3000) vcache.clear(); vcache.set(r, { at: Date.now(), v }); }
+  return res;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   if (!(await userOk(req))) return json({ error: 'Sign in to Junkie Monkey first.', code: 'not_signed_in' }, 401);
   let list: { ref?: string; name?: string; kind?: string; year?: number }[] = [];
-  try { ({ items: list } = await req.json()); } catch { /* fall through */ }
+  let vlist: unknown = null;
+  try { ({ items: list, videos: vlist } = await req.json()); } catch { /* fall through */ }
+  if (Array.isArray(vlist)) {
+    const refs = vlist.filter((r): r is string => typeof r === 'string' && /^(boardgame|boardgameexpansion|rpgitem|rpg)\/\d+$/.test(r)).slice(0, 25);
+    try { return json({ videos: await videos(refs) }, 200, { 'Cache-Control': 'private, max-age=3600' }); }
+    catch (e) { const err = e as Error & { code?: string }; return json({ error: err.message, code: err.code || 'bgg_failed' }, 503); }
+  }
   if (!Array.isArray(list) || list.length > 25) return json({ error: 'Bad request' }, 400);
   try {
     const res: Art[] = new Array(list.length).fill(null);
