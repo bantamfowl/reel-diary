@@ -845,6 +845,28 @@ const ukWhere=d=>{const p=d?.['watch/providers']?.results?.GB;const fr=[...(p?.f
   const m=fr.find(x=>mine.has(x.provider_id))||fr[0];if(m)return m.provider_name;const n=d?.networks?.[0];return n?n.name+(n.origin_country&&n.origin_country!=='GB'?' ('+n.origin_country+')':''):''};
 const ukProv=d=>{const p=d?.['watch/providers']?.results?.GB;const fr=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set((S.services||[]).map(Number));return fr.find(x=>mine.has(x.provider_id))||fr[0]||null};
 const provMine=d=>{const p=d['watch/providers']?.results?.GB;const fl=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set(S.services.map(Number));return{mine:[...new Set(fl.filter(x=>mine.has(x.provider_id)).map(x=>x.provider_name))],other:[...new Set(fl.filter(x=>!mine.has(x.provider_id)).map(x=>x.provider_name))],link:p?.link}};
+/* TV trailers tab: same stage + grid look as Film's Trailers */
+let TVTF='all';
+const tvQBtn=d=>{const sh=TV.find(x=>x.id===d.id);return sh?`<button class="btn sm ghost" data-show="${d.id}">${sh.status==='watching'?'Watching':sh.status==='done'?'Finished':'In queue'} ✓</button>`:`<button class="btn sm" data-ttq="${d.id}">+ Queue</button>`};
+async function vTVTrailers(el,ok){
+  el.innerHTML=loading('Gathering the newest TV trailers…');
+  const L=await Promise.all([api('/trending/tv/week',{language:'en-GB'}),api('/tv/on_the_air',{language:'en-GB',page:1}),api('/tv/on_the_air',{language:'en-GB',page:2})].map(p=>p.catch(()=>({results:[]}))));
+  const mine=new Set(TV.map(s=>s.id)),hid=new Set(S.hideLangs||[]),seen=new Set(),shows=[];
+  for(const s of TV)if(s.status!=='done'&&!seen.has(s.id)){seen.add(s.id);shows.push(s.id)}
+  for(const l of L)for(const x of l.results||[])if(!seen.has(x.id)&&!hid.has(x.original_language)){seen.add(x.id);shows.push(x.id)}
+  let n=0;const ds=await pool(shows,6,async id=>{try{const d=await tvD(id);const ls=seasonsOf(d).slice(-1)[0];const sv=ls?await api(`/tv/${id}/season/${ls.season_number}/videos`,{include_video_language:'en,null'}).catch(()=>({results:[]})):{results:[]};return {...d,videos:{results:[...new Map([...(d.videos?.results||[]),...(sv.results||[])].map(v=>[v.key,v])).values()]}}}catch(e){return null}finally{n++;const p=el.querySelector('.prog');if(p)p.textContent=`Checked ${n} of ${shows.length} shows for trailers`}});
+  if(!ok())return;
+  const best=d=>{const t=trl(d).filter(v=>!/tv spot|\bspot\b|sneak|recap/i.test(v.name));return t[0]||trl(d)[0]};
+  let feed=ds.filter(Boolean).map(d=>{const v=best(d);return v&&{d,v}}).filter(Boolean).sort((a,b)=>b.v.published_at.localeCompare(a.v.published_at));
+  if(TVTF==='list')feed=feed.filter(x=>mine.has(x.d.id));
+  const chips=[['all','All'],['list','Your shows']].map(([k,t])=>`<button class="chip ${TVTF===k?'on':''}" data-tvtf="${k}">${t}</button>`).join('');
+  const head=`<div class="head"><div><h1>New TV trailers</h1><p class="lede">The latest trailers for shows that are on now, trending or on your list, newest first.</p></div><div class="chips">${chips}</div></div>`;
+  if(!feed.length){el.innerHTML=head+`<div class="empty">No trailers match this filter yet.</div>`;return}
+  const sub=d=>[ukWhere(d),(d.first_air_date||'').slice(0,4)].filter(Boolean).join(' · ');
+  const hi=Math.max(0,feed.findIndex(x=>x.d.backdrop_path));const h=feed[hi],rest=feed.filter((_,i)=>i!==hi);
+  const card=({d,v})=>`<article class="tc"><a class="thumb" ${playAttrs(v,d.name)} aria-label="Play trailer for ${esc(d.name)}">${d.backdrop_path?`<img loading="lazy" src="${IMG(d.backdrop_path,'w780')}" alt="">`:ph(d.name)}<span class="pl">${PLAY}</span></a><div class="tm"><div><button class="lk" data-show="${d.id}">${esc(d.name)}</button><div class="sub">${esc(v.name)} · ${ago(v.published_at)}</div><div class="sub">${esc(sub(d))}</div></div>${tvQBtn(d)}</div></article>`;
+  el.innerHTML=head+`<section class="stage"><div class="screen">${h.d.backdrop_path?`<img src="${IMG(h.d.backdrop_path,'w1280')}" alt="">`:'<div class="ph"></div>'}<a class="big" ${playAttrs(h.v,h.d.name)} aria-label="Play trailer for ${esc(h.d.name)}"><span>${PLAY}</span></a><div class="cap"><div><h2>${esc(h.d.name)}</h2><div class="sub">${esc(h.v.name)} · ${ago(h.v.published_at)}</div><div class="sub">${esc(sub(h.d))}</div></div><div class="tl">${tvQBtn(h.d)}<button class="btn sm" data-show="${h.d.id}">Details</button></div></div></div><div class="next"><h3>Up next</h3>${rest.slice(0,4).map(({d,v})=>`<a class="ni" ${playAttrs(v,d.name)}>${d.backdrop_path?`<img loading="lazy" src="${IMG(d.backdrop_path,'w300')}" alt="">`:'<div class="ph"></div>'}<span><b>${esc(d.name)}</b><span class="sub">${esc(v.type)} · ${ago(v.published_at)}</span></span></a>`).join('')}</div></section><section class="grid">${rest.slice(4).map(card).join('')}</section>`;
+}
 async function vTV(el,ok){
   if(TST.tab==='next')TST.tab='watching';const watching=TV.filter(s=>s.status==='watching'),want=TV.filter(s=>s.status==='want'),done=TV.filter(s=>s.status==='done');
   const tabs=[['next',`Up next (${watching.length})`],['soon','Upcoming'],['want',`Watchlist (${want.length})`],['done',`Finished (${done.length})`]].map(([t,l])=>`<button class="chip ${TST.tab===t?'on':''}" data-ttab="${t}">${l}</button>`).join('');
@@ -1466,15 +1488,15 @@ const VIEWS={trailers:vTrailers,watchlist:vList,calendar:vCal,cinemas:vCinemas,s
   games:vGames,gamelist:vGList,gamecal:vGCal,gameshows:vGShows,
   music:vMusic,
   tabletop:vColl('table'),rpg:vColl('rpg'),
-  tv:vTV,all:vAll};
-const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',tv:'tv',tabletop:'table',rpg:'rpg',all:'all'};
+  tv:vTV,tvtrailers:vTVTrailers,all:vAll};
+const SEC={trailers:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',tv:'tv',tvtrailers:'tv',tabletop:'table',rpg:'rpg',all:'all'};
 const QM=s=>!s?'want':s==='library'?'own':s;const SUBSET={tv:s=>{TST.tab=!s?'watching':s==='library'?'done':s==='queue'?'want':s},music:s=>{MST.tab=QM(s)},tabletop:s=>{CST.table.tab=QM(s)},rpg:s=>{CST.rpg.tab=QM(s)},books:s=>{BTAB=s||'now'},gamelist:s=>{GST.gl=s==='queue'?'want':s==='library'?'done':'playing'},watchlist:s=>{WL=s==='library'?'seen':'want'}};
 let BTAB='now';
 function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Now',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/library',n('Library',L.filter(e=>e.status==='own').length)],[rt+'/cal','Calendar'],[rt+'/top','Top 10'],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],[rt+'/new',n('Expansions',nw)]]};
   return ({screen:[['watchlist','Now'],['watchlist/library','Library'],['calendar','Calendar'],['watchlist/top','Top 10'],['trailers','Trailers'],['cinemas','Cinemas']],
   game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamelist/top','Top 10'],['games','Trailers'],['gameshows','Shows']],
   page:[['books/now','Now'],['books/library','Library'],['books/cal','Calendar'],['books/top','Top 10'],['books/series','Series'],['books/authors','Following']],
-  tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tv/top','Top 10']],
+  tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tv/top','Top 10'],['tvtrailers','Trailers']],
   music:[['music',n('Now',M.albums.filter(a=>a.status==='want').length)],['music/library',n('Library',M.albums.filter(a=>a.status==='own').length)],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/top','Top 10'],['music/artists','Following']],
   table:cl('table','tabletop'),rpg:cl('rpg','rpg')})[sec]}
 async function render(){
@@ -1717,6 +1739,8 @@ document.addEventListener('click',async e=>{
   if(ds.bnadd||ds.bnign){const[sid,k]=(ds.bnadd||ds.bnign).split('|');const s=B.find(x=>x.id===sid);if(!s)return;const b=s.new.find(x=>x.key===k);s.new=s.new.filter(x=>x.key!==k);if(ds.bnadd&&b){s.books.push({...b,read:false});s.books.sort((x,y)=>(x.year||9999)-(y.year||9999))}else s.ignored.push(k);saveB();render();return}
   if(ds.bseen){const s=B.find(x=>x.id===ds.bseen);if(s){s.lastNew=[];saveB();render()}return}
   if(ds.tf){TF=ds.tf;render();return}
+  if(ds.tvtf){TVTF=ds.tvtf;render();return}
+  if(ds.ttq){t.disabled=true;try{tvAddObj(await tvD(Number(ds.ttq)),'want')}catch(err){alertBox(err.message);t.disabled=false;return}render();return}
   if(ds.wl){WL=ds.wl;render();return}
   if(ds.wf){WF=ds.wf;WL='want';render();return}
   if(ds.ct){CAL.type=ds.ct;render();return}
