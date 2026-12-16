@@ -1636,7 +1636,7 @@ function tgFit(){const fs=document.getElementById('tgfs');if(!fs)return;const sn
   const top=Math.max(0,(sn&&!sn.hidden?sn:hd)?.getBoundingClientRect().bottom||0);const nb=nv?.getBoundingClientRect();const bot=nb&&getComputedStyle(nv).position==='fixed'&&nb.top>innerHeight/2?innerHeight-nb.top:0;
   fs.style.top=top+'px';fs.style.bottom=bot+'px';const pb=fs.querySelector('.tgbot');if(pb)fs.style.setProperty('--tgpb',Math.max(0,pb.offsetHeight-40)+'px')}
 // fill the screen only when the picture is close to the screen's shape; odd art (box scans, wide covers) is shown whole over a blurred copy
-function tgFill(i){const b=i.parentNode?.getBoundingClientRect();tgFit();if(!b||!i.naturalWidth)return;const r=(i.naturalWidth/i.naturalHeight)/(b.width/b.height);i.classList.toggle('fill',r>.85&&r<1.18)}
+function tgFill(i){const b=i.parentNode?.getBoundingClientRect();tgFit();if(!b||!i.naturalWidth)return;const r=(i.naturalWidth/i.naturalHeight)/(b.width/b.height);i.classList.toggle('fill',r>.95&&r<1.07)}
 addEventListener('resize',()=>{tgFit();document.querySelectorAll('.tgim').forEach(tgFill)});
 function vTop(sec){return async el=>{document.body.classList.remove('tgon');{const l0=rkGet(sec,rkS(sec).sel);if(l0.src?.kind==='tmdbk'&&!l0.src.v){try{await rkPrune(sec,l0)}catch(e){console.warn(e)}}}const st=rkS(sec),lists=rkLists(sec),l=rkGet(sec,st.sel),isTop=l.id==='top',max=l.max||0;
   const L=topList(sec,l),inL=new Set(L.map(r=>r.id)),pool=topPool(sec),fs=new Set(pool.map(o=>o.id)),P=pool.filter(o=>!inL.has(o.id)),full=max&&L.length>=max;
