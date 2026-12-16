@@ -314,7 +314,7 @@ nav a.on .ic{color:var(--acc)}
 .rkp>summary{cursor:pointer;list-style:none}.rkp>summary::-webkit-details-marker{display:none}.rkp>summary h2{display:inline}.rkp>summary h2::after{content:' ▸';font-size:.8em}.rkp[open]>summary h2::after{content:' ▾'}
 .rkh{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;font-size:20px!important}.row.tp.drag{position:relative;z-index:5;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:10px}body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media(max-width:600px){.row.rkq{grid-template-columns:44px minmax(0,1fr) auto}.row.rkq img,.row.rkq .ph{width:44px}}
-@media(pointer:coarse) and (max-width:600px){.tpb .tpm{display:none}}
+@media(max-width:600px){.tpb .btn.ghost{min-width:34px;min-height:40px}.tpb{gap:3px}}
 .rk{font:700 30px/1 'Big Shoulders Display',sans-serif;text-align:center;color:var(--mut)}.tp:first-child .rk{color:inherit}
 .tpb{display:flex;gap:6px}.tpb .btn{min-width:44px;min-height:44px;padding:0 6px;font-size:16px;justify-content:center}.tpb .btn[disabled],.tq .btn[disabled]{opacity:.3;pointer-events:none}
 .row.tq[hidden]{display:none}.tq .acts{grid-column:auto}.tpf{width:100%;max-width:360px;padding:10px 12px;margin:4px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px}
@@ -1565,7 +1565,7 @@ async function rkLoad(sec,src){const{kind,ref}=src;
   const film=m=>({id:m.id,t:m.title,img:IMG(m.poster_path,'w154'),sub:y4(m.release_date)||'Date not known',at:'data-film'}),byDate=k=>(a,b)=>(a[k]||'9999').localeCompare(b[k]||'9999');
   const pages=async(path,p)=>{const f=await api(path,{...p,page:1});let r=f.results||[];for(let n=2;n<=Math.min(f.total_pages||1,5);n++)r=r.concat((await api(path,{...p,page:n})).results||[]);return r};
   if(kind==='tmdbc'){const c=await api('/collection/'+ref,{language:'en-GB'});return (c.parts||[]).filter(m=>m.media_type!=='tv').sort(byDate('release_date')).map(film)}
-  if(kind==='tmdbk')return (await pages('/discover/movie',{with_keywords:ref,sort_by:'primary_release_date.asc',include_adult:'false',language:'en-GB'})).filter(m=>m.release_date).map(film);
+  if(kind==='tmdbk')return (await pages('/discover/movie',{with_keywords:ref,sort_by:'primary_release_date.asc',include_adult:'false',language:'en-GB','with_runtime.gte':60,without_genres:'99,10770'})).filter(m=>m.release_date).map(film);
   if(kind==='tmdbtk')return (await pages('/discover/tv',{with_keywords:ref,sort_by:'first_air_date.asc',language:'en-GB'})).filter(s=>s.first_air_date).map(s=>({id:s.id,t:s.name,img:IMG(s.poster_path,'w154'),sub:y4(s.first_air_date),at:'data-show'}));
   if(kind==='tvs'){const d=await api('/tv/'+ref,{language:'en-GB'});return (d.seasons||[]).filter(s=>s.season_number>0&&s.episode_count).map(s=>({id:ref+':s'+s.season_number,oid:String(ref),t:s.name||'Season '+s.season_number,img:IMG(s.poster_path||d.poster_path,'w154'),sub:[d.name,y4(s.air_date),s.episode_count+' episodes'].filter(Boolean).join(' · '),at:'data-show',eps:s.episode_count}))}
   if(sec==='page'&&(kind==='ols'||kind==='wds')){let L=kind==='ols'?await seriesBooks(ref):await wdBooks(ref);const pos=new Set();L=L.filter(b=>!OMNI.test(b.title)&&!/\(series\)|\bseries\b.*\d\s*[-–]\s*\d/i.test(b.title)&&(b.pos==null||!pos.has(b.pos)&&pos.add(b.pos)));
@@ -1584,11 +1584,12 @@ async function rkLoad(sec,src){const{kind,ref}=src;
   return []}
 async function rkMake(sec,c){const items=(await rkLoad(sec,c)).map(rkSnap);const seen=new Set();const L=items.filter(o=>!seen.has(o.id)&&seen.add(o.id));
   if(!L.length)throw new Error('Couldn’t find anything in “'+c.label+'”. Try another one.');
-  const l={id:'r'+Date.now().toString(36),name:c.name||c.label,src:{kind:c.kind,ref:c.ref,label:c.label},items:L,gone:[],made:TODAY};RK={...RK,[sec]:[...(RK[sec]||[]),l]};saveRk();return l}
+  const l={id:'r'+Date.now().toString(36),name:c.name||c.label,src:{kind:c.kind,ref:c.ref,label:c.label,v:2},items:L,gone:[],made:TODAY};RK={...RK,[sec]:[...(RK[sec]||[]),l]};saveRk();return l}
 async function rkRefill(sec,lid){const l=rkGet(sec,lid);if(!l.src)return 0;const have=new Set([...l.items.map(o=>o.id),...(l.gone||[])]);const add=(await rkLoad(sec,l.src)).map(rkSnap).filter(o=>!have.has(o.id)&&have.add(o.id));
   // refresh art and dates on what's already there
   const fresh=new Map((await rkLoad(sec,l.src)).map(o=>[String(o.id),o]));l.items=l.items.map(o=>{const f=fresh.get(o.id);return f?{...o,img:f.img||o.img,sub:f.sub||o.sub}:o}).concat(add);l.checked=TODAY;saveRk();return add.length}
-function vTop(sec){return async el=>{const st=rkS(sec),lists=rkLists(sec),l=rkGet(sec,st.sel),isTop=l.id==='top',max=l.max||0;
+async function rkPrune(sec,l){const keep=new Set((await rkLoad(sec,l.src)).map(o=>String(o.id)));if(!keep.size)return;l.items=l.items.filter(o=>keep.has(o.id));l.src.v=2;saveRk()}
+function vTop(sec){return async el=>{{const l0=rkGet(sec,rkS(sec).sel);if(l0.src?.kind==='tmdbk'&&!l0.src.v){try{await rkPrune(sec,l0)}catch(e){console.warn(e)}}}const st=rkS(sec),lists=rkLists(sec),l=rkGet(sec,st.sel),isTop=l.id==='top',max=l.max||0;
   const L=topList(sec,l),inL=new Set(L.map(r=>r.id)),pool=topPool(sec),fs=new Set(pool.map(o=>o.id)),P=pool.filter(o=>!inL.has(o.id)),full=max&&L.length>=max;
   const done=L.filter(o=>rkDone(sec,o,fs)).length;
   const sid=o=>o.sid?` data-sid="${esc(o.sid)}"`:'';const k=o=>`${sec}|${l.id}|${esc(o.id)}`;
