@@ -309,8 +309,7 @@ nav a.on .ic{color:var(--acc)}
 .row.tp,.row.tq{grid-template-columns:30px 56px minmax(0,1fr) auto;gap:10px}.row.tq{grid-template-columns:56px minmax(0,1fr) auto}
 .row.tp img,.row.tp .ph,.row.tp .cov,.row.tq img,.row.tq .ph,.row.tq .cov{width:56px}.row.sq img,.row.sq .ph{aspect-ratio:1;object-fit:contain;background:var(--card)}.row.tp .cov,.row.tq .cov{font-size:1.2rem;border-radius:6px}
 .tgfs{position:fixed;left:0;right:0;top:0;bottom:0;z-index:4;background:#0d0709;overflow:hidden;color:#fff;touch-action:pan-y}body.tgon{overflow:hidden}body.tgon #main{min-height:100vh}
-.tgbg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(24px) brightness(.45)}.tgim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tgph{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font:700 38px/1.1 'Big Shoulders Display',sans-serif;background:linear-gradient(160deg,var(--vel),var(--vel2))}
-@media(min-width:601px){.tgim{object-fit:contain}}
+.tgbg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(24px) brightness(.45)}.tgim{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}.tgim:not(.fill){top:52px;height:calc(100% - 52px - var(--tgpb,210px))}.tgim.fill{object-fit:cover}.tgph{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font:700 38px/1.1 'Big Shoulders Display',sans-serif;background:linear-gradient(160deg,var(--vel),var(--vel2))}
 .tgtop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 30px;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent)}.tgn{font-weight:600;font-size:14px;text-shadow:0 1px 3px #000;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tgfin{border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .tgbig{position:absolute;right:14px;top:58px;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 34px/1 'Big Shoulders Display',sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4)}
@@ -1635,8 +1634,10 @@ async function rkRefill(sec,lid){const l=rkGet(sec,lid);if(!l.src)return 0;const
 async function rkPrune(sec,l){const keep=new Set((await rkLoad(sec,l.src)).map(o=>String(o.id)));if(!keep.size)return;l.items=l.items.filter(o=>keep.has(o.id));l.src.v=2;saveRk()}
 function tgFit(){const fs=document.getElementById('tgfs');if(!fs)return;const sn=document.getElementById('subnav'),hd=document.querySelector('header.top'),nv=document.getElementById('nav');
   const top=Math.max(0,(sn&&!sn.hidden?sn:hd)?.getBoundingClientRect().bottom||0);const nb=nv?.getBoundingClientRect();const bot=nb&&getComputedStyle(nv).position==='fixed'&&nb.top>innerHeight/2?innerHeight-nb.top:0;
-  fs.style.top=top+'px';fs.style.bottom=bot+'px'}
-addEventListener('resize',tgFit);
+  fs.style.top=top+'px';fs.style.bottom=bot+'px';const pb=fs.querySelector('.tgbot');if(pb)fs.style.setProperty('--tgpb',Math.max(0,pb.offsetHeight-40)+'px')}
+// fill the screen only when the picture is close to the screen's shape; odd art (box scans, wide covers) is shown whole over a blurred copy
+function tgFill(i){const b=i.parentNode?.getBoundingClientRect();tgFit();if(!b||!i.naturalWidth)return;const r=(i.naturalWidth/i.naturalHeight)/(b.width/b.height);i.classList.toggle('fill',r>.85&&r<1.18)}
+addEventListener('resize',()=>{tgFit();document.querySelectorAll('.tgim').forEach(tgFill)});
 function vTop(sec){return async el=>{document.body.classList.remove('tgon');{const l0=rkGet(sec,rkS(sec).sel);if(l0.src?.kind==='tmdbk'&&!l0.src.v){try{await rkPrune(sec,l0)}catch(e){console.warn(e)}}}const st=rkS(sec),lists=rkLists(sec),l=rkGet(sec,st.sel),isTop=l.id==='top',max=l.max||0;
   const L=topList(sec,l),inL=new Set(L.map(r=>r.id)),pool=topPool(sec),fs=new Set(pool.map(o=>o.id)),P=pool.filter(o=>!inL.has(o.id)),full=max&&L.length>=max;
   const done=L.filter(o=>rkDone(sec,o,fs,l)).length;
@@ -1648,7 +1649,7 @@ function vTop(sec){return async el=>{document.body.classList.remove('tgon');{con
       <div id="rkres">${st.err?errBox({message:st.err}):res}</div>
       <form class="rkf" id="rkef" data-sec="${sec}"><label for="rken">Or start an empty list and add ${RKN[sec]} yourself</label><div class="rkfr"><input id="rken" placeholder="Name it, e.g. Best of 2026" required maxlength="60"><button class="btn ghost">Start list</button></div></form>`;return}
   if(st.grade&&!isTop&&L.length){const T=l.tiers||{},gi=Math.min(st.gi||0,L.length-1),o=L[gi],left=L.filter(x=>!T[x.id]).length,d=rkDone(sec,o,fs,l),cnt=TIERS.map(t=>[t,L.filter(x=>T[x.id]===t).length]);
-    const art=o.mus?`<img class="tgim" src="${cov(o.id,1200)}" alt="" onerror="this.remove()">`:o.img?`<img class="tgim" src="${esc(o.img.replace('/w154/','/w780/').replace(/-M\.jpg$/,'-L.jpg').replace('/resize/200/','/resize/1280/'))}" alt="">`:'';
+    const art=o.mus?`<img class="tgim" src="${cov(o.id,1200)}" alt="" onload="tgFill(this)" onerror="this.remove()">`:o.img?`<img class="tgim" src="${esc(o.img.replace('/w154/','/w780/').replace(/-M\.jpg$/,'-L.jpg').replace('/resize/200/','/resize/1280/'))}" alt="" onload="tgFill(this)">`:'';
     el.innerHTML=`<div class="tgfs" id="tgfs"><div class="tgbg"${art?` style="background-image:url('${esc((art.match(/src="([^"]+)"/)||[])[1]||'')}')"`:''}></div>${art||`<div class="tgph">${esc(o.t)}</div>`}
       <div class="tgtop"><span class="tgn">${esc(l.name)} · ${gi+1} / ${L.length}${left?'':' · all graded'}</span><button class="tgfin" data-tgdone="${sec}">${left?'Finish later':'See the ranking'}</button></div>
       ${T[o.id]?`<span class="tgbig t${T[o.id]}">${T[o.id]}</span>`:''}
