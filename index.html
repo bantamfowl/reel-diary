@@ -1511,6 +1511,7 @@ const TOPW={screen:'everything you’ve watched',tv:'everything you’ve watched
 const RKF={screen:'Seen',tv:'Watched',page:'Read',game:'Played',music:'Heard',table:'Played',rpg:'Played'};
 const RKN={screen:'films',tv:'shows or seasons',page:'books',game:'games',music:'albums',table:'games',rpg:'games'};
 const RKH={screen:'Film series or franchise, e.g. Marvel Cinematic Universe',tv:'A show (to rank its seasons) or a franchise, e.g. Star Trek',page:'Book series, e.g. Harry Potter',game:'Game series, e.g. Zelda',music:'Artist, e.g. The Beatles',table:'Game series, e.g. Catan',rpg:'Game line, e.g. Dungeons & Dragons'};
+const RKREM=/\s(HD|3D|DX)$|\b(remaster(ed)?|definitive edition|anniversary edition|collector'?s edition|game of the year edition|goty edition|deluxe edition|complete edition)\b/i;
 const RKCLS={game:'Q7889',table:'Q131436',rpg:'Q1643932'};
 const RKST={};const rkS=sec=>RKST[sec]||(RKST[sec]={sel:LS.get('rd.rksel',{})[sec]||'top'});
 const rkPick=(sec,id)=>{rkS(sec).sel=id;const m=LS.get('rd.rksel',{});m[sec]=id;LS.set('rd.rksel',m)};
@@ -1553,7 +1554,7 @@ async function rkFind(sec,q){const out=[];const quiet=p=>p.catch(e=>{if(e.messag
     for(const[k,o]of[...by].sort((a,b)=>b[1].n-a[1].n).slice(0,5))out.push({label:o.name,sub:'Book series',kind:'ols',ref:k,name:o.name});
     if(!out.length)out.push(...(await quiet(wdSeriesFind(q,'Q7725634'))||[]))}
   if(sec==='music'){const r=await mb(`artist?query=${encodeURIComponent(q)}&dismax=true&limit=5`);const A=(r.artists||[]).filter((a,i)=>!i||a.score>=80).slice(0,3);
-    for(const a of A){const d=[a.disambiguation,a.country].filter(Boolean).join(' · ');out.push({label:a.name+': studio albums',sub:d,kind:'wda',ref:a.id,name:a.name+' albums'},{label:a.name+': albums and EPs',sub:d,kind:'mbae',ref:a.id,name:a.name+' albums and EPs'})}}
+    for(const a of A){const d=[a.disambiguation,a.country].filter(Boolean).join(' · ');out.push({label:a.name+': studio albums',sub:d,kind:'wda',ref:a.id,cc:a.country||'',name:a.name+' albums'},{label:a.name+': albums and EPs',sub:d,kind:'mbae',ref:a.id,name:a.name+' albums and EPs'})}}
   if(sec==='game'&&await gSource()==='igdb'){const t=q.replace(/["\\]/g,'');const[f,c]=await Promise.all([quiet(igdb('franchises',`fields name; where name ~ *"${t}"*; limit 4;`)),quiet(igdb('collections',`fields name; where name ~ *"${t}"*; limit 4;`))]);
     for(const x of f||[])out.push({label:x.name,sub:'Franchise (IGDB)',kind:'igf',ref:x.id,name:x.name});
     for(const x of c||[])if(!out.some(o=>o.label===x.name))out.push({label:x.name,sub:'Series (IGDB)',kind:'igc',ref:x.id,name:x.name})}
@@ -1573,18 +1574,32 @@ async function rkLoad(sec,src){const{kind,ref}=src;
   if(kind==='wda'||kind==='mbae'){const alb=a=>({id:a.id,t:a.title,sub:[a.type==='EP'?'EP':'',y4(a.date)].filter(Boolean).join(' · '),at:'data-alb',sq:1,mus:1});
     if(kind==='wda'){const rows=await sparql(`SELECT ?alb ?albLabel ?rg (MIN(?d) AS ?date) WHERE { ?a wdt:P434 "${sq(ref)}". ?alb wdt:P175 ?a; wdt:P7937|wdt:P31 wd:Q208569; wdt:P436 ?rg. OPTIONAL{?alb wdt:P577 ?d} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en,mul". } } GROUP BY ?alb ?albLabel ?rg ORDER BY ?date`).catch(()=>[]);
       const seen=new Set(),L=rows.filter(r=>!/^Q\d+$/.test(r.albLabel)&&!seen.has(r.rg)&&seen.add(r.rg)).map(r=>({id:r.rg,title:r.albLabel,date:(r.date||'').slice(0,10),type:'Album'}));
-      if(L.length)return L.filter(a=>!a.date||a.date<=TODAY).map(alb)}
+      let R=L.filter(a=>!a.date||a.date<=TODAY);
+      if(src.cc&&R.length>3){try{const home=new Set();for(let off=0;off<400;off+=100){const u=`release?query=${encodeURIComponent(`arid:${ref} AND primarytype:album AND status:official AND country:${src.cc}`)}&limit=100&offset=${off}`;let j;for(let n=0;;n++){try{j=await mb(u);break}catch(e){if(n>=3)throw e;await new Promise(z=>setTimeout(z,1500*(n+1)))}}for(const x of j.releases||[])if(x['release-group'])home.add(x['release-group'].id);if(off+100>=(j.count||0))break}
+        const H=R.filter(a=>home.has(a.id));if(H.length>=3&&H.length>=R.length*.4)R=H}catch(e){console.warn(e)}}
+      if(R.length)return R.map(alb)}
     return (await discog(ref)).filter(a=>a.date<=TODAY&&(kind==='mbae'||a.type==='Album')).reverse().map(alb)}
-  if(kind==='igf'||kind==='igc'){const r=await igdb('games',`${IGF}; where ${kind==='igf'?'franchises':'collections'} = (${+ref}) & version_parent = null & parent_game = null; sort first_release_date asc; limit 100;`);
+  if(kind==='igf'||kind==='igc'){const w=`${kind==='igf'?'franchises':'collections'} = (${+ref}) & version_parent = null & parent_game = null`,q=x=>igdb('games',`${IGF}; where ${w}${x}; sort first_release_date asc; limit 100;`);
+    const r=await q(' & game_type = (0,8)').catch(()=>q(' & category = (0,8)')).catch(()=>q(''));
     return r.map(nIG).map(g=>({id:g.id,t:g.name,img:gimg(g.cover||g.background_image,200),sub:y4(g.released)||g.due||'',at:'data-vg',sq:1}))}
-  if(RKCLS[sec]){const rows=await sparql(`SELECT ?m ?mLabel ?ord ?date ?wp WHERE { ?m p:P179 ?st. ?st ps:P179 wd:${ref}. ?m wdt:P31/wdt:P279* wd:${RKCLS[sec]}. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?m wdt:P577 ?date} OPTIONAL{?wp schema:about ?m; schema:isPartOf <https://en.wikipedia.org/>} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en,mul". } }`);
-    const by=new Map();for(const r of rows){const q=qid(r.m);if(/^Q\d+$/.test(r.mLabel))continue;const o=by.get(q)||{q,t:r.mLabel,ord:null,date:'',wp:r.wp||''};const p=parseFloat(r.ord);if(!isNaN(p))o.ord=p;if(r.date&&(!o.date||r.date<o.date))o.date=r.date.slice(0,10);by.set(q,o)}
-    const L=[...by.values()].sort((a,b)=>(a.ord??999)-(b.ord??999)||(a.date||'9999').localeCompare(b.date||'9999'));const th=await wpThumbs(L.map(o=>o.wp).filter(Boolean)).catch(()=>({}));
+  if(RKCLS[sec]){const rows=await sparql(`SELECT ?m ?mLabel ?ord ?date ?wp ?bo ?tl WHERE { ?m p:P179 ?st. ?st ps:P179 wd:${ref}. ?m wdt:P31/wdt:P279* wd:${RKCLS[sec]}. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?m wdt:P577 ?date} OPTIONAL{?m wdt:P144 ?bo} OPTIONAL{?m wdt:P31 ?t. ?t rdfs:label ?tl FILTER(lang(?tl)='en')} OPTIONAL{?wp schema:about ?m; schema:isPartOf <https://en.wikipedia.org/>} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en,mul". } }`);
+    const by=new Map();for(const r of rows){const q=qid(r.m);if(/^Q\d+$/.test(r.mLabel))continue;const o=by.get(q)||{q,t:r.mLabel,ord:null,date:'',wp:r.wp||'',bo:new Set(),tl:new Set()};if(r.bo)o.bo.add(qid(r.bo));if(r.tl)o.tl.add(r.tl);const p=parseFloat(r.ord);if(!isNaN(p))o.ord=p;if(r.date&&(!o.date||r.date<o.date))o.date=r.date.slice(0,10);by.set(q,o)}
+    const mem2=new Set(by.keys());for(const[q,o]of by)if([...o.bo].some(b=>b!==q&&mem2.has(b))||[...o.tl].some(t=>/compilation|conflation|cancel|unreleased|product model|radio|bundle|port\b|remaster|expansion/i.test(t))||RKREM.test(o.t)||(o.date&&o.date.slice(0,10)>TODAY))by.delete(q);
+    const tn=new Set();for(const[q,o]of by){const n=normT(o.t);if(tn.has(n))by.delete(q);else tn.add(n)}const V=[...by.values()],allOrd=V.every(o=>o.ord!=null);
+    const L=V.sort((a,b)=>(allOrd?a.ord-b.ord:0)||(a.date||'9999').localeCompare(b.date||'9999'));const th=await wpThumbs(L.map(o=>o.wp).filter(Boolean)).catch(()=>({}));
     return L.map(o=>({id:sec==='game'?o.q:sec+'|'+o.q,t:o.t,img:th[o.wp]||'',sub:y4(o.date),at:sec==='game'?'data-vg':'data-game',sq:1}))}
+  return []}
+async function rkSearch(sec,q){const film=m=>({id:m.id,t:m.title,img:IMG(m.poster_path,'w154'),sub:y4(m.release_date),at:'data-film'});
+  if(sec==='screen')return ((await fuzzy(t=>api('/search/movie',{query:t,language:'en-GB'}),q,x=>x.results)).results||[]).slice(0,12).map(film);
+  if(sec==='tv')return ((await fuzzy(t=>api('/search/tv',{query:t,language:'en-GB'}),q,x=>x.results)).results||[]).slice(0,12).map(s=>({id:s.id,t:s.name,img:IMG(s.poster_path,'w154'),sub:y4(s.first_air_date),at:'data-show'}));
+  if(sec==='page')return (await bookSearch(q)).slice(0,12).map(d=>({id:d.key,t:d.title,img:COVER(cvOf(d)),sub:[(d.author_name||[])[0],d.first_publish_year].filter(Boolean).join(' · '),at:'data-book'}));
+  if(sec==='music'){const j=await mb(`release-group?query=${encodeURIComponent(q)}&dismax=true&limit=40`);const l=rkGet(sec,rkS(sec).sel),mine=new Set([l.src?.ref,...M.artists.map(a=>a.id),...M.albums.map(a=>a.artistId)].filter(Boolean));const hit=x=>(x['artist-credit']||[]).some(a=>mine.has(a.artist?.id));return (j['release-groups']||[]).filter(x=>['Album','EP'].includes(x['primary-type'])).sort((x,y)=>(hit(y)-hit(x))||(!!(x['secondary-types']||[]).length-!!(y['secondary-types']||[]).length)).slice(0,12).map(x=>({id:x.id,t:x.title,sub:[acName(x['artist-credit']),y4(x['first-release-date'])].filter(Boolean).join(' · '),at:'data-alb',sq:1,mus:1}))}
+  if(sec==='game')return (await gFind(q)).slice(0,12).map(g=>({id:g.id,t:g.name,img:gimg(g.cover||g.background_image,200),sub:y4(g.released)||g.due||'',at:'data-vg',sq:1}));
+  if(sec==='table'||sec==='rpg')return (await cSearch(sec,q)).slice(0,12).map(x=>({id:sec+'|'+qid(x.item),t:ct(x.itemLabel),img:x.bimg||x.img||'',sub:y4(x.date),at:'data-game',sq:1}));
   return []}
 async function rkMake(sec,c){const items=(await rkLoad(sec,c)).map(rkSnap);const seen=new Set();const L=items.filter(o=>!seen.has(o.id)&&seen.add(o.id));
   if(!L.length)throw new Error('Couldn’t find anything in “'+c.label+'”. Try another one.');
-  const l={id:'r'+Date.now().toString(36),name:c.name||c.label,src:{kind:c.kind,ref:c.ref,label:c.label,v:2},items:L,gone:[],made:TODAY};RK={...RK,[sec]:[...(RK[sec]||[]),l]};saveRk();return l}
+  const l={id:'r'+Date.now().toString(36),name:c.name||c.label,src:{kind:c.kind,ref:c.ref,label:c.label,cc:c.cc||'',v:2},items:L,gone:[],made:TODAY};RK={...RK,[sec]:[...(RK[sec]||[]),l]};saveRk();return l}
 async function rkRefill(sec,lid){const l=rkGet(sec,lid);if(!l.src)return 0;const have=new Set([...l.items.map(o=>o.id),...(l.gone||[])]);const add=(await rkLoad(sec,l.src)).map(rkSnap).filter(o=>!have.has(o.id)&&have.add(o.id));
   // refresh art and dates on what's already there
   const fresh=new Map((await rkLoad(sec,l.src)).map(o=>[String(o.id),o]));l.items=l.items.map(o=>{const f=fresh.get(o.id);return f?{...o,img:f.img||o.img,sub:f.sub||o.sub}:o}).concat(add);l.checked=TODAY;saveRk();return add.length}
@@ -1610,6 +1625,7 @@ function vTop(sec){return async el=>{{const l0=rkGet(sec,rkS(sec).sel);if(l0.src
     ${st.ren?`<form class="rkf" id="rkrf" data-sec="${sec}"><label for="rkrn">Name</label><div class="rkfr"><input id="rkrn" value="${esc(l.name)}" required maxlength="60"><button class="btn">Save</button><button class="btn ghost" type="button" data-rkren="${sec}">Cancel</button></div></form>`:`<h2 class="rkn">${esc(l.name)}</h2>`}
     <p class="lede rkl">${lede}${st.msg?` · <b>${esc(st.msg)}</b>`:''}</p>${tools}
     ${rows?`<section class="tpl" data-rkl="${sec}|${esc(l.id)}">${rows}</section>`:`<div class="empty">${isTop?'Your Top 10 is empty. Tap “+ Top 10” on anything below to add it.':'This list is empty. Add some from below.'}</div>`}
+    ${isTop?'':`<form class="rkf rka" id="rkaf" data-sec="${sec}"><label for="rkaq">Missing one? Find it and add it</label><div class="rkfr"><input id="rkaq" type="search" value="${esc(st.aq||'')}" placeholder="Search ${RKN[sec]}" autocomplete="off" required><button class="btn ghost">Find</button></div></form><div id="rkares">${st.ares?(st.ares.length?`<section class="rkr">${st.ares.map((o,i)=>{const has=inL.has(String(o.id));return `<div class="row rkq${o.sq?' sq':''}">${topArt(o)}<div><b>${esc(o.t)}</b>${o.sub?`<div class="sub">${esc(o.sub)}</div>`:''}</div><div class="acts"><button class="btn sm" data-rkadd="${sec}|${i}"${has?' disabled':''}>${has?'In the list':'+ Add'}</button></div></div>`}).join('')}</section>`:`<div class="empty">Nothing found for “${esc(st.aq)}”.</div>`):''}</div>`}
     ${isTop?`<h2 class="month">${TOPC(TOPW[sec])}</h2>${poolBox}`:`<details class="rkp"${L.length?'':' open'}><summary><h2 class="month">Add from ${TOPW[sec]}</h2></summary>${poolBox}</details>`}`;st.msg=''}}
 /* drag ≡ to reorder (touch and mouse) */
 let DRG=null;
@@ -1774,7 +1790,8 @@ document.addEventListener('click',async e=>{
   if(!e.target.closest('button,a,[data-book],input,label,select,textarea')&&e.target.closest('img,.ph,.aic')){const box=e.target.closest('.row,.ci,.un,.pc,.bs,.ai');const lk=box&&[...box.querySelectorAll('.lk')].find(x=>Object.keys(x.dataset).length||x.getAttribute('href'));if(lk){lk.click();return}}
   const t=e.target.closest('button,a,[data-book]');if(!t)return;const ds=t.dataset;
   if(ds.topmv){const p=ds.topmv.split('|'),sec=p[0],lid=p[1],act=p.pop(),id=p.slice(2).join('|');topSet(sec,lid,id,act);await render();if(act==='up'||act==='down'){const i=(rkGet(sec,lid).items||[]).findIndex(r=>r.id===id);$('#tp-'+i)?.querySelector(`[data-topmv$="|${act}"]:not([disabled])`)?.focus({preventScroll:true});}return}
-  if(ds.rksel){const[sec,id]=ds.rksel.split('|');const st=rkS(sec);st.mk=false;st.ren=false;rkPick(sec,id);render();return}
+  if(ds.rkadd){const[sec,i]=ds.rkadd.split('|');const st=rkS(sec),o=st.ares?.[+i],l=rkGet(sec,st.sel);if(!o||l.id==='top'||l.items.some(x=>x.id===o.id))return;l.items=[...l.items,o];if(l.gone)l.gone=l.gone.filter(x=>x!==o.id);saveRk();st.msg='Added '+o.t+' at the bottom';await render();return}
+  if(ds.rksel){const[sec,id]=ds.rksel.split('|');const st=rkS(sec);st.mk=false;st.ren=false;st.ares=null;st.aq='';rkPick(sec,id);render();return}
   if(ds.rknew){const st=rkS(ds.rknew);st.mk=!st.mk;st.res=null;st.err='';st.busy=null;await render();if(st.mk)$('#rkq')?.focus();return}
   if(ds.rkmk){const[sec,i]=ds.rkmk.split('|');const st=rkS(sec),c=st.res?.[+i];if(!c||st.busy!=null)return;st.busy=+i;render();try{const l=await rkMake(sec,c);st.mk=false;st.res=null;st.busy=null;rkPick(sec,l.id);render()}catch(err){st.busy=null;st.err=err.message==='nokey'?'':err.message;render()}return}
   if(ds.rkren){const st=rkS(ds.rkren);st.ren=!st.ren;await render();if(st.ren)$('#rkrn')?.select();return}
@@ -1921,6 +1938,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='cplayf'){e.preventDefault();const k=f.dataset.k,q=f.dataset.q;cAdd(k,q,(COLL[k].find(x=>x.q===q)||{}).status||'own').then(en=>{en.plays=en.plays||[];en.plays.push({date:dateVal('cpd'),note:$('#cpn').value.trim()});saveC(k);openGame(k,q);render()})}
   if(f.id==='rkf'){e.preventDefault();const sec=f.dataset.sec,st=rkS(sec),q=$('#rkq').value.trim();if(!q)return;st.q=q;st.err='';st.res=null;st.busy=null;const box=$('#rkres');box.innerHTML=loading('Looking…');rkFind(sec,q).then(r=>{st.res=r;render()}).catch(err=>{if(err.message==='nokey'){box.innerHTML=errBox(err);return}st.err=err.message;render()})}
   if(f.id==='rkef'){e.preventDefault();const sec=f.dataset.sec,st=rkS(sec),name=$('#rken').value.trim();if(!name)return;const l={id:'r'+Date.now().toString(36),name,items:[],made:TODAY};RK={...RK,[sec]:[...(RK[sec]||[]),l]};saveRk();st.mk=false;rkPick(sec,l.id);render()}
+  if(f.id==='rkaf'){e.preventDefault();const sec=f.dataset.sec,st=rkS(sec),q=$('#rkaq').value.trim();if(!q)return;st.aq=q;const box=$('#rkares');box.innerHTML=loading('Searching…');rkSearch(sec,q).then(r=>{st.ares=r.map(rkSnap);render().then(()=>$('#rkares')?.scrollIntoView({block:'nearest'}))}).catch(err=>{box.innerHTML=errBox(err)})}
   if(f.id==='rkrf'){e.preventDefault();const sec=f.dataset.sec,st=rkS(sec),l=rkGet(sec,st.sel),name=$('#rkrn').value.trim();if(name&&l.id!=='top'){l.name=name;saveRk()}st.ren=false;render()}
   if(f.id==='bsf'){e.preventDefault();BQ=$('#bq').value.trim();if(!BQ)return;const box=$('#bres');box.innerHTML=loading('Searching Open Library…');bookSearch(BQ).then(r=>{BRES=r;if(!BRES.length){box.innerHTML='<div class="empty">No books found. Try the exact title.</div>';return}render()}).catch(err=>{box.innerHTML=errBox(err)})}
   if(f.id==='keyf'){e.preventDefault();S.key=$('#k1').value.trim();S.town=$('#t1').value.trim();LS.set('rd.settings',S);if(signedIn())sysPush(S).catch(er=>alertBox(er.message));render()}
