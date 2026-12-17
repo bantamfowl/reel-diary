@@ -48,4 +48,5 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 
 Add one line per working session: date, who, what changed.
 
+- 2026-12-17, Claude: calendar month arrows are now centred SVG chevrons (class `mar`) on every calendar; `calFoot()` adds previous/next month buttons at the foot of each month.
 - 2026-12-17, Claude: created this notes file. No code changes.
