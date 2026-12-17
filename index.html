@@ -126,6 +126,7 @@ body.hasfab #main{padding-bottom:80px}.fab{position:fixed;right:20px;bottom:calc
 .ph{display:grid;place-items:center;color:var(--mut);font-size:13px;padding:8px;text-align:center;height:100%}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);margin:2px 4px 2px 0;white-space:nowrap}
 .tag.cinema{background:var(--acc);color:#fff}
+.tag.local{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .tag.mine,.tag.myp{background:var(--ok);color:var(--bg)}
 .tag.soon{color:var(--soon);border:1px solid currentColor;background:none}
 .screen .tag.soon{color:#ffb86b}
@@ -498,7 +499,7 @@ async function vList(el,ok){
   const all=Object.values(W);
   const want=all.filter(w=>w.status==='want'),seen=all.filter(w=>w.status==='seen');
   const thisYear=seen.filter(w=>(w.seenOn||'').startsWith(TODAY.slice(0,4))).length;
-  const FWL=[['all','All'],['cinema','In cinemas'],['mine','On my services'],['soon','Coming soon']];const fstrip=cnt=>`<div class="strip" role="group" aria-label="Show">${FWL.map(([k,t])=>`<button class="chip ${WL==='want'&&WF===k?'on':''}" data-wf="${k}">${t}${k==='all'?` (${want.length})`:cnt&&cnt[k]!=null?` (${cnt[k]})`:''}</button>`).join('')}</div>`;
+  const FWL=[['all','All'],['cinema','In cinemas'],['local','In my cinema'],['mine','On my services'],['soon','Coming soon']];const fstrip=cnt=>`<div class="strip" role="group" aria-label="Show">${FWL.map(([k,t])=>`<button class="chip ${WL==='want'&&WF===k?'on':''}" data-wf="${k}">${t}${k==='all'?` (${want.length})`:cnt&&cnt[k]!=null?` (${cnt[k]})`:''}</button>`).join('')}</div>`;
   const stats=`${want.length} to see · ${thisYear} seen in ${TODAY.slice(0,4)}`;
   const head=fstrip(null);
   if(WL==='seen'){
@@ -511,14 +512,16 @@ async function vList(el,ok){
   }
   if(!want.length){el.innerHTML=head+`<div class="empty">Your list is empty. Tap “+ Queue” on any trailer or poster to start tracking it.</div>`;return}
   el.innerHTML=head+loading('Checking where your films are showing…');
-  const ds=await pool(want,6,w=>detail(w.id));if(!ok())return;
+  const[ds,SD]=await Promise.all([pool(want,6,w=>detail(w.id)),stLoad()]);if(!ok())return;
   let items=want.map((w,i)=>({w,d:ds[i]}));
-  const ks=x=>x.d?status(x.d).map(s=>s.k):[];
-  const counts={cinema:items.filter(x=>ks(x).includes('cinema')).length,mine:items.filter(x=>ks(x).includes('mine')).length,soon:items.filter(x=>ks(x).includes('soon')).length};
+  const LC=stLocal(SD);for(const x of items)x.loc=stFind(LC,x.w.title,x.d);
+  const ks=x=>(x.d?status(x.d).map(s=>s.k):[]).concat(x.loc?['local']:[]);
+  const counts={cinema:items.filter(x=>ks(x).includes('cinema')).length,local:items.filter(x=>x.loc).length,mine:items.filter(x=>ks(x).includes('mine')).length,soon:items.filter(x=>ks(x).includes('soon')).length};
+  if(WF==='local'&&!LC.ok){el.innerHTML=fstrip(counts)+`<div class="empty">${S.myName?`No showtimes for ${esc(S.myName)} yet. Check its name and your town in Settings; listings are fetched once a day.`:'Choose your cinema in Settings (“My local cinema” and your town) to see which of your films it’s showing.'}</div>`;return}
   if(WF!=='all')items=items.filter(x=>ks(x).includes(WF));
   const fRel=x=>x.d?(gb(x.d).cinema||x.d.release_date||''):(x.w.year?String(x.w.year):'');items=sortList('screen',items,{rel:fRel,add:x=>x.w.added,az:x=>x.w.title});
   const f=[['all','All'],['cinema',`In cinemas (${counts.cinema})`],['mine',`On my services (${counts.mine})`],['soon',`Coming soon (${counts.soon})`]].map(([k,t])=>`<button class="chip ${WF===k?'on':''}" data-wf="${k}">${t}</button>`).join('');
-  el.innerHTML=fstrip(counts)+sortChips('screen',['rel','add','az'],stats)+(items.length?items.map(x=>{const{w,d}=x;const v=d&&trl(d)[0];const st=d?status(d):[];return `<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button><div class="sub">${esc(relLab(fRel(x)))}</div><div>${d?tags(d):''}</div></div><div class="acts">${v?`<a class="btn sm ghost" ${playAttrs(v,w.title)}>Trailer</a>`:''}${st.some(s=>s.k==='cinema')?(myLink()||`<a class="btn sm" href="${shows(w.title)}" target="_blank" rel="noopener">Showtimes</a>`):''}<button class="btn sm ghost" data-film="${w.id}">Details</button></div></div>`}).join(''):`<div class="empty">Nothing in your queue matches this filter.</div>`);
+  el.innerHTML=fstrip(counts)+sortChips('screen',['rel','add','az'],stats)+(items.length?items.map(x=>{const{w,d}=x;const v=d&&trl(d)[0];const st=d?status(d):[];return `<div class="row">${w.poster?`<img loading="lazy" src="${IMG(w.poster,'w154')}" alt="">`:ph('')}<div><button class="lk" data-film="${w.id}">${esc(w.title)}</button><div class="sub">${esc(relLab(fRel(x)))}</div><div>${d?tags(d):''}${x.loc?`<span class="tag local">${esc(stWhen(x.loc.ts))} at ${esc(LC.name)}</span>`:''}</div></div><div class="acts">${v?`<a class="btn sm ghost" ${playAttrs(v,w.title)}>Trailer</a>`:''}${x.loc?`<button class="btn sm" data-stgo="${x.loc.day}">Times</button>`:st.some(s=>s.k==='cinema')?(myLink()||`<a class="btn sm" href="${shows(w.title)}" target="_blank" rel="noopener">Showtimes</a>`):''}<button class="btn sm ghost" data-film="${w.id}">Details</button></div></div>`}).join(''):`<div class="empty">Nothing in your queue matches this filter.</div>`);
 }
 async function vCal(el,ok){
   const first=new Date(CAL.y,CAL.m,1),last=new Date(CAL.y,CAL.m+1,0),gte=ymd(first),lte=ymd(last);
@@ -543,6 +546,12 @@ const STRT={},STSG={};const stClean=name=>name.replace(/\(.*?\)|\b(2d|3d|imax|su
 const stMatch=(name,tm)=>tm.get(stNorm(name))||tm.get(stNorm(stClean(name)))||STM.get(stNorm(name))||null;
 const stingMini=s=>s?`<span class="sub stml">Credits scene</span><span class="stm ${s.during}" title="Scene during the credits">During: ${s.during==='yes'?'Yes':s.during==='no'?'No':'?'}</span><span class="stm ${s.after}" title="Scene after the credits">After: ${s.after==='yes'?'Yes':s.after==='no'?'No':'?'}</span>`:'';
 const stKey=()=>S.myName?stNorm(S.myName)+'|'+stNorm(S.town):'odeon guildford|guildford';
+function stLocal(d){const c=d?.cinemas?.[stKey()];const m=new Map(),nowTs=new Date().toISOString();if(!c?.films)return{ok:false,name:S.myName||'',m};
+  for(const f of c.films){const t=f.times.find(t=>t.ts>nowTs);if(!t)continue;for(const k of[stNorm(f.name),stNorm(stClean(f.name))]){const o=m.get(k);if(k&&(!o||t.ts<o.ts))m.set(k,{ts:t.ts,day:stDay(t.ts)})}}
+  return{ok:true,name:c.name||S.myName,m}}
+const stFind=(LC,title,d)=>{if(!LC.m.size)return null;for(const t of[title,d?.title,d?.original_title].filter(Boolean)){const h=LC.m.get(stNorm(t))||LC.m.get(stNorm(stClean(t)));if(h)return h}return null};
+const stDay=ts=>ldn(ts,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');
+const stWhen=ts=>{const d=stDay(ts),n=stDay(new Date().toISOString());return d===n?'Today '+ldn(ts,{hour:'2-digit',minute:'2-digit'}):'From '+ldn(ts,{weekday:'short',day:'numeric',month:'short'})};
 const ldn=(ts,o)=>new Date(ts).toLocaleString('en-GB',{timeZone:'Europe/London',...o});
 function stHTML(d,films){const c=d?.cinemas?.[stKey()];const nm=c?.name||S.myName||'Odeon Guildford';
   if(!c)return `<section class="stbox"><h2>Showtimes at ${esc(nm)}</h2><p class="sub">${d?.updated?'Real showtimes for your cinema appear here from tomorrow morning (they’re fetched once a day).':'Real showtimes aren’t switched on yet.'}</p></section>`;
@@ -1926,6 +1935,7 @@ document.addEventListener('click',async e=>{
   if(ds.qa!==undefined){qaGo();return}
   if(ds.qadd){qadd(ds.qadd);return}
   if(ds.stday){STDAY=ds.stday;render();return}
+  if(ds.stgo){STDAY=ds.stgo;if(location.hash==='#cinemas')render();else location.hash='#cinemas';return}
   if(ds.calv){CALV=ds.calv;try{localStorage.setItem('rd.calview',JSON.stringify(CALV))}catch(e){}calApply();return}
   if(ds.dk){deckStep(t.closest('.deckw').querySelector('.deck'),+ds.dk);return}
   if(ds.syncacct!==undefined){t.textContent='Syncing…';await syncPull(false);if(S.syncErr){t.textContent='Failed';alertBox(S.syncErr)}else location.reload();return}
