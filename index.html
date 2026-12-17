@@ -692,6 +692,7 @@ async function fillCovers(){const objs=[];for(const s of B)objs.push(...s.books)
 async function vBooks(el,ok){
   if(!el.dataset.cvf){el.dataset.cvf='1';fillCovers().then(n=>{delete el.dataset.cvf;if(n&&ok())render()})}
   if(BTAB==='shelf')BTAB='next';
+  if(BTAB==='trailers')return vBookTrailers(el,ok);
   if(BTAB==='library'){const SH=shelfHTML(true),oh=ownGroup('page');el.innerHTML=`<div class="head"><div><h1>Library</h1><p class="lede">${SH.yr.length} finished in ${TODAY.slice(0,4)}</p></div></div>`+(SH.doneH?`<h2 class="month">Read</h2>${SH.doneH}`:'')+oh+(!SH.doneH&&!oh?`<div class="empty">Books you finish and books you own show here. Open any book to mark it read or say which copies you own.</div>`:'');return}
   if(BTAB==='now'||BTAB==='next'){const SH=shelfHTML(true),onShelf=new Set(SH.cur.map(r=>r.key));const rows=B.map(s=>({s,b:nextOf(s)})).filter(x=>x.b&&!onShelf.has(x.b.key)).sort((x,y)=>((x.b.year||0)>yNow0()?1:0)-((y.b.year||0)>yNow0()?1:0)||(x.b.year||0)-(y.b.year||0));
     el.innerHTML=`<div class="head"><div><h1>Now</h1><p class="lede">${SH.cur.length?`Reading ${SH.cur.length} · `:''}${rows.length} up next in your series · ${SH.yr.length} finished in ${TODAY.slice(0,4)}</p></div></div><h2 class="month">Reading now</h2>`+(SH.curH||`<div class="empty">Nothing on the go. Tap “Start reading” or “Listen” on a book below, or on any book you open.</div>`)+`<h2 class="month">Up next in your series</h2>`+(rows.length?rows.map(({s,b})=>{const out=!b.year||b.year<=yNow0();return `<div class="row">${b.cover?`<img loading="lazy" src="${COVER(b.cover)}" alt="">`:ph('')}<div><button class="lk" data-book="${esc(b.key)}" data-sid="${esc(s.id)}">${esc(b.title)}</button><div class="sub">${esc(s.name)}${b.pos!=null?' · book '+esc(b.pos):''} · ${authLink(s.author)}</div><div>${out?'':`<span class="tag soon">Out ${esc(b.year)}</span>`}</div></div><div class="acts">${out&&!R.some(r=>r.key===b.key&&!fin(r))?`<button class="btn sm" data-bstart="book" data-key="${esc(b.key)}" data-t="${esc(b.title)}" data-a="${esc(s.author)}" data-c="${esc(b.cover||'')}" data-p="" data-sid="${esc(s.id)}">Start reading</button><button class="btn sm ghost" data-bstart="audio" data-key="${esc(b.key)}" data-t="${esc(b.title)}" data-a="${esc(s.author)}" data-c="${esc(b.cover||'')}" data-p="" data-sid="${esc(s.id)}">Listen</button>`:out?'<span class="tag mine">On your shelf</span>':''}${out?`<button class="btn sm ghost" data-bread="${esc(s.id)}|${esc(b.key)}">I’ve read it</button>`:''}</div></div>`}).join(''):`<div class="empty">Nothing waiting. Search for a book above to start a series.</div>`);return}
@@ -916,6 +917,32 @@ function vCollVideos(k){return async(el,ok)=>{
   feed.sort((a,b)=>b.date.localeCompare(a.date));
   el.innerHTML=head+(feed.length?vidFeed(feed.slice(0,120),'Details'):`<div class="empty">No videos match this filter yet.</div>`)+bggBy();
 }}
+/* Books Trailers tab: trailers for film and TV adaptations of your books and series (Wikidata P144 "based on" + TMDB ids), plus book trailers (Wikidata P1651) */
+let BTF='all';
+async function vBookTrailers(el,ok){
+  const T=new Map();const add=(b,by)=>{const m=/OL\d+W/.exec(b?.key||'');if(m&&!T.has(m[0]))T.set(m[0],{title:b.title,by})};
+  for(const s of B)for(const b of s.books)add(b,s.name);for(const r of R)add(r,r.author);for(const a of A)for(const b of [...(a.new||[]),...(a.latest?[a.latest]:[]),...(a.works||[]).map(w=>({key:w.k}))])add(b,a.name);
+  const chips=[['all','All'],['film','Films'],['tv','TV'],['book','Book trailers']].map(([k,t])=>`<button class="chip ${BTF===k?'on':''}" data-btf="${k}">${t}</button>`).join('');
+  const head=`<div class="head"><div><h1>Book trailers</h1><p class="lede">Trailers for films and TV based on your books and series, plus trailers for the books themselves, newest first.</p></div><div class="chips">${chips}</div></div>`;
+  if(!T.size){el.innerHTML=head+`<div class="empty">Add a series, start a book or follow an author, and trailers for their screen adaptations will show up here.</div>`;return}
+  el.innerHTML=loading('Finding trailers for your books…');
+  const ols=[...T.keys()].slice(0,400).map(x=>'"'+x+'"').join(' ');
+  let ad=[],bt=[];try{[ad,bt]=await Promise.all([
+    sparql(`SELECT DISTINCT ?ol ?wL ?tm ?tt WHERE { VALUES ?ol {${ols}} ?w wdt:P648 ?ol. {?a wdt:P144 ?w} UNION {?w wdt:P179 ?ser. ?a wdt:P144 ?ser} {?a wdt:P4947 ?tm} UNION {?a wdt:P4983 ?tt} SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". ?w rdfs:label ?wL. } } LIMIT 600`),
+    sparql(`SELECT DISTINCT ?ol ?wL ?yt ?d WHERE { VALUES ?ol {${ols}} ?w wdt:P648 ?ol; wdt:P1651 ?yt. OPTIONAL{?w wdt:P577 ?d} SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". ?w rdfs:label ?wL. } } LIMIT 300`)])}catch(e){if(ok())el.innerHTML=head+`<div class="empty">${esc(e.message)} Try again in a minute.</div>`;return}
+  if(!ok())return;
+  const src=new Map();for(const r of ad){const k=r.tm?'m'+r.tm:'t'+r.tt;if(!src.has(k))src.set(k,T.get(r.ol)?.title||r.wL)}
+  const keyOk=!!S.key;let ds=[];
+  if(keyOk&&src.size){let n=0;ds=await pool([...src.keys()].slice(0,80),6,async k=>{try{const id=k.slice(1);if(k[0]==='m')return {k,d:await detail(id)};const d=await tvD(id);const ls=seasonsOf(d).slice(-1)[0];const sv=ls?await api(`/tv/${id}/season/${ls.season_number}/videos`,{include_video_language:'en,null'}).catch(()=>({results:[]})):{results:[]};return {k,d:{...d,videos:{results:[...new Map([...(d.videos?.results||[]),...(sv.results||[])].map(v=>[v.key,v])).values()]}}}}catch(e){return null}finally{n++;const p=el.querySelector('.prog');if(p)p.textContent=`Checked ${n} of ${Math.min(80,src.size)} adaptations for trailers`}});if(!ok())return}
+  const feed=[];
+  for(const x of ds.filter(Boolean)){const{k,d}=x,tv=k[0]==='t',t=trl(d).filter(v=>!/tv spot|\bspot\b|sneak|recap/i.test(v.name)),v=t.find(isOffV)||t[0];if(!v)continue;
+    const rel=tv?d.first_air_date:d.release_date;if((d.vote_count||0)<20&&!(rel&&rel>=TODAY.slice(0,4)-1+''))continue;/* skip obscure fan films */
+    const b=src.get(k);feed.push({kind:tv?'tv':'film',yt:v.key,title:d.title||d.name,line:`${tv?'TV':'Film'} · based on ${b||'your book'}`,sub:`${v.type} · ${ago(v.published_at)}`,date:v.published_at||'',img:d.backdrop_path?IMG(d.backdrop_path,'w780'):'',det:tv?`data-show="${d.id}"`:`data-film="${d.id}"`})}
+  const seenYt=new Set(feed.map(x=>x.yt));for(const r of bt){if(seenYt.has(r.yt))continue;seenYt.add(r.yt);const b=T.get(r.ol);feed.push({kind:'book',yt:r.yt,title:b?.title||r.wL||'Book trailer',line:`Book trailer${b?.by?' · '+b.by:''}`,sub:r.d?String(r.d).slice(0,4):'',date:r.d||'',det:''})}
+  feed.sort((a,b)=>b.date.localeCompare(a.date));
+  const show=BTF==='all'?feed:feed.filter(x=>x.kind===BTF);
+  el.innerHTML=head+(show.length?vidFeed(show.slice(0,120),'Details'):`<div class="empty">${!keyOk&&BTF!=='book'?'Film and TV trailers need the app’s TMDB key. ':''}No trailers found for ${BTF==='all'?'your books':BTF==='book'?'your books themselves':BTF==='tv'?'TV based on your books':'films based on your books'} yet.</div>`);
+}
 /* TV trailers tab: same stage + grid look as Film's Trailers */
 let TVTF='all';
 const tvQBtn=d=>{const sh=TV.find(x=>x.id===d.id);return sh?`<button class="btn sm ghost" data-show="${d.id}">${sh.status==='watching'?'Watching':sh.status==='done'?'Finished':'In queue'} ✓</button>`:`<button class="btn sm" data-ttq="${d.id}">+ Queue</button>`};
@@ -1742,7 +1769,7 @@ let BTAB='now';
 function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Now',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/library',n('Library',L.filter(e=>e.status==='own').length)],[rt+'/cal','Calendar'],[rt+'/top','Rankings'],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],[rt+'/new',n('Expansions',nw)],[k+'videos','Videos']]};
   return ({screen:[['watchlist','Now'],['watchlist/library','Library'],['calendar','Calendar'],['watchlist/top','Rankings'],['trailers','Trailers'],['cinemas','Cinemas']],
   game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamelist/top','Rankings'],['games','Trailers'],['gameshows','Shows']],
-  page:[['books/now','Now'],['books/library','Library'],['books/cal','Calendar'],['books/top','Rankings'],['books/series','Series'],['books/authors','Following']],
+  page:[['books/now','Now'],['books/library','Library'],['books/cal','Calendar'],['books/top','Rankings'],['books/trailers','Trailers'],['books/series','Series'],['books/authors','Following']],
   tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tv/top','Rankings'],['tvtrailers','Trailers']],
   music:[['music',n('Now',M.albums.filter(a=>a.status==='want').length)],['music/library',n('Library',M.albums.filter(a=>a.status==='own').length)],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/top','Rankings'],['musicvideos','Videos'],['music/artists','Following']],
   table:cl('table','tabletop'),rpg:cl('rpg','rpg')})[sec]}
@@ -2035,6 +2062,7 @@ document.addEventListener('click',async e=>{
   if(ds.tf){TF=ds.tf;render();return}
   if(ds.tvtf){TVTF=ds.tvtf;render();return}
   if(ds.mvf){MVF=ds.mvf;render();return}
+  if(ds.btf){BTF=ds.btf;render();return}
   if(ds.cvf){const[k,c]=ds.cvf.split('|');CVF[k]=c;render();return}
   if(ds.ttq){t.disabled=true;try{tvAddObj(await tvD(Number(ds.ttq)),'want')}catch(err){alertBox(err.message);t.disabled=false;return}render();return}
   if(ds.wl){WL=ds.wl;render();return}

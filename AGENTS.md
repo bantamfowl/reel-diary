@@ -48,5 +48,6 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 
 Add one line per working session: date, who, what changed.
 
+- 2026-12-17, Claude: Books now has a Trailers tab (#books/trailers, `vBookTrailers`, chip state `BTF`): finds films/TV based on your books or their series via Wikidata (P648 Open Library work id, P144 based on, P179 series, P4947/P4983 TMDB ids), shows their TMDB trailers in the shared `vidFeed` layout, plus book trailers from Wikidata P1651. Obscure adaptations (<20 TMDB votes, older than last year) are skipped to drop fan films. Every section now has a trailers/videos tab. sw.js bumped to jm-v2.
 - 2026-12-17, Claude: calendar month arrows are now centred SVG chevrons (class `mar`) on every calendar; `calFoot()`/`calMore()` make every calendar continuous: scrolling near the end of the list renders the following months underneath (up to 12, list view only) by calling the month's view function into a scratch div with the month state briefly advanced (`CALK` maps each calendar to its state and view).
 - 2026-12-17, Claude: created this notes file. No code changes.
