@@ -515,7 +515,7 @@ async function vList(el,ok){
   const[ds,SD]=await Promise.all([pool(want,6,w=>detail(w.id)),stLoad()]);if(!ok())return;
   let items=want.map((w,i)=>({w,d:ds[i]}));
   const LC=stLocal(SD);for(const x of items)x.loc=stFind(LC,x.w.title,x.d);
-  const ks=x=>(x.d?status(x.d).map(s=>s.k):[]).concat(x.loc?['local']:[]);
+  const ks=x=>(x.d?status(x.d).map(s=>s.k):[]).concat(x.loc?['local','cinema']:[]).filter((k,i,a)=>a.indexOf(k)===i);
   const counts={cinema:items.filter(x=>ks(x).includes('cinema')).length,local:items.filter(x=>x.loc).length,mine:items.filter(x=>ks(x).includes('mine')).length,soon:items.filter(x=>ks(x).includes('soon')).length};
   if(WF==='local'&&!LC.ok){el.innerHTML=fstrip(counts)+`<div class="empty">${S.myName?`No showtimes for ${esc(S.myName)} yet. Check its name and your town in Settings; listings are fetched once a day.`:'Choose your cinema in Settings (“My local cinema” and your town) to see which of your films it’s showing.'}</div>`;return}
   if(WF!=='all')items=items.filter(x=>ks(x).includes(WF));
