@@ -278,7 +278,7 @@ img.box{object-fit:contain!important;background:var(--card)}.bggby{display:inlin
 li.brow:has(.mpk){flex-wrap:wrap}
 .brow>span:has(.wpr){flex:1;min-width:0}.mpk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;margin-top:6px}.mpk .chip{min-height:32px;padding:4px 10px;font-size:13px}.arth{margin-bottom:-10px}.arth>img{width:160px;aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}.arcv .cov{width:160px;display:block;border-radius:12px;overflow:hidden}
 @media(max-width:600px){.lic{width:30px;height:30px;background:none;color:#ff8a96}.lic .ic{width:24px;height:24px}.logo{font-size:28px;gap:6px}.gear,.calb{width:40px;height:40px;padding:8px}}
-.mnav .btn.mar{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;justify-content:center;flex:none}.btn.mar .ic{width:20px;height:20px;display:block}.mfoot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}.mfoot .btn{min-height:44px}.mfoot .btn .ic{width:18px;height:18px}.mnav h2{text-align:left}.calv.inl{margin:0;flex:none}.calv .chip{min-height:36px;padding:6px 10px}.calv .chip .ic{width:18px;height:18px;display:block}.mnav{margin-bottom:10px}
+.mnav .btn.mar{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;justify-content:center;flex:none}.btn.mar .ic{width:20px;height:20px;display:block}.mfoot{min-height:1px;margin-top:12px}.mhead{margin-top:30px}.deckw:not([hidden])~.mmore{display:none}.mnav h2{text-align:left}.calv.inl{margin:0;flex:none}.calv .chip{min-height:36px;padding:6px 10px}.calv .chip .ic{width:18px;height:18px;display:block}.mnav{margin-bottom:10px}
 .cal .aic{width:24px;height:24px;background:none;color:var(--mut)}.cal .aic .ic{width:16px;height:16px}
 @media(max-width:600px){.mnav h2{font-size:24px}}
 .usd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 6px}
@@ -1018,15 +1018,26 @@ function qadd(sec){
   if(sec==='table'||sec==='rpg'){CST[sec].add=true;goSub(sec==='table'?'#tabletop':'#rpg',sec);return}}
 
 /* ---------- flip-through view for every calendar: built from the rendered month list ---------- */
-/* prev/next month buttons at the foot of every calendar, so a long month needn't be scrolled back up */
+/* continuous calendars: scrolling to the end of a month loads the following months underneath (list view), on every calendar with month arrows */
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-function calFoot(){document.querySelectorAll('#main .mnav').forEach(mn=>{const box=mn.parentElement;if(!box)return;let f=box.querySelector(':scope>.mfoot');
-  if(!f){const[pb,nb]=mn.querySelectorAll('.btn.mar');if(!pb||!nb)return;const[mo,yr]=(mn.querySelector('h2')?.textContent||'').trim().split(/\s+/),mi=MON.indexOf(mo);
-    const lab=d=>mi<0?(d<0?'Previous month':'Next month'):MON[(mi+d+12)%12];
-    const mk=(b,d)=>{const x=document.createElement('button');x.className='btn sm ghost';for(const a of b.attributes)if(a.name.startsWith('data-'))x.setAttribute(a.name,a.value);x.dataset.mtop='1';x.setAttribute('aria-label',b.getAttribute('aria-label'));x.innerHTML=d<0?CHV[0]+esc(lab(d)):esc(lab(d))+CHV[1];return x};
-    f=document.createElement('div');f.className='mfoot';f.append(mk(pb,-1),mk(nb,1));box.append(f)}
+const CALK={mo:[()=>CAL,vCal],gmo:[()=>GST.cal,vGCal],tv:[()=>CALS.tv,tvCal],all:[()=>CALS.all,vAll]};
+const MMAX=12;let calIO=null;
+function calKind(mn){const b=mn.querySelector('.btn.mar[aria-label="Next month"]');if(!b)return null;if(b.dataset.mo)return 'mo';if(b.dataset.gmo)return 'gmo';if(b.dataset.cmo)return b.dataset.cmo.split('|')[0];return null}
+async function calMore(f){const box=f.parentElement,mn=box?.querySelector(':scope>.mnav');if(!mn||f.dataset.busy||CALV==='flip')return;const k=calKind(mn),K=CALK[k];if(!K)return;
+  const n=+(f.dataset.n||0)+1;if(n>MMAX){f.innerHTML='';return}
+  const st=K[0](),y0=st.y,m0=st.m,t=new Date(y0,m0+n,1),title=MON[t.getMonth()]+' '+t.getFullYear();
+  f.dataset.busy='1';f.innerHTML=loading('Loading '+title+'…');
+  const tmp=document.createElement('div');let p;st.y=t.getFullYear();st.m=t.getMonth();try{p=K[1](tmp,()=>f.isConnected)}finally{st.y=y0;st.m=m0}
+  try{await p}catch(e){tmp.innerHTML=`<div class="empty">Couldn’t load ${esc(title)}.</div>`}
+  if(!f.isConnected)return;
+  const sec=document.createElement('section');sec.className='mmore';sec.innerHTML=`<h2 class="month mhead">${esc(title)}</h2>`;
+  for(const x of tmp.querySelectorAll(':scope>.cal, :scope>.empty')){x.dataset.deck='1';x.style.marginTop='8px';sec.append(x)}
+  if(!sec.querySelector('.cal, .empty'))sec.insertAdjacentHTML('beforeend',`<div class="empty">Nothing listed for ${esc(title)}.</div>`);
+  {const prev=[...box.querySelectorAll(':scope>.cal, :scope>.deckw, :scope>.empty, :scope>.mmore')].pop();prev?prev.after(sec):f.before(sec)}f.dataset.n=n;delete f.dataset.busy;f.innerHTML=n<MMAX?'':`<p class="hint">That’s a year ahead. Use the arrows at the top to go further.</p>`;
+  requestAnimationFrame(()=>{const r=f.getBoundingClientRect();if(r.top<innerHeight+800)calMore(f)})}
+function calFoot(){document.querySelectorAll('#main .mnav').forEach(mn=>{const box=mn.parentElement;if(!box||!CALK[calKind(mn)])return;let f=box.querySelector(':scope>.mfoot');
+  if(!f){f=document.createElement('div');f.className='mfoot';box.append(f);calIO=calIO||new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)calMore(e.target)},{rootMargin:'0px 0px 800px 0px'});calIO.observe(f)}
   else if(f!==box.lastElementChild)box.append(f)})}
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-mtop]'))window.scrollTo(0,0)},true);
 let CALV=LS.get('rd.calview','list');
 const bigImg=u=>String(u||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/').replace(/\/media\/resize\/\d+\//,'/media/resize/640/').replace(/\/front-\d+$/,'/front-500');
 function calDecks(){document.querySelectorAll('#main .cal:not([data-deck])').forEach(cal=>{cal.dataset.deck='1';
@@ -1052,7 +1063,7 @@ async function deckMore(card){const box=card.querySelector('.dmore'),a=card.quer
     else if(ds.vg){const g=await gLoad(gid(ds.vg));blurb=g.description_raw||'';cast=[(g.genres||[]).map(x=>x.name).slice(0,3).join(', '),(g.developers||[]).map(x=>x.name).slice(0,2).join(', ')].filter(Boolean).join(' · ')}}catch(e){}
   if(!box.isConnected)return;box.innerHTML=(STG?`<div style="margin-top:6px">${STG}</div>`:'')+(blurb?`<p class="dblurb">${esc(blurb)}</p>`:'')+(cast?`<p class="sub dcast">${ds.vg?'':'<b>Starring</b> '}${esc(cast)}</p>`:'')}
 function deckStep(sc,d){const w=sc.firstElementChild?.getBoundingClientRect().width||300;sc.scrollBy({left:d*(w+16),behavior:'smooth'})}
-function calApply(){document.querySelectorAll('#main .cal[data-deck]').forEach(cal=>{const deck=cal.nextElementSibling;if(!deck?.classList.contains('deckw'))return;cal.hidden=CALV==='flip';deck.hidden=CALV!=='flip';if(!deck.hidden&&deck.dataset.start>0){const st=+deck.dataset.start;deck.dataset.start=0;requestAnimationFrame(()=>{const sc=deck.querySelector('.deck'),w=sc.firstElementChild?.getBoundingClientRect().width;if(w)sc.scrollLeft=st*(w+16)})}});document.querySelectorAll('[data-calv]').forEach(b=>b.classList.toggle('on',b.dataset.calv===CALV))}
+function calApply(){requestAnimationFrame(()=>document.querySelectorAll('#main .mfoot').forEach(f=>{if(f.getBoundingClientRect().top<innerHeight+800)calMore(f)}));document.querySelectorAll('#main .cal[data-deck]').forEach(cal=>{const deck=cal.nextElementSibling;if(!deck?.classList.contains('deckw'))return;cal.hidden=CALV==='flip';deck.hidden=CALV!=='flip';if(!deck.hidden&&deck.dataset.start>0){const st=+deck.dataset.start;deck.dataset.start=0;requestAnimationFrame(()=>{const sc=deck.querySelector('.deck'),w=sc.firstElementChild?.getBoundingClientRect().width;if(w)sc.scrollLeft=st*(w+16)})}});document.querySelectorAll('[data-calv]').forEach(b=>b.classList.toggle('on',b.dataset.calv===CALV))}
 let dkT=null;new MutationObserver(()=>{clearTimeout(dkT);dkT=setTimeout(()=>{calDecks();calFoot()},60)}).observe(document.getElementById('main'),{childList:true,subtree:true});
 let scT=null;new MutationObserver(()=>{clearTimeout(scT);scT=setTimeout(scScan,150)}).observe(document.body,{childList:true,subtree:true});
 async function fillScores(imdb,title,year,type){const box=$('#rtbox');if(!box)return;const rtUrl=`https://www.rottentomatoes.com/search?search=${encodeURIComponent(title)}`;

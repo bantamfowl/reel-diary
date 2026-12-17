@@ -48,5 +48,5 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 
 Add one line per working session: date, who, what changed.
 
-- 2026-12-17, Claude: calendar month arrows are now centred SVG chevrons (class `mar`) on every calendar; `calFoot()` adds previous/next month buttons at the foot of each month.
+- 2026-12-17, Claude: calendar month arrows are now centred SVG chevrons (class `mar`) on every calendar; `calFoot()`/`calMore()` make every calendar continuous: scrolling near the end of the list renders the following months underneath (up to 12, list view only) by calling the month's view function into a scratch div with the month state briefly advanced (`CALK` maps each calendar to its state and view).
 - 2026-12-17, Claude: created this notes file. No code changes.
