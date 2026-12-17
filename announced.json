@@ -1,0 +1,209 @@
+{
+ "_about": "Hand-picked big titles that are announced but have no release date yet. Shown under each calendar's 'No date yet' chip. Anything that gets a date (or comes out) drops off by itself when the app checks TMDB / IGDB / Wikidata, so stale entries are harmless. Games and TV also pull the most-hyped undated titles live. t = title to search for; m = optional title the match must start with; a = author (books).",
+ "updated": "2026-12-17",
+ "film": [
+  {
+   "t": "X-Men",
+   "m": "X-Men"
+  },
+  {
+   "t": "Blade"
+  },
+  {
+   "t": "Shang-Chi 2",
+   "m": "Shang-Chi"
+  },
+  {
+   "t": "Armor Wars"
+  },
+  {
+   "t": "Black Panther 3",
+   "m": "Black Panther"
+  },
+  {
+   "t": "The Brave and the Bold"
+  },
+  {
+   "t": "Swamp Thing"
+  },
+  {
+   "t": "Teen Titans"
+  },
+  {
+   "t": "Wonder Woman"
+  },
+  {
+   "t": "Sgt. Rock"
+  },
+  {
+   "t": "Constantine 2",
+   "m": "Constantine"
+  },
+  {
+   "t": "Star Wars: New Jedi Order",
+   "m": "Star Wars"
+  },
+  {
+   "t": "Star Wars: Dawn of the Jedi",
+   "m": "Star Wars"
+  },
+  {
+   "t": "Lando"
+  },
+  {
+   "t": "Bond 26",
+   "m": "Bond"
+  },
+  {
+   "t": "Ocean's 14",
+   "m": "Ocean"
+  },
+  {
+   "t": "Top Gun 3",
+   "m": "Top Gun"
+  },
+  {
+   "t": "Sherlock Holmes 3",
+   "m": "Sherlock Holmes"
+  },
+  {
+   "t": "The Matrix 5",
+   "m": "Matrix"
+  },
+  {
+   "t": "Pirates of the Caribbean 6",
+   "m": "Pirates of the Caribbean"
+  },
+  {
+   "t": "Incredibles 3",
+   "m": "Incredibles"
+  },
+  {
+   "t": "John Wick: Chapter 5",
+   "m": "John Wick"
+  },
+  {
+   "t": "Mad Max: The Wasteland",
+   "m": "Mad Max"
+  },
+  {
+   "t": "Fast X: Part 2",
+   "m": "Fast"
+  },
+  {
+   "t": "Alien: Romulus 2",
+   "m": "Alien"
+  },
+  {
+   "t": "Star Trek"
+  },
+  {
+   "t": "Gladiator III",
+   "m": "Gladiator"
+  }
+ ],
+ "tv": [
+  {
+   "t": "Harry Potter"
+  },
+  {
+   "t": "Mister Miracle"
+  },
+  {
+   "t": "Starfire"
+  },
+  {
+   "t": "Blue Beetle"
+  },
+  {
+   "t": "VisionQuest"
+  },
+  {
+   "t": "Spider-Noir"
+  }
+ ],
+ "game": [
+  {
+   "t": "The Elder Scrolls VI"
+  },
+  {
+   "t": "The Witcher IV"
+  },
+  {
+   "t": "Intergalactic: The Heretic Prophet"
+  },
+  {
+   "t": "Kingdom Hearts IV"
+  },
+  {
+   "t": "Beyond Good & Evil 2"
+  },
+  {
+   "t": "The Wolf Among Us 2"
+  },
+  {
+   "t": "Judas"
+  },
+  {
+   "t": "Clockwork Revolution"
+  },
+  {
+   "t": "Marvel 1943: Rise of Hydra"
+  },
+  {
+   "t": "Tomb Raider: Catalyst"
+  },
+  {
+   "t": "Light No Fire"
+  },
+  {
+   "t": "OD"
+  },
+  {
+   "t": "Physint"
+  },
+  {
+   "t": "Star Wars: Knights of the Old Republic Remake",
+   "m": "Star Wars"
+  },
+  {
+   "t": "Mass Effect"
+  },
+  {
+   "t": "The Expanse: Osiris Reborn"
+  },
+  {
+   "t": "Exodus"
+  },
+  {
+   "t": "Ill"
+  },
+  {
+   "t": "Tides of Annihilation"
+  },
+  {
+   "t": "Soulframe"
+  },
+  {
+   "t": "Deadlock"
+  }
+ ],
+ "book": [
+  {
+   "t": "The Winds of Winter",
+   "a": "George R. R. Martin"
+  },
+  {
+   "t": "A Dream of Spring",
+   "a": "George R. R. Martin"
+  },
+  {
+   "t": "The Doors of Stone",
+   "a": "Patrick Rothfuss"
+  },
+  {
+   "t": "The Thorn of Emberlain",
+   "a": "Scott Lynch"
+  }
+ ]
+}
