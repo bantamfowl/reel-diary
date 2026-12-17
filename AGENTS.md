@@ -1,0 +1,51 @@
+# Project notes for AI assistants (Junkie Monkey / reel-diary)
+
+Shared notes for any AI working on this repo (Claude, ChatGPT/Codex, etc.).
+Peter (the owner) isn't a developer and uses more than one AI here, and none of
+us can see each other's chats. **Read this file first. Update it before you finish.**
+
+## Ground rules for working together
+
+1. **Pull first.** Always start from the latest `main`. Bots also commit here every day (see below), so pull right before you push too.
+2. **One assistant at a time.** Don't work in parallel with another assistant on this repo.
+3. **Big changes go on a branch with a pull request** so Peter can review them. Small, safe changes can go straight to `main`.
+4. **Update this file** before you finish: add a line to the log at the bottom, and fix anything here that's no longer true.
+5. **Explain things to Peter in plain English.** No jargon without a short explanation.
+6. **Add `[skip ci]` to commit messages** unless you actually want a workflow to run.
+
+## What this project is
+
+**Junkie Monkey** (repo name `reel-diary`, its original name) is a personal tracker web app for films, TV, books, games, music, board games and tabletop RPGs. It's a single-page **PWA** (installable web app) with no build step, hosted as static files (`.nojekyll` suggests GitHub Pages).
+
+- `index.html`: the whole app (about 2,000 lines of HTML/CSS/JS in one file).
+- `sw.js`: service worker for offline use. **Bump `const V = 'jm-v1'`** when changing cached shell files, so phones pick up the new version.
+- `manifest.json`, icons, `splash/`: PWA install assets (iPhone splash screens).
+- `supabase/`: optional cloud sync and accounts. `setup.sql` creates per-user data with row-level security; the first account becomes admin. `functions/bgg` and `functions/igdb` are Supabase Edge Functions (BoardGameGeek and IGDB proxies). Peter deploys these by pasting the code into the Supabase dashboard.
+- Data sources: TMDB (films/TV, user supplies their own token), JustWatch via TMDB, IGDB, RAWG, OMDb, BoardGameGeek, Wikipedia/Wikidata, Discogs, Data Thistle (UK cinema times).
+
+## GitHub Actions (scheduled bots)
+
+The repo is **public**, so Actions minutes are free here, but keep things lean anyway.
+
+| Workflow | Runs | What it does |
+|---|---|---|
+| `showtimes.yml` | daily 05:00 UTC, or on push to `showtimes/fetch.mjs` | Fetches cinema times into `showtimes/data.json` (needs `DATATHISTLE_TOKEN` secret). |
+| `prices.yml` | daily 06:15 UTC, or on push to `prices/track.mjs` / `prices/watch.json` | Checks UK game prices into `prices/data.json` (needs `SUPABASE_SECRET`). |
+| `keepalive.yml` | daily 05:40 UTC | Keeps the free Supabase project from pausing. |
+
+The price and showtime bots **commit to `main` daily**. Expect their commits and pull before pushing.
+
+## Hard rules
+
+- Never commit API keys, tokens or the Supabase service/secret key. Repo secrets live in GitHub Settings → Secrets. The public Supabase URL in workflows is fine.
+- Users' lists live in their browser (and optionally Supabase). Don't break the backup/restore format or the localStorage keys without a migration.
+
+## Current status / open threads
+
+- Recent work: TV grouping ("Caught up", "Not out yet").
+
+## Log (newest first)
+
+Add one line per working session: date, who, what changed.
+
+- 2026-12-17, Claude: created this notes file. No code changes.
