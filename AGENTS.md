@@ -48,6 +48,7 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 
 Add one line per working session: date, who, what changed.
 
+- 2026-12-23, Claude: film sheets show worldwide box office (`boxOffice`/`money`) from TMDB's `revenue` field (US dollars, 0 = unknown), tapping through to the film's Box Office Mojo page. Don't fetch Box Office Mojo's own numbers: IMDb's rules forbid scraping. Released films with no figure get just the link.
 - 2026-12-23, Claude: the app now reloads itself when it's brought back to the front and a newer version is live (`verNow`), unless a sheet is open or something is being typed. Before this, a phone could keep running old code for days; that's why the fridge's games screen was missing.
 - 2026-12-23, Claude: opening "Show on the fridge" always resends the scores and says what was sent. The fridge page skips the games screen while the published copy has no `games` (sent by an app from before that update).
 - 2026-12-23, Claude: the fridge page rotates every 15 seconds (`EVERY`) between Most wins, Best win rate (no minimum number of plays, so occasional players can lead) and Games played; tapping the board moves on. The published copy now also has `games` (title, box art link, plays, last date and winners, latest 12, from `frGames`); notes are never published.
