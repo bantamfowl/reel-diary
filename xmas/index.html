@@ -157,7 +157,7 @@ function draw(b,stale){
   if(k!==shown){shown=k;$('scene').innerHTML=scene(L);
     for(i=0;i<L.length;i++)h+='<tr><td>'+L[i].r+head(i)+'</td><td>'+esc(L[i].name)+'</td><td class="w">'+L[i].w+'</td><td>'+L[i].n+'</td><td>'+Math.round(L[i].w/L[i].n*100)+'%</td></tr>';
     $('tbl').innerHTML=L.length?h+'</tbody></table>':''}
-  $('msg').hidden=!!L.length;if(!L.length)$('msg').innerHTML='No games on the board yet. Log a play with players and winners, and the snowmen will start climbing.';
+  $('msg').hidden=!!L.length;if(!L.length)$('msg').innerHTML='No games on the board'+(b.from?' since '+day(b.from):' yet')+'. Log a play with players and winners, and the snowmen will start climbing.';
   $('when').innerHTML=(b.demo?'Example scores':'From '+b.plays+(b.plays===1?' play':' plays')+(b.from?' since '+day(b.from):'')+'. Updated '+clock(b.t)+'.')+(stale?'<br>Can’t reach the scores right now. Trying again every minute.':'');
   $('stay').hidden=false}
 function ask(t){shown='';$('scene').innerHTML=scene([]);$('tbl').innerHTML='';$('when').innerHTML='';$('stay').hidden=true;$('msg').hidden=false;
