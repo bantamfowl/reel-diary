@@ -2425,6 +2425,12 @@ badge();
 window.addEventListener('hashchange',render);
 render();
 pdLoad();if(signedIn()){if($('#savedwhere'))$('#savedwhere').textContent='Your lists are saved to your account and sync across your devices.';syncPull(false).then(ch=>{if(ch)location.reload()})}
+/* A home-screen app is often resumed for days without reloading, so it keeps running old code. When it comes back to the front,
+   compare the page's version stamp with the one from launch and reload if there's a new one, unless something is open or being typed. */
+const verNow=()=>fetch('./',{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag')||r.headers.get('last-modified')||'':'').catch(()=>'');
+let VER='';const VERT=Date.now();verNow().then(v=>{VER=v});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||Date.now()-VERT<6e4)return;const v=await verNow();if(!v)return;if(!VER){VER=v;return}
+  if(v!==VER&&ov.hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){if(PULLED&&dirtyKeys().length)await syncPush();location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(document.visibilityState==='visible')syncPull(false).then(ch=>{if(ch)location.reload()});else if(PULLED&&dirtyKeys().length)syncPush()});
 }
 // Offline support (sw.js) and an "offline" pill so it's clear why searches fail.
