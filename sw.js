@@ -5,7 +5,7 @@
 // - Icons, splash screens and Google Fonts are served from cache and refreshed in the background.
 // - Poster and cover images are kept in a capped cache so saved lists still look right offline.
 // - Every API call (TMDB, Supabase, Wikidata, ...) goes straight to the network, untouched.
-const V = 'jm-v3';
+const V = 'jm-v4';
 const SHELL = 'jm-shell-' + V, ASSETS = 'jm-assets-' + V, IMGS = 'jm-img-' + V;
 const SHELL_FILES = ['./', 'manifest.json', 'icon.png', 'icon-192.png', 'apple-touch-icon.png'];
 const IMG_HOSTS = ['image.tmdb.org', 'covers.openlibrary.org', 'coverartarchive.org', 'upload.wikimedia.org', 'static.tvmaze.com', 'media.rawg.io', 'images.igdb.com', 'i.discogs.com', 'i.ytimg.com', 'cf.geekdo-images.com'];
@@ -53,6 +53,7 @@ self.addEventListener('fetch', e => {
 
   if (url.origin === scope.origin && url.pathname.startsWith(scope.pathname)) {
     const path = url.pathname.slice(scope.pathname.length);
+    if (path.startsWith('xmas')) return; // the fridge leaderboard is its own page: never store it as the app
     if (req.mode === 'navigate' || path === '' || path === 'index.html') {
       // 4s grace before falling back to the saved copy on a weak connection.
       e.respondWith(networkFirst(req, SHELL, './', 4000));

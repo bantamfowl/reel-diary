@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christmas board game leaderboard</title>
+<link rel="icon" href="../icon-192.png">
+<!-- Public, read-only copy of the Tabletop leaderboard, made for a Samsung Family Hub fridge.
+     Fridge browsers can be many years old, so this page sticks to old JavaScript (var, XHR, no arrow functions)
+     and old CSS (flexbox without gap, no grid). Please keep it that way. -->
+<style>
+@font-face{font-family:Grandstander;font-weight:700;src:url(grandstander-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Grandstander;font-weight:900;src:url(grandstander-latin-900-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#123c4a;color:#23302c;font:700 18px/1.3 Grandstander,"Trebuchet MS",sans-serif;overflow-x:hidden}
+#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1}
+#snow{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:3}
+#snow i{position:absolute;top:-20px;border-radius:50%;background:#fff;opacity:.85;-webkit-animation:fall linear infinite;animation:fall linear infinite}
+@-webkit-keyframes fall{to{-webkit-transform:translate(40px,105vh)}}
+@keyframes fall{to{transform:translate(40px,105vh)}}
+@keyframes glow{50%{opacity:.35}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.lamp{animation:glow 3s ease-in-out infinite}
+.sway{animation:sway 5s ease-in-out infinite;transform-origin:0 0}
+#page{min-height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+#lights{display:block;width:100%;height:auto;flex:none}
+h1{margin:-10px 16px 0;text-align:center;color:#fff;font-weight:900;font-size:44px;font-size:clamp(34px,8.4vw,76px);line-height:.98;text-shadow:0 3px 0 #0b2731}
+h1 span{display:block;color:#ffcf5a}
+#main{flex:1 1 auto;display:flex;flex-direction:column}
+#scene{flex:1 1 auto;min-height:225px;position:relative}
+#scene svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#side{flex:none;position:relative;z-index:1;margin-top:8px;padding:0 14px 14px}
+#board{background:#fdf5e4;border-radius:14px;overflow:hidden;box-shadow:0 6px 0 #0b2731}
+.knit{display:block;width:100%;height:30px}
+table{width:100%;border-collapse:collapse}
+th{font-size:15px;color:#5a4a3a;text-align:right;padding:8px 10px 2px}
+td{text-align:right;padding:5px 10px;border-top:2px dotted #dccfb2;font-size:21px}
+tr:first-child td{border-top:0}
+th:nth-child(2),td:nth-child(2){text-align:left;width:60%}
+td:nth-child(2){font-size:23px;word-break:break-word;overflow-wrap:anywhere}
+td:nth-child(1){padding-right:0;width:62px;white-space:nowrap;text-align:left}
+td svg{width:34px;height:38px;vertical-align:middle;margin-left:2px}
+td.w{font-weight:900;font-size:32px;line-height:1;color:#b8231a}
+#foot #when{display:inline-block;margin-right:12px}#foot{color:#1b3b45;font-size:15px;text-align:center;padding:12px 0 0;position:relative;z-index:4}
+#foot button,form button{font:inherit;border:0;border-radius:99px;background:#174f3a;color:#fff;padding:10px 18px;min-height:44px;margin:8px 0 0;cursor:pointer}
+#msg{padding:22px 20px;text-align:center;font-size:20px}
+#msg input{display:block;width:100%;max-width:320px;margin:14px auto 0;font:inherit;font-size:26px;text-align:center;padding:10px;border:3px solid #174f3a;border-radius:10px;background:#fff}
+form button{font-size:20px!important}
+#awake{position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:.02;z-index:-1}
+[hidden]{display:none!important}
+@media (orientation:landscape) and (min-width:700px){
+  #page{max-width:none;height:100%}
+  h1{font-size:40px;font-size:clamp(30px,4.6vw,70px)}h1 span{display:inline}
+  #main{flex-direction:row;align-items:stretch;min-height:0}
+  #scene{width:54%;flex:none;min-height:0}
+  #side{width:46%;padding:14px 20px 14px 0;align-self:center;max-height:100%;overflow-y:auto}
+}
+@media (min-width:900px) and (orientation:portrait){h1{font-size:108px}body{font-size:26px}td{font-size:34px;padding:10px 20px}td:nth-child(2){font-size:40px}td.w{font-size:54px}th{font-size:24px;padding:14px 20px 4px}td:nth-child(1){width:112px}td svg{width:60px;height:66px}#foot #when{display:inline-block;margin-right:12px}#foot{font-size:23px}.knit{height:50px}#msg{font-size:32px}}
+@media (prefers-reduced-motion:reduce){#snow i{animation:none;-webkit-animation:none;opacity:0}.lamp,.sway{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="page">
+  <div id="lightsw"></div>
+  <h1>Christmas <span>Board Game</span> Leaderboard</h1>
+  <div id="main">
+    <div id="scene" aria-hidden="true"></div>
+    <div id="side">
+      <div id="board"><div class="kn"></div><div id="msg" role="status">Rolling the snowballs…</div><div id="tbl"></div><div class="kn"></div></div>
+      <div id="foot"><div id="when"></div><button type="button" id="stay" hidden>Keep the screen on</button></div>
+    </div>
+  </div>
+</div>
+<div id="snow" aria-hidden="true"></div>
+<video id="awake" muted loop playsinline preload="none" src="awake.mp4"></video>
+<script>
+(function(){
+var URL_='https://wxsjirqlrvkyuyumcflh.supabase.co/rest/v1/rpc/shared_board',KEY='sb_publishable_AhQ8iwD48jIvVLuERUAOmw_sOLY2A24';// public by design, same as the app
+function $(id){return document.getElementById(id)}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var RED='#c8281e',GREEN='#1f7a4d',GOLD='#f2b230',BLUE='#2b6f9e',INK='#23302c';
+
+/* ---------- drawing ---------- */
+var HATS={
+  top:function(c){return '<path d="M-34-184h68v9h-68z" fill="'+INK+'"/><path d="M-22-228h44l2 46h-48z" fill="'+INK+'"/><path d="M-23.500-196h47v12h-47z" fill="'+c+'"/>'},
+  santa:function(){return '<path d="M-28-180C-24-222 6-232 38-206 26-206 24-196 28-180z" fill="'+RED+'"/><rect x="-33" y="-188" width="66" height="15" rx="7.500" fill="#fff"/><circle cx="38" cy="-203" r="9" fill="#fff"/>'},
+  bobble:function(c){return '<path d="M-28-178C-28-222 28-222 28-178z" fill="'+c+'"/><path d="M-26-192l7 8 7-8 6 8 6-8 6 8 6-8 7 8 7-8" fill="none" stroke="#fff" stroke-width="3"/><rect x="-31" y="-184" width="62" height="12" rx="6" fill="#fdf5e4"/><circle cx="0" cy="-216" r="10" fill="#fdf5e4"/>'},
+  elf:function(){return '<path d="M-28-178C-24-212-4-222 26-232 18-212 26-196 28-178z" fill="'+GREEN+'"/><path d="M-32-182l8 14 8-12 8 12 8-12 8 12 8-12 8 12 8-14z" fill="'+RED+'"/><circle cx="26" cy="-232" r="6" fill="'+GOLD+'"/>'},
+  muffs:function(c){return '<path d="M-28-164C-30-202 30-202 28-164" fill="none" stroke="'+INK+'" stroke-width="5"/><circle cx="-29" cy="-162" r="10" fill="'+c+'"/><circle cx="29" cy="-162" r="10" fill="'+c+'"/>'}
+};
+var MEEPLE='<path d="M0-22c6 0 9 5 8 10 8 2 16 5 16 9 0 4-6 5-11 5 2 6 6 11 9 17H4L0 12-4 19h-18c3-6 7-11 9-17-5 0-11-1-11-5 0-4 8-7 16-9-1-5 2-10 8-10z" fill="FILL"/>';
+/* a meeple in a Santa hat, feet at y=19 */
+function meeple(c){return MEEPLE.replace('FILL',c)+'<g transform="translate(0,37) scale(.32)"><path d="M-28-180C-24-222 6-232 38-206 26-206 24-196 28-180z" fill="'+(c===RED?GREEN:RED)+'"/><rect x="-35" y="-190" width="70" height="18" rx="9" fill="#fff"/><circle cx="39" cy="-202" r="11" fill="#fff"/></g>'}
+function stand(x,y,s,g){return '<g transform="translate('+x+','+(y-19*s)+') scale('+s+')">'+g+'</g>'}
+function snowdie(c,n){return '<g transform="translate(0,3)">'+die(c,n)+'<path d="M-17-10c-2-9 6-12 17-11s19 2 17 11c-4 5-7-1-11 1s-6 5-11 0-7 4-12-1z" fill="#eef6f5"/></g>'}
+function die(c,n){var P={1:[[0,0]],3:[[-8,-8],[0,0],[8,8]],5:[[-8,-8],[8,-8],[0,0],[-8,8],[8,8]],6:[[-8,-9],[-8,0],[-8,9],[8,-9],[8,0],[8,9]]}[n],s='<rect x="-16" y="-16" width="32" height="32" rx="6" fill="'+c+'"/>',i;for(i=0;i<P.length;i++)s+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="3.200" fill="'+(c==='#fff'?RED:'#fff')+'"/>';return s}
+var TROPHY='<path d="M-13-22h26c0 18-4 27-13 29-9-2-13-11-13-29z" fill="'+GOLD+'"/><path d="M-13-18c-12-1-10 14 3 15M13-18c12-1 10 14-3 15" fill="none" stroke="'+GOLD+'" stroke-width="4"/><path d="M-3 6h6v8h8v6h-22v-6h8z" fill="'+GOLD+'"/>';
+function face(){return '<circle cx="-9" cy="-167" r="3.600" fill="'+INK+'"/><circle cx="10" cy="-167" r="3.600" fill="'+INK+'"/><path d="M-2-161L25-155-2-151z" fill="#ee7b22"/><path d="M-13-150c6 8 17 8 23 1" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>'}
+/* feet at 0,0; about 230 tall with a hat */
+function snowman(o){var s='<g transform="translate('+o.x+','+o.y+') scale('+(o.flip?-o.s:o.s)+','+o.s+')">';
+  s+='<ellipse cx="0" cy="-2" rx="58" ry="9" fill="#9fc3cc" opacity=".6"/>';
+  s+='<path d="M-32-116L-74-146M-60-136l-4-16M-60-136l-16 2M32-116L70-134" stroke="#6b4226" stroke-width="6" stroke-linecap="round" fill="none"/>';
+  s+='<circle cx="0" cy="-48" r="50" fill="#fff"/><path d="M14-0C48-6 58-44 40-78 44-40 30-14-6-2z" fill="#d5e6ea"/>';
+  s+='<circle cx="0" cy="-112" r="37" fill="#fff"/><path d="M8-76C34-80 44-108 28-134 32-106 24-88-4-77z" fill="#d5e6ea"/>';
+  s+='<circle cx="0" cy="-160" r="28" fill="#fff"/><path d="M8-133C28-140 32-160 22-176 24-156 16-142-2-134z" fill="#d5e6ea"/>';
+  s+='<circle cx="0" cy="-104" r="4" fill="'+INK+'"/><circle cx="0" cy="-88" r="4" fill="'+INK+'"/><circle cx="0" cy="-58" r="4.500" fill="'+INK+'"/>';
+  s+=face()+'<path d="M-26-142c14 12 38 12 52 0l3 11c-16 13-42 13-58 0z" fill="'+o.c+'"/><path d="M-20-134l16 5-6 40-17-4z" fill="'+o.c+'"/><path d="M-25-103l16 4M-23-112l16 4" stroke="#fff" stroke-width="3.500"/>';
+  s+=HATS[o.hat](o.c);
+  if(o.item)s+='<g transform="translate(78,-142) scale('+(o.flip?-1.25:1.25)+',1.25)">'+o.item+'</g>';
+  return s+'</g>'}
+function head(i){var h=['top','santa','bobble','elf','muffs'][i%5],c=[RED,GREEN,BLUE,RED,GOLD][i%5];return '<svg viewBox="-42 -236 90 106" aria-hidden="true"><circle cx="0" cy="-160" r="28" fill="#fff" stroke="#c9d9d8" stroke-width="2"/>'+face()+HATS[h](c)+'</svg>'}
+function tree(x,y,s,lit){var t='<g transform="translate('+x+','+y+') scale('+s+')"><path d="M-7-20h14v22h-14z" fill="#5a3a22"/><path d="M0-190l34 62h-16l30 52h-20l34 60h-124l34-60h-20l30-52h-16z" fill="#1a5a43"/><path d="M0-190l34 62c-12 6-20-6-30 0-12 6-24-4-38 0z" fill="#eef6f5"/><path d="M18-128l30 52c-14 6-22-4-32 0 6-20 4-36 2-52zM28-76l34 60c-12 6-26-4-38 0 8-20 8-40 4-60z" fill="#eef6f5" opacity=".85"/>';
+  if(lit){var B=[[-10,-120,RED],[8,-100,GOLD],[-24,-72,GOLD],[6,-60,RED],[-34,-28,RED],[-6,-26,GOLD]],i;for(i=0;i<B.length;i++)t+='<circle class="lamp" style="animation-delay:-'+i*.7+'s" cx="'+B[i][0]+'" cy="'+B[i][1]+'" r="6" fill="'+B[i][2]+'"/>';t+='<path transform="translate(0,-194)" d="M0-16l4.700 9.500L15-5l-7.500 7.300L9.300 13 0 8l-9.300 5 1.800-10.700L-15-5l10.300-1.500z" fill="'+GOLD+'"/>'}
+  return t+'</g>'}
+function backdrop(){var s='<svg width="100%" height="100%" viewBox="0 0 1000 1600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2f3c"/><stop offset=".55" stop-color="#3b7f8b"/></linearGradient></defs><rect width="1000" height="1600" fill="url(#sky)"/>',i;
+  for(i=0;i<46;i++)s+='<circle cx="'+(i*379%1000)+'" cy="'+(i*233%720)+'" r="'+(1.500+i%3)+'" fill="#fff" opacity=".6"/>';
+  s+='<path d="M0 800C180 700 330 740 520 780 700 810 850 700 1000 740V1600H0z" fill="#a9cdd3"/>';
+  s+=tree(70,800,.75)+tree(170,770,.55)+tree(930,770,.8)+tree(835,775,.55)+tree(610,800,.5)+tree(400,765,.45);
+  return s+'<path d="M0 900C220 800 420 860 620 850 780 840 900 810 1000 850V1600H0z" fill="#dcebec"/></svg>'}
+function lights(){var s='<svg id="lights" viewBox="0 0 600 78">',x,i,C=[RED,GOLD,'#4fb286','#fff'];
+  s+='<path d="M0 8Q75 40 150 10T300 10 450 10 600 8" fill="none" stroke="#0b2731" stroke-width="0"/>';
+  for(i=0;i<4;i++)s+='<path d="M'+i*150+' 6q75 42 150 0" fill="none" stroke="#0a2028" stroke-width="3"/>';
+  for(i=0;i<20;i++){x=15+i*30;var t=(x%150)/150,y=6+2*t*(1-t)*42;s+='<ellipse class="lamp" style="animation-delay:-'+(i%4)*.75+'s" cx="'+x+'" cy="'+(y+9)+'" rx="5.500" ry="8" fill="'+C[i%4]+'"/>'}
+  function hang(x,len,g){return '<g transform="translate('+x+',6)"><g class="sway" style="animation-delay:-'+x%5+'s"><path d="M0 0V'+len+'" stroke="#fdf5e4" stroke-width="1.500"/><g transform="translate(0,'+(len+14)+')">'+g+'</g></g></g>'}
+  s+=hang(2+22,30,'<g transform="rotate(12)">'+die('#fff',5)+'</g>')+hang(150,30,meeple(RED))+hang(300,20,'<g transform="rotate(-10) scale(.9)">'+snowdie(RED,6)+'</g>')+hang(450,30,meeple(GOLD))+hang(576,30,'<g transform="rotate(-12)">'+die('#fff',3)+'</g>');
+  return s+'</svg>'}
+/* jumper-style border: rows of stitches */
+function knit(){var R=['x...x...x...','.x.x.x.x.x.x','..x...x...x.','xx.xxx.xxx.x'],s='<svg class="knit" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 30"><rect width="600" height="30" fill="'+RED+'"/><path d="',c,r;for(r=0;r<4;r++)for(c=0;c<100;c++)if(R[r].charAt(c%12)==='x')s+='M'+c*6+' '+(4+r*6)+'l3 2.500 3-2.500v3l-3 2.500-3-2.500z';return s+'" fill="#fdf5e4"/></svg>'}
+function fit(n,max,size){var w=n.length*size*.6;return w>max?Math.max(11,size*max/w):size}
+function gift(x,top,w,c,r,p){var s='<g transform="translate('+x+','+top+')"><rect x="'+-w/2+'" y="0" width="'+w+'" height="'+(440-top)+'" fill="'+c+'"/><path d="M-9 0h18v'+(440-top)+'h-18z" fill="#fff" opacity=".25"/><path d="M'+(-w/2-6)+' -4c10-10 24 0 34-4s26-6 40 0 30-6 44 0 26-4 '+(w-106)+' 2v14c-14 10-20-2-32 4s-22 8-34 0-26 2-38 4-26-8-'+(w-92)+'-4z" fill="#fff"/>';
+  if(p)s+='<text y="42" text-anchor="middle" fill="#fff" font-weight="900" font-size="'+fit(p.name,w-14,27)+'">'+esc(p.name)+'</text><text y="70" text-anchor="middle" fill="#fff" font-size="21">'+p.w+(p.w===1?' win':' wins')+'</text>';
+  return s+'</g>'}
+function scene(L){
+  var s='<svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMax meet" font-family="Grandstander,Trebuchet MS,sans-serif" font-weight="700">',spot=[[300,1],[108,2],[492,3]],col=[RED,GREEN,BLUE],i,p,r,top,sc,o;
+  s+=tree(30,300,.8,1)+tree(572,300,.8,1);
+  s+=snowman({x:205,y:262,s:.42,c:GREEN,hat:'elf'})+snowman({x:396,y:258,s:.42,c:RED,hat:'muffs',flip:1})+snowman({x:105,y:225,s:.26,c:BLUE,hat:'bobble'})+snowman({x:500,y:222,s:.26,c:GREEN,hat:'santa',flip:1});
+  for(i=2;i>=0;i--){p=L[i];r=p?p.r:i+1;top=r===1?290:r===2?325:350;sc=r===1?1:r===2?.86:.78;
+    o=[{hat:'top',c:RED,item:TROPHY},{hat:'santa',c:GREEN,item:meeple(RED),flip:1},{hat:'bobble',c:BLUE,item:die('#fff',5)}][i];
+    if(!(p&&r===1&&p.w)&&i===0)o.item=die('#fff',6);
+    if(i&&p&&r===1&&p.w)o.item=TROPHY;
+    o.x=spot[i][0];o.y=top;o.s=sc;s+=gift(spot[i][0],top,176,col[i],r,p)+snowman(o)+(i===0?stand(366,top,.95,meeple(BLUE))+stand(234,top,.95,meeple(GOLD)):i===1?stand(42,top,.85,meeple(RED)):stand(559,top,.85,meeple(GREEN)))}
+  s+=stand(12,430,1.1,meeple(GOLD))+stand(204,430,.95,meeple(GOLD))+stand(396,430,.95,meeple('#fdf5e4'))+stand(590,430,1.1,meeple(RED))+stand(-34,432,1.1,snowdie(RED,5))+stand(636,432,1.1,snowdie('#fff',6))+stand(-84,432,1.3,meeple(RED))+stand(684,432,1.3,meeple(GREEN))
+  return s+'<path d="M-900 432C-500 416-200 424 0 428 160 418 260 436 380 428 480 420 560 430 600 428 900 420 1200 424 1500 432V470H-900z" fill="#fff"/></svg>'}
+function snow(){var h='',i,z;for(i=0;i<34;i++){z=3+i%4*2;h+='<i style="left:'+(i*61.8%104-4).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;-webkit-animation-duration:'+(24-z*1.500)+'s;animation-duration:'+(24-z*1.500)+'s;-webkit-animation-delay:-'+(i*7.3%24).toFixed(1)+'s;animation-delay:-'+(i*7.3%24).toFixed(1)+'s"></i>'}$('snow').innerHTML=h}
+
+/* ---------- scores ---------- */
+var code='',shown='';
+function clock(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes(),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return d.getDate()+' '+M[d.getMonth()]+', '+h+':'+(m<10?'0':'')+m}
+function day(s){var p=s.split('-'),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return +p[2]+' '+M[p[1]-1]+' '+p[0]}
+function draw(b,stale){
+  var L=b.rows||[],i,h='<table><thead><tr><th></th><th>Player</th><th>Wins</th><th>Played</th><th>Win&nbsp;%</th></tr></thead><tbody>',k=JSON.stringify(b);
+  if(k!==shown){shown=k;$('scene').innerHTML=scene(L);
+    for(i=0;i<L.length;i++)h+='<tr><td>'+L[i].r+head(i)+'</td><td>'+esc(L[i].name)+'</td><td class="w">'+L[i].w+'</td><td>'+L[i].n+'</td><td>'+Math.round(L[i].w/L[i].n*100)+'%</td></tr>';
+    $('tbl').innerHTML=L.length?h+'</tbody></table>':''}
+  $('msg').hidden=!!L.length;if(!L.length)$('msg').innerHTML='No games on the board yet. Log a play with players and winners, and the snowmen will start climbing.';
+  $('when').innerHTML=(b.demo?'Example scores':'From '+b.plays+(b.plays===1?' play':' plays')+(b.from?' since '+day(b.from):'')+'. Updated '+clock(b.t)+'.')+(stale?'<br>Can’t reach the scores right now. Trying again every minute.':'');
+  $('stay').hidden=false}
+function ask(t){shown='';$('scene').innerHTML=scene([]);$('tbl').innerHTML='';$('when').innerHTML='';$('stay').hidden=true;$('msg').hidden=false;
+  $('msg').innerHTML='<form id="cf"><label for="ci">'+t+'</label><input id="ci" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12"><button type="submit">Show the leaderboard</button></form>';
+  $('cf').onsubmit=function(e){e.preventDefault();var v=$('ci').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!v)return;code=v;location.hash=v;$('msg').innerHTML='Rolling the snowballs…';load()}}
+function saved(){try{var j=JSON.parse(get('xmas.last'));return j&&j.code===code?j.b:null}catch(e){return null}}
+function load(){if(!code||code==='demo')return;var c=code,x=new XMLHttpRequest();x.open('POST',URL_);x.timeout=20000;x.setRequestHeader('apikey',KEY);x.setRequestHeader('Content-Type','application/json');
+  function bad(){if(c!==code)return;var b=saved();if(b)draw(b,true);else if(!$('cf'))$('msg').innerHTML='Can’t reach the scores right now. Trying again every minute.'}
+  x.onload=function(){if(c!==code)return;if(x.status!==200)return bad();var b;try{b=JSON.parse(x.responseText);if(typeof b==='string')b=JSON.parse(b)}catch(e){return bad()}
+    if(!b){put('xmas.code','');put('xmas.last','');code='';return ask('That code isn’t showing a leaderboard. Check it in the app under Tabletop, Leaderboard, Show on the fridge.')}
+    put('xmas.code',c);put('xmas.last',JSON.stringify({code:c,b:b}));draw(b);
+    if(new Date()-born>6*36e5)location.reload()};// picks up page updates a few times a day, only when online
+  x.onerror=x.ontimeout=bad;x.send(JSON.stringify({c:c}))}
+var born=new Date();
+function start(){code=location.hash.replace('#','').toLowerCase().replace(/[^a-z0-9]/g,'')||get('xmas.code')||'';
+  if(code==='demo')return draw({demo:1,rows:[{r:1,name:'Holly',w:7,n:12},{r:2,name:'Nick',w:4,n:11},{r:3,name:'Carol',w:3,n:12},{r:4,name:'Robin',w:2,n:9},{r:5,name:'Ivy',w:0,n:4}]});
+  if(!code)return ask('Type the fridge code from the app: Tabletop, Leaderboard, Show on the fridge.');
+  var b=saved();if(b)draw(b);else $('scene').innerHTML=scene([]);load()}
+/* some fridges turn the screen off after a few minutes; a playing video can stop that */
+$('stay').onclick=function(){var v=$('awake'),b=this;if(v.paused){var p=v.play();if(p&&p['catch'])p['catch'](function(){b.innerHTML='Keep the screen on'});b.innerHTML='Let the screen sleep'}else{v.pause();b.innerHTML='Keep the screen on'}};
+$('bg').innerHTML=backdrop();$('lightsw').innerHTML=lights();snow();
+var K=document.querySelectorAll('.kn'),i;for(i=0;i<K.length;i++)K[i].innerHTML=knit();
+start();setInterval(load,60000);window.onhashchange=function(){var h=location.hash.replace('#','').toLowerCase();if(h!==code)start()};
+})();
+</script>
+</body>
+</html>
