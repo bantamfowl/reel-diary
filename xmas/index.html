@@ -38,11 +38,19 @@ table{width:100%;border-collapse:collapse}
 th{font-size:15px;color:#5a4a3a;text-align:right;padding:8px 10px 2px}
 td{text-align:right;padding:5px 10px;border-top:2px dotted #dccfb2;font-size:21px}
 tr:first-child td{border-top:0}
-th:nth-child(2),td:nth-child(2){text-align:left;width:60%}
+td:nth-child(2){text-align:left;width:60%}
 td:nth-child(2){font-size:23px;word-break:break-word;overflow-wrap:anywhere}
 td:nth-child(1){padding-right:0;width:62px;white-space:nowrap;text-align:left}
 td svg{width:34px;height:38px;vertical-align:middle;margin-left:2px}
 td.w{font-weight:900;font-size:32px;line-height:1;color:#b8231a}
+#scene,#tbl{transition:opacity .5s}.fade #scene,.fade #tbl{opacity:0}
+#board{position:relative;cursor:pointer}
+#dots{position:absolute;left:0;right:0;bottom:8px;text-align:center;line-height:0}
+#dots span{display:inline-block;background:#fdf5e4;border-radius:99px;padding:3px 5px}
+#dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d9c9a5;margin:0 4px}#dots i.on{background:#174f3a}
+th.h{font-weight:900;font-size:24px;color:#b8231a;width:auto}
+td small{display:block;font-size:.62em;line-height:1;margin-top:-2px;color:#5a4a3a}
+td.g{padding-top:3px!important;padding-bottom:3px!important;line-height:1.15}td img{width:42px;height:42px;object-fit:contain;vertical-align:middle}
 #foot #when{display:inline-block;margin-right:12px}#foot{color:#1b3b45;font-size:15px;text-align:center;padding:12px 0 0;position:relative;z-index:4}
 #foot button,form button{font:inherit;border:0;border-radius:99px;background:#174f3a;color:#fff;padding:10px 18px;min-height:44px;margin:8px 0 0;cursor:pointer}
 #msg{padding:22px 20px;text-align:center;font-size:20px}
@@ -57,7 +65,7 @@ form button{font-size:20px!important}
   #scene{width:54%;flex:none;min-height:0}
   #side{width:46%;padding:14px 20px 14px 0;align-self:center;max-height:100%;overflow-y:auto}
 }
-@media (min-width:900px) and (orientation:portrait){h1{font-size:108px}body{font-size:26px}td{font-size:34px;padding:10px 20px}td:nth-child(2){font-size:40px}td.w{font-size:54px}th{font-size:24px;padding:14px 20px 4px}td:nth-child(1){width:112px}td svg{width:60px;height:66px}#foot #when{display:inline-block;margin-right:12px}#foot{font-size:23px}.knit{height:50px}#msg{font-size:32px}}
+@media (min-width:900px) and (orientation:portrait){h1{font-size:108px}body{font-size:26px}td{font-size:34px;padding:10px 20px}td:nth-child(2){font-size:40px}td.w{font-size:54px}th{font-size:24px;padding:14px 20px 4px}th.h{font-size:42px}td img{width:76px;height:76px}#dots{bottom:16px}#dots i{width:15px;height:15px}td:nth-child(1){width:112px}td svg{width:60px;height:66px}#foot{font-size:23px}.knit{height:50px}#msg{font-size:32px}}
 @media (prefers-reduced-motion:reduce){#snow i{animation:none;-webkit-animation:none;opacity:0}.lamp,.sway{animation:none}}
 </style>
 </head>
@@ -69,7 +77,7 @@ form button{font-size:20px!important}
   <div id="main">
     <div id="scene" aria-hidden="true"></div>
     <div id="side">
-      <div id="board"><div class="kn"></div><div id="msg" role="status">Rolling the snowballs…</div><div id="tbl"></div><div class="kn"></div></div>
+      <div id="board"><div class="kn"></div><div id="msg" role="status">Rolling the snowballs…</div><div id="tbl"></div><div class="kn"></div><div id="dots" aria-hidden="true"></div></div>
       <div id="foot"><div id="when"></div><button type="button" id="stay" hidden>Keep the screen on</button></div>
     </div>
   </div>
@@ -113,7 +121,9 @@ function snowman(o){var s='<g transform="translate('+o.x+','+o.y+') scale('+(o.f
   s+=HATS[o.hat](o.c);
   if(o.item)s+='<g transform="translate(78,-142) scale('+(o.flip?-1.25:1.25)+',1.25)">'+o.item+'</g>';
   return s+'</g>'}
-function head(i){var h=['top','santa','bobble','elf','muffs'][i%5],c=[RED,GREEN,BLUE,RED,GOLD][i%5];return '<svg viewBox="-42 -236 90 106" aria-hidden="true"><circle cx="0" cy="-160" r="28" fill="#fff" stroke="#c9d9d8" stroke-width="2"/>'+face()+HATS[h](c)+'</svg>'}
+/* each player keeps the same hat and scarf on every screen */
+var LOOK=[['top',RED],['santa',GREEN],['bobble',BLUE],['elf',RED],['muffs',GOLD]];
+function head(i){var k=LOOK[i%5];return '<svg viewBox="-42 -236 90 106" aria-hidden="true"><circle cx="0" cy="-160" r="28" fill="#fff" stroke="#c9d9d8" stroke-width="2"/>'+face()+HATS[k[0]](k[1])+'</svg>'}
 function tree(x,y,s,lit){var t='<g transform="translate('+x+','+y+') scale('+s+')"><path d="M-7-20h14v22h-14z" fill="#5a3a22"/><path d="M0-190l34 62h-16l30 52h-20l34 60h-124l34-60h-20l30-52h-16z" fill="#1a5a43"/><path d="M0-190l34 62c-12 6-20-6-30 0-12 6-24-4-38 0z" fill="#eef6f5"/><path d="M18-128l30 52c-14 6-22-4-32 0 6-20 4-36 2-52zM28-76l34 60c-12 6-26-4-38 0 8-20 8-40 4-60z" fill="#eef6f5" opacity=".85"/>';
   if(lit){var B=[[-10,-120,RED],[8,-100,GOLD],[-24,-72,GOLD],[6,-60,RED],[-34,-28,RED],[-6,-26,GOLD]],i;for(i=0;i<B.length;i++)t+='<circle class="lamp" style="animation-delay:-'+i*.7+'s" cx="'+B[i][0]+'" cy="'+B[i][1]+'" r="6" fill="'+B[i][2]+'"/>';t+='<path transform="translate(0,-194)" d="M0-16l4.700 9.500L15-5l-7.500 7.300L9.300 13 0 8l-9.300 5 1.800-10.700L-15-5l10.300-1.500z" fill="'+GOLD+'"/>'}
   return t+'</g>'}
@@ -133,16 +143,18 @@ function lights(){var s='<svg id="lights" viewBox="0 0 600 78">',x,i,C=[RED,GOLD
 function knit(){var R=['x...x...x...','.x.x.x.x.x.x','..x...x...x.','xx.xxx.xxx.x'],s='<svg class="knit" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 30"><rect width="600" height="30" fill="'+RED+'"/><path d="',c,r;for(r=0;r<4;r++)for(c=0;c<100;c++)if(R[r].charAt(c%12)==='x')s+='M'+c*6+' '+(4+r*6)+'l3 2.500 3-2.500v3l-3 2.500-3-2.500z';return s+'" fill="#fdf5e4"/></svg>'}
 function fit(n,max,size){var w=n.length*size*.6;return w>max?Math.max(11,size*max/w):size}
 function gift(x,top,w,c,r,p){var s='<g transform="translate('+x+','+top+')"><rect x="'+-w/2+'" y="0" width="'+w+'" height="'+(440-top)+'" fill="'+c+'"/><path d="M-9 0h18v'+(440-top)+'h-18z" fill="#fff" opacity=".25"/><path d="M'+(-w/2-6)+' -4c10-10 24 0 34-4s26-6 40 0 30-6 44 0 26-4 '+(w-106)+' 2v14c-14 10-20-2-32 4s-22 8-34 0-26 2-38 4-26-8-'+(w-92)+'-4z" fill="#fff"/>';
-  if(p)s+='<text y="42" text-anchor="middle" fill="#fff" font-weight="900" font-size="'+fit(p.name,w-14,27)+'">'+esc(p.name)+'</text><text y="70" text-anchor="middle" fill="#fff" font-size="21">'+p.w+(p.w===1?' win':' wins')+'</text>';
+  if(p&&p.img)s+='<rect x="-41" y="15" width="82" height="'+Math.min(82,418-top)+'" rx="4" fill="#fff"/><image x="-37" y="19" width="74" height="'+Math.min(74,410-top)+'" xlink:href="'+esc(p.img)+'"/>';
+  else if(p)s+='<text y="42" text-anchor="middle" fill="#fff" font-weight="900" font-size="'+fit(p.name,w-14,27)+'">'+esc(p.name)+'</text><text y="70" text-anchor="middle" fill="#fff" font-size="21">'+p.sub+'</text>';
   return s+'</g>'}
 function scene(L){
-  var s='<svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMax meet" font-family="Grandstander,Trebuchet MS,sans-serif" font-weight="700">',spot=[[300,1],[108,2],[492,3]],col=[RED,GREEN,BLUE],i,p,r,top,sc,o;
+  var s='<svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 440" preserveAspectRatio="xMidYMax meet" font-family="Grandstander,Trebuchet MS,sans-serif" font-weight="700">',spot=[[300,1],[108,2],[492,3]],col=[RED,GREEN,BLUE],i,p,r,top,sc,o;
   s+=tree(30,300,.8,1)+tree(572,300,.8,1);
   s+=snowman({x:205,y:262,s:.42,c:GREEN,hat:'elf'})+snowman({x:396,y:258,s:.42,c:RED,hat:'muffs',flip:1})+snowman({x:105,y:225,s:.26,c:BLUE,hat:'bobble'})+snowman({x:500,y:222,s:.26,c:GREEN,hat:'santa',flip:1});
-  for(i=2;i>=0;i--){p=L[i];r=p?p.r:i+1;top=r===1?290:r===2?325:350;sc=r===1?1:r===2?.86:.78;
+  for(i=2;i>=0;i--){p=L[i];r=p?p.r:i+1;if(p&&p.t)r=i+1;top=r===1?290:r===2?325:350;sc=r===1?1:r===2?.86:.78;
     o=[{hat:'top',c:RED,item:TROPHY},{hat:'santa',c:GREEN,item:meeple(RED),flip:1},{hat:'bobble',c:BLUE,item:die('#fff',5)}][i];
     if(!(p&&r===1&&p.w)&&i===0)o.item=die('#fff',6);
     if(i&&p&&r===1&&p.w)o.item=TROPHY;
+    if(p&&p.h!==undefined){o.hat=LOOK[p.h%5][0];o.c=LOOK[p.h%5][1]}
     o.x=spot[i][0];o.y=top;o.s=sc;s+=gift(spot[i][0],top,176,col[i],r,p)+snowman(o)+(i===0?stand(366,top,.95,meeple(BLUE))+stand(234,top,.95,meeple(GOLD)):i===1?stand(42,top,.85,meeple(RED)):stand(559,top,.85,meeple(GREEN)))}
   s+=stand(12,430,1.1,meeple(GOLD))+stand(204,430,.95,meeple(GOLD))+stand(396,430,.95,meeple('#fdf5e4'))+stand(590,430,1.1,meeple(RED))+stand(-34,432,1.1,snowdie(RED,5))+stand(636,432,1.1,snowdie('#fff',6))+stand(-84,432,1.3,meeple(RED))+stand(684,432,1.3,meeple(GREEN))
   return s+'<path d="M-900 432C-500 416-200 424 0 428 160 418 260 436 380 428 480 420 560 430 600 428 900 420 1200 424 1500 432V470H-900z" fill="#fff"/></svg>'}
@@ -152,15 +164,34 @@ function snow(){var h='',i,z;for(i=0;i<34;i++){z=3+i%4*2;h+='<i style="left:'+(i
 var code='',shown='';
 function clock(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes(),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return d.getDate()+' '+M[d.getMonth()]+', '+h+':'+(m<10?'0':'')+m}
 function day(s){var p=s.split('-'),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return +p[2]+' '+M[p[1]-1]+' '+p[0]}
+/* the screens the board rotates through: most wins, best win %, games played */
+var EVERY=15000,views=[],at=0,timer=null;
+function rank(L,f){L.sort(function(a,b){return f(b)-f(a)||b.w-a.w||a.n-b.n||a.h-b.h});return L.map(function(p){var q={h:p.h,name:p.name,w:p.w,n:p.n,r:1,pc:Math.round(p.w/p.n*100)+'%'},i;for(i=0;i<L.length;i++)if(f(L[i])>f(p))q.r++;return q})}
+function table(title,cols,L,cells){var h='<table><thead><tr><th class="h" colspan="2" style="text-align:left">'+title+'</th>',i;for(i=0;i<cols.length;i++)h+='<th>'+cols[i]+'</th>';h+='</tr></thead><tbody>';for(i=0;i<L.length;i++)h+='<tr>'+cells(L[i])+'</tr>';return h+'</tbody></table>'}
+function who(p){return '<td>'+p.r+head(p.h)+'</td><td>'+esc(p.name)+'</td>'}
+function and(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]}
+function build(b){var R=(b.rows||[]).map(function(p,i){return{h:i,name:p.name,w:p.w,n:p.n}}),G=b.games||[],V=[],W,P,g;
+  if(!R.length)return V;
+  W=rank(R.slice(),function(p){return p.w});P=rank(R.slice(),function(p){return p.w/p.n});
+  W.forEach(function(p){p.sub=p.w+(p.w===1?' win':' wins')});P.forEach(function(p){p.sub=p.pc+' won'});
+  V.push({top:W,html:table('Most wins',['Wins','Played','Win&nbsp;%'],W,function(p){return who(p)+'<td class="w">'+p.w+'</td><td>'+p.n+'</td><td>'+p.pc+'</td>'})});
+  V.push({top:P,html:table('Best win rate',['Win&nbsp;%','Wins','Played'],P,function(p){return who(p)+'<td class="w">'+p.pc+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'})});
+  if(G.length){g=G.slice(0,Math.max(5,Math.min(8,R.length))).map(function(x){return{t:1,name:x.t,img:x.img,n:x.n,d:x.d,won:x.won||[],w:0,sub:x.n+(x.n===1?' play':' plays')}});
+    V.push({top:g,html:table('Games played',['Plays'],g,function(x){var i=[];if(x.won.length)i.push(esc(and(x.won))+' won');if(x.d)i.push(day(x.d).replace(/ \d+$/,''));
+      return '<td class="g">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'<svg viewBox="-20 -20 40 40">'+die(RED,5)+'</svg>')+'</td><td class="g">'+esc(x.name)+(i.length?'<small>'+i.join(', ')+'</small>':'')+'</td><td class="w">'+x.n+'</td>'})})}
+  return V}
+function show(i){var v=views[i],d='',k;at=i;$('scene').innerHTML=scene(v.top);$('tbl').innerHTML=v.html;for(k=0;k<views.length;k++)d+='<i'+(k===i?' class="on"':'')+'></i>';$('dots').innerHTML='<span>'+d+'</span>'}
+/* keep the board as tall as its tallest screen, so nothing jumps when it changes */
+function size(){var m=0,i,t=$('tbl');t.style.minHeight='';for(i=0;i<views.length;i++){t.innerHTML=views[i].html;m=Math.max(m,t.offsetHeight)}t.style.minHeight=m+'px'}
+function next(){clearTimeout(timer);if(!views.length)return;document.body.className='fade';setTimeout(function(){if(views.length)show((at+1)%views.length);document.body.className=''},500);timer=setTimeout(next,EVERY)}
 function draw(b,stale){
-  var L=b.rows||[],i,h='<table><thead><tr><th></th><th>Player</th><th>Wins</th><th>Played</th><th>Win&nbsp;%</th></tr></thead><tbody>',k=JSON.stringify(b);
-  if(k!==shown){shown=k;$('scene').innerHTML=scene(L);
-    for(i=0;i<L.length;i++)h+='<tr><td>'+L[i].r+head(i)+'</td><td>'+esc(L[i].name)+'</td><td class="w">'+L[i].w+'</td><td>'+L[i].n+'</td><td>'+Math.round(L[i].w/L[i].n*100)+'%</td></tr>';
-    $('tbl').innerHTML=L.length?h+'</tbody></table>':''}
-  $('msg').hidden=!!L.length;if(!L.length)$('msg').innerHTML='No games on the board'+(b.from?' since '+day(b.from):' yet')+'. Log a play with players and winners, and the snowmen will start climbing.';
+  var k=JSON.stringify([b.rows,b.games,b.from]);
+  if(k!==shown){shown=k;views=build(b);$('dots').innerHTML='';clearTimeout(timer);
+    if(views.length){size();show(at<views.length?at:0);timer=setTimeout(next,EVERY)}else{$('tbl').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([])}}
+  $('msg').hidden=!!views.length;if(!views.length)$('msg').innerHTML='No games on the board'+(b.from?' since '+day(b.from):' yet')+'. Log a play with players and winners, and the snowmen will start climbing.';
   $('when').innerHTML=(b.demo?'Example scores':'From '+b.plays+(b.plays===1?' play':' plays')+(b.from?' since '+day(b.from):'')+'. Updated '+clock(b.t)+'.')+(stale?'<br>Can’t reach the scores right now. Trying again every minute.':'');
   $('stay').hidden=false}
-function ask(t){shown='';$('scene').innerHTML=scene([]);$('tbl').innerHTML='';$('when').innerHTML='';$('stay').hidden=true;$('msg').hidden=false;
+function ask(t){shown='';views=[];clearTimeout(timer);$('dots').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([]);$('tbl').innerHTML='';$('when').innerHTML='';$('stay').hidden=true;$('msg').hidden=false;
   $('msg').innerHTML='<form id="cf"><label for="ci">'+t+'</label><input id="ci" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12"><button type="submit">Show the leaderboard</button></form>';
   $('cf').onsubmit=function(e){e.preventDefault();var v=$('ci').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!v)return;code=v;location.hash=v;$('msg').innerHTML='Rolling the snowballs…';load()}}
 function saved(){try{var j=JSON.parse(get('xmas.last'));return j&&j.code===code?j.b:null}catch(e){return null}}
@@ -173,9 +204,11 @@ function load(){if(!code||code==='demo')return;var c=code,x=new XMLHttpRequest()
   x.onerror=x.ontimeout=bad;x.send(JSON.stringify({c:c}))}
 var born=new Date();
 function start(){code=location.hash.replace('#','').toLowerCase().replace(/[^a-z0-9]/g,'')||get('xmas.code')||'';
-  if(code==='demo')return draw({demo:1,rows:[{r:1,name:'Holly',w:7,n:12},{r:2,name:'Nick',w:4,n:11},{r:3,name:'Carol',w:3,n:12},{r:4,name:'Robin',w:2,n:9},{r:5,name:'Ivy',w:0,n:4}]});
+  if(code==='demo')return draw({demo:1,rows:[{r:1,name:'Holly',w:7,n:12},{r:2,name:'Nick',w:4,n:11},{r:3,name:'Carol',w:3,n:12},{r:4,name:'Robin',w:1,n:9},{r:5,name:'Ivy',w:3,n:4}],games:[{t:'Catan',n:5,d:'2026-12-22',won:['Holly']},{t:'Ticket to Ride',n:4,d:'2026-12-21',won:['Ivy']},{t:'Carcassonne',n:3,d:'2026-12-20',won:['Nick','Carol']},{t:'Azul',n:2,d:'2026-12-19',won:['Holly']},{t:'Wingspan',n:1,d:'2026-12-18',won:[]}]});
   if(!code)return ask('Type the fridge code from the app: Tabletop, Leaderboard, Show on the fridge.');
   var b=saved();if(b)draw(b);else $('scene').innerHTML=scene([]);load()}
+/* tap the board to move on without waiting */
+$('board').onclick=function(){if(views.length)next()};window.onresize=function(){if(views.length){size();show(at)}};
 /* some fridges turn the screen off after a few minutes; a playing video can stop that */
 $('stay').onclick=function(){var v=$('awake'),b=this;if(v.paused){var p=v.play();if(p&&p['catch'])p['catch'](function(){b.innerHTML='Keep the screen on'});b.innerHTML='Let the screen sleep'}else{v.pause();b.innerHTML='Keep the screen on'}};
 $('bg').innerHTML=backdrop();$('lightsw').innerHTML=lights();snow();
