@@ -757,7 +757,7 @@ function wordSim(q,w){if(q===w)return 1;const n=numOf(q);if(n&&n===numOf(w))retu
 function near(q,...names){const Q=foldT(q);if(!Q)return 0;const all=Q.split(' '),sig=all.filter(w=>!SWS.has(w)),qw=sig.length?sig:all,qc=Q.replace(/ /g,'');let best=0;
   for(const nm of names){const N=foldT(nm);if(!N)continue;if(N===Q)return 1;const nw=N.split(' '),nc=N.replace(/ /g,'');let t=0,tw=0;
     for(const w of qw){let b=0;for(const x of nw){const v=wordSim(w,x);if(v>b)b=v;if(b===1)break}t+=b*w.length;tw+=w.length}
-    let v=t/tw*.98;
+    let v=t/tw*.98;if(qw.length>1&&qw.some(w=>/^\d+$/.test(w)&&!nw.some(x=>wordSim(w,x))))v*=.7;/* "avatar 4" isn't Avatar */
     if(qc.length>=4){if(qc===nc||qc===nc.replace(/^(the|an|a)(?=.{3})/,''))v=Math.max(v,.99);else if(qc.length>=6&&nc.includes(qc))v=Math.max(v,.95);else if(qc.length>=6&&Math.abs(qc.length-nc.length)<=2){const d=lev(qc,nc);if(d<=2)v=Math.max(v,.95-.08*d)}}
     if(v>best)best=v}
   return best}
@@ -771,6 +771,9 @@ function variants(q){const w=foldT(q).split(' ').filter(Boolean),out=[stems(q,.6
   else if(w[0]?.length>=5)out.push(w[0].slice(0,3));
   if(w.length===1&&w[0].length>=7)for(let i=3;i<=w[0].length-3&&i<=9;i++)out.push(w[0].slice(0,i)+' '+w[0].slice(i));
   return [...new Set(out)].filter(x=>x.length>=3&&x!==foldT(q))}
+/* the same title with its number written the other ways: "oceans 11" is Ocean's Eleven, "rocky four" is Rocky IV */
+const NUMS=[,,['2','two','ii'],['3','three','iii'],['4','four','iv'],['5','five','v'],['6','six','vi'],['7','seven','vii'],['8','eight','viii'],['9','nine','ix'],['10','ten','x'],['11','eleven'],['12','twelve']];
+const numSwaps=q=>{const w=foldT(q).split(' '),i=w.findIndex(x=>NUMS.some(n=>n&&n.includes(x)&&x!=='v'&&x!=='x'));return i<0||w.length<2?[]:NUMS.find(n=>n&&n.includes(w[i])).filter(x=>x!==w[i]).map(x=>w.map((y,j)=>j===i?x:y).join(' '))};
 /* Wikipedia's search, kept to pages of the right kind. Never throws: it's only ever an extra. */
 const WPK={film:['film',/\bfilms?\b/i],tv:['television series',/television|\bTV\b|series|sitcom|drama/i],book:['novel',/novel|book|stor(y|ies)|\bby\b/i],game:['video game',/video game/i],table:['board game',/board ?game|card game|tabletop|dice game|party game|wargame|miniature/i],rpg:['role-playing game',/role-?playing game|\bRPG\b|tabletop/i],album:['album',/\b(album|EP|mixtape)\b/i]};
 async function wpFind(q,kind){const[hint,re]=WPK[kind],one=async sr=>{const u='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=12&gsrenablerewrites=1&prop=pageprops%7Cdescription&ppprop=wikibase_item&format=json&origin=*&gsrsearch='+encodeURIComponent(sr);if(mem.has(u))return mem.get(u);
@@ -779,11 +782,14 @@ async function wpFind(q,kind){const[hint,re]=WPK[kind],one=async sr=>{const u='h
 /* films, TV shows and film series on TMDB; resolves to {results} like the plain search */
 async function tmdbFind(kind,q){const p={language:'en-GB',...(kind==='movie'?{region:'GB'}:{}),...(kind==='collection'?{}:{include_adult:'false'})},get=t=>api('/search/'+kind,{query:t,...p}).then(r=>r.results||[]);
   const nm=x=>[x.title,x.name,x.original_title,x.original_name].filter(Boolean),direct=await get(q);
-  if(direct.some(x=>kind==='collection'||x.vote_count>=20))return {results:direct};
-  const quiet=t=>get(t).catch(()=>[]);const[vs,wp]=await Promise.all([Promise.all(variants(q).map(quiet)),wpFind(q,kind==='tv'?'tv':'film')]);
+  const pop=x=>.07*Math.log10(1+(x.vote_count||0)),lk=x=>Math.max(near(q,...nm(x)),.75)+pop(x),sw=numSwaps(q);
+  if(kind==='collection'){if(direct.length)return {results:direct}}
+  else if(direct.slice(0,5).some(x=>x.vote_count>=20)){/* an unknown or unlike title shouldn't sit above the well-known one */
+    const f=direct[0],n=near(q,...nm(f));if(n<.7||(f.vote_count<20&&n<1))direct.sort((a,b)=>lk(b)-lk(a));if(!sw.length||direct[0].vote_count>=20)return {results:direct}}
+  const quiet=t=>get(t).catch(()=>[]);const[vs,wp]=await Promise.all([Promise.all([...sw,...variants(q)].map(quiet)),wpFind(q,kind==='tv'?'tv':'film')]);
   const ws=(await Promise.all(wp.slice(0,5).map(async w=>(await quiet(w.t)).filter(x=>nm(x).some(n=>foldT(n)===foldT(w.t))).slice(0,2)))).flat(),wi=new Map(ws.map((x,i)=>[x.id,.75-i*.03]));
-  const dir=new Set(direct.map(x=>x.id)),sc=x=>Math.max(near(q,...nm(x)),wi.get(x.id)||0,dir.has(x.id)?.8:0);
-  const L=uniqBy([...direct,...ws,...vs.flat()],x=>x.id).map(x=>({x,s:sc(x)})).filter(o=>o.s>=.62).sort((a,b)=>(b.s+.07*Math.log10(1+(b.x.vote_count||0)))-(a.s+.07*Math.log10(1+(a.x.vote_count||0))));
+  const dir=new Set(direct.map(x=>x.id)),sc=x=>Math.max(near(q,...nm(x)),wi.get(x.id)||0,dir.has(x.id)?.72:0);
+  const L=uniqBy([...direct,...ws,...vs.flat()],x=>x.id).map(x=>({x,s:sc(x)})).filter(o=>o.s>=.62).sort((a,b)=>(b.s+pop(b.x))-(a.s+pop(a.x)));
   return {results:L.map(o=>o.x).slice(0,20)}}
 /* books: Open Library has no spelling help, so look for titles and authors that begin like the words typed */
 async function olFind(q){const direct=(await ol(q,'&limit=20')).docs,nm=d=>[d.title,d.title+' '+(d.author_name||[]).slice(0,2).join(' '),(d.author_name||[])[0]||''],ok=d=>near(q,...nm(d))>=.85;
