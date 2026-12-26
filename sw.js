@@ -26,7 +26,8 @@ function networkFirst(req, cacheName, key, wait) {
   return caches.open(cacheName).then(cache => new Promise(resolve => {
     let done = false;
     const fromCache = () => cache.match(key, {ignoreSearch: true}).then(r => r || (cacheName === SHELL ? cache.match('./') : undefined));
-    const net = fetch(req).then(res => {
+    // no-cache: always ask the server. GitHub Pages lets the browser reuse a page for 10 minutes, which hid new versions.
+    const net = fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(res => {
       if (res.ok) cache.put(key, res.clone());
       if (!done) { done = true; resolve(res); }
     }).catch(() => fromCache().then(r => { if (!done) { done = true; resolve(r || Response.error()); } }));
