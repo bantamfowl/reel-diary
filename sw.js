@@ -5,7 +5,7 @@
 // - Icons, splash screens and Google Fonts are served from cache and refreshed in the background.
 // - Poster and cover images are kept in a capped cache so saved lists still look right offline.
 // - Every API call (TMDB, Supabase, Wikidata, ...) goes straight to the network, untouched.
-const V = 'jm-v5';
+const V = 'jm-v6';
 const SHELL = 'jm-shell-' + V, ASSETS = 'jm-assets-' + V, IMGS = 'jm-img-' + V;
 const SHELL_FILES = ['./', 'manifest.json', 'icon.png', 'icon-192.png', 'apple-touch-icon.png'];
 const IMG_HOSTS = ['image.tmdb.org', 'covers.openlibrary.org', 'coverartarchive.org', 'upload.wikimedia.org', 'static.tvmaze.com', 'media.rawg.io', 'images.igdb.com', 'i.discogs.com', 'i.ytimg.com', 'cf.geekdo-images.com'];
