@@ -78,25 +78,45 @@ async function things(ids: string[]): Promise<Map<string, Art>> {
   }
   return out;
 }
-// RPGGeek "rpg" entries are game lines whose own picture is usually the logo, so use the cover of the line's core book instead
-const CORE = [/core (set|rule ?book|rules)/i, /core\b/i, /rule ?book/i, /player'?s'? (handbook|guide)/i, /starter|beginner|quick ?start/i];
+// RPGGeek "rpg" entries are game lines whose own picture is usually the logo, so use the cover of the line's core book instead.
+// A line also lists every third-party module (Mothership has hundreds), so go by the title first, then by how many people rated it.
+const CORE = [/core (set|box|rule ?book|rules)/i, /core\b/i, /rule ?book/i, /(player|warden|keeper|game ?master)'?s'? (\w+ )?(handbook|guide|manual)/i, /starter|beginner|quick ?start/i];
 const coreScore = (n: string) => { const i = CORE.findIndex((re) => re.test(n)); return i < 0 ? CORE.length : i; };
-function bestCover(arts: Art[]): Art {
-  const ok = arts.filter((a): a is NonNullable<Art> => !!a && !!(a.img || a.thumb) && !/homebrew|screen|dice|cards?\b|deck|map|token|miniature/i.test(a.name));
-  ok.sort((a, b) => coreScore(a.name) - coreScore(b.name) || +a.ref.split('/')[1] - +b.ref.split('/')[1]);
+const NOTBOOK = /homebrew|screen|dice|cards?\b|deck|map|token|miniature|compatible|character sheet/i;
+type Book = NonNullable<Art> & { n: number };
+function bestBook(books: Book[], line: string): Book | null {
+  const ln = norm(line);
+  // a core-sounding title counts for four times its ratings, so a famous module can't beat the rulebook but an obscure "rulebook" can't win either
+  const score = (b: Book) => (b.n + 1) * (norm(b.name) === ln || coreScore(b.name) < CORE.length ? 4 : 1);
+  const ok = books.filter((b) => (b.img || b.thumb) && !NOTBOOK.test(b.name));
+  ok.sort((a, b) => score(b) - score(a) || coreScore(a.name) - coreScore(b.name) || +a.ref.split('/')[1] - +b.ref.split('/')[1]);
   return ok[0] || null;
 }
+// the line's own entry and its core book
+async function lineOf(id: string): Promise<{ own: Art; book: Book | null }> {
+  const it = items(await bgg('family?id=' + id))[0];
+  if (!it) return { own: null, book: null };
+  const line = primary(it);
+  const own: Art = { ref: 'rpg/' + id, img: fixUrl(tag(it, 'image')), thumb: fixUrl(tag(it, 'thumbnail')), name: line };
+  const links = [...it.matchAll(/<link\b[^>]*>/g)].map((m) => ({ id: attr(m[0], 'id'), name: attr(m[0], 'value') })).filter((l) => /^\d+$/.test(l.id) && !NOTBOOK.test(l.name));
+  // up to 60 to look at: core-sounding titles first, then the earliest added (the line's first books)
+  const rank = (n: string) => (norm(n) === norm(line) ? -1 : coreScore(n));
+  const early = [...links].sort((a, b) => +a.id - +b.id);
+  const core = early.filter((l) => rank(l.name) < CORE.length).sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 40);
+  const ids = [...new Set([...core, ...early].map((l) => l.id))].slice(0, 60);
+  const books: Book[] = [];
+  for (let i = 0; i < ids.length; i += 20) {
+    for (const b of items(await bgg('thing?stats=1&id=' + ids.slice(i, i + 20).join(',')))) {
+      books.push({ ref: attr(b, 'type') + '/' + attr(b, 'id'), img: fixUrl(tag(b, 'image')), thumb: fixUrl(tag(b, 'thumbnail')), name: primary(b), n: +val(b, 'usersrated') || 0 });
+    }
+  }
+  const book = bestBook(books, line);
+  console.log(`cover for ${line} (rpg/${id}): ${book ? `${book.name} (${book.ref}, ${book.n} ratings)` : 'none'}, from ${books.length} of ${links.length}`);
+  return { own, book };
+}
 async function family(id: string): Promise<Art> {
-  const xml = await bgg('family?id=' + id);
-  const it = items(xml)[0];
-  if (!it) return null;
-  const nm = it.match(/<name type="primary"[^>]*value="([^"]*)"/);
-  const own: Art = { ref: 'rpg/' + id, img: fixUrl(tag(it, 'image')), thumb: fixUrl(tag(it, 'thumbnail')), name: nm ? unx(nm[1]) : '' };
-  const ids = [...it.matchAll(/<link\b[^>]*\bid="(\d+)"/g)].map((m) => m[1]).slice(0, 40);
-  if (!ids.length) return own;
-  const books = await things(ids).catch(() => new Map<string, Art>());
-  const best = bestCover([...books.values()]);
-  return best ? { ...best, ref: own.ref } : own;
+  const { own, book } = await lineOf(id);
+  return own && book ? { ref: own.ref, img: book.img, thumb: book.thumb, name: book.name } : own;
 }
 // best matching id for a name: exact name first (closest year), else the first result whose name starts with it
 async function findId(name: string, kind: string, year?: number): Promise<string> {
@@ -134,13 +154,8 @@ async function thingVideos(ids: string[]): Promise<Map<string, Vid[]>> {
   return out;
 }
 async function coreBook(fid: string): Promise<string> {
-  const xml = await bgg('family?id=' + fid);
-  const it = items(xml)[0];
-  if (!it) return '';
-  const ids = [...it.matchAll(/<link\b[^>]*\bid="(\d+)"/g)].map((m) => m[1]).slice(0, 40);
-  if (!ids.length) return '';
-  const best = bestCover([...(await things(ids)).values()]);
-  return best ? best.ref.split('/')[1] : ids[0];
+  const { book } = await lineOf(fid);
+  return book ? book.ref.split('/')[1] : '';
 }
 async function videos(refs: string[]): Promise<Record<string, Vid[]>> {
   const res: Record<string, Vid[]> = {};
