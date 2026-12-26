@@ -7,6 +7,8 @@
 // - Every API call (TMDB, Supabase, Wikidata, ...) goes straight to the network, untouched.
 const V = 'jm-v6';
 const SHELL = 'jm-shell-' + V, ASSETS = 'jm-assets-' + V, IMGS = 'jm-img-' + V;
+// PDF and photo readers for the Rules tab. Their folders carry a version number, so a stored copy never goes stale.
+const LIBS = 'jm-lib-1';
 const SHELL_FILES = ['./', 'manifest.json', 'icon.png', 'icon-192.png', 'apple-touch-icon.png'];
 const IMG_HOSTS = ['image.tmdb.org', 'covers.openlibrary.org', 'coverartarchive.org', 'upload.wikimedia.org', 'static.tvmaze.com', 'media.rawg.io', 'images.igdb.com', 'i.discogs.com', 'i.ytimg.com', 'cf.geekdo-images.com'];
 const IMG_MAX = 400;
@@ -16,7 +18,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jm-') && ![SHELL, ASSETS, IMGS].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jm-') && ![SHELL, ASSETS, IMGS, LIBS].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Network first; falls back to cache when offline or after `wait` ms. A late network answer still refreshes the cache.
@@ -57,6 +59,8 @@ self.addEventListener('fetch', e => {
     if (req.mode === 'navigate' || path === '' || path === 'index.html') {
       // 4s grace before falling back to the saved copy on a weak connection.
       e.respondWith(networkFirst(req, SHELL, './', 4000));
+    } else if (path.startsWith('lib/')) {
+      e.respondWith(caches.open(LIBS).then(c => c.match(req.url).then(hit => hit || fetch(req).then(res => { if (res.status === 200) c.put(req.url, res.clone()); return res; }))));
     } else if (path.endsWith('.json')) {
       e.respondWith(networkFirst(req, SHELL, url.origin + url.pathname, 0));
     } else if (/\.(png|svg|ico|webp|jpg)$/.test(path)) {
