@@ -2590,22 +2590,22 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
 async function unzipText(buf){const d=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('That file isn’t a zip I can open.');
   const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const out=[];
   for(let k=0;k<n&&d.getUint32(p,true)===0x02014b50;k++){const meth=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-    if(name.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(name)||!/\.(csv|json|txt|tsv)$/i.test(name))continue;
+    if(name.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(name)||/\.(png|jpe?g|gif|webp|heic|mp4|mov)$/i.test(name))continue;
     const st=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=u8.subarray(st,st+cs);let data;
     if(meth===0)data=raw;else if(meth===8){if(typeof DecompressionStream==='undefined')throw new Error('This browser can’t open zip files. In the Files app, tap the zip to unzip it, then choose the files inside instead.');data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else continue;
-    out.push({name,text:td.decode(data)})}
+    const bin=data.subarray(0,512).some(b=>b===0);out.push({name,text:bin?'':td.decode(data),bin,size:data.length})}
   return out}
 function csvParse(t){t=String(t).replace(/^\uFEFF/,'');const sep=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',';const rows=[];let row=[],f='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
   if(f!==''||row.length){row.push(f);rows.push(row)}const h=(rows.shift()||[]).map(x=>x.trim());return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))}
-async function impFiles(list){const out=[];for(const f of list){const nm=f.name||'file';if(/\.zip$/i.test(nm)||f.type==='application/zip'){for(const x of await unzipText(await f.arrayBuffer()))out.push({name:nm.replace(/\.zip$/i,'')+'/'+x.name,text:x.text})}else out.push({name:nm,text:await f.text()})}return out}
+async function impFiles(list){const out=[];for(const f of list){const nm=f.name||'file',head=new Uint8Array(await f.slice(0,4).arrayBuffer());if(/\.zip$/i.test(nm)||f.type==='application/zip'||(head[0]===0x50&&head[1]===0x4b)){for(const x of await unzipText(await f.arrayBuffer()))out.push({name:nm.replace(/\.zip$/i,'')+'/'+x.name,text:x.text})}else out.push({name:nm,text:await f.text()})}return out}
 /* any date-ish value to yyyy-mm-dd ('' if none) */
 function impDate(v){if(v==null||v==='')return '';if(typeof v==='number'||/^\d{9,13}$/.test(String(v))){const n=+v;const d=new Date(n<1e11?n*1000:n);return isNaN(d)?'':ymd(d)}const s=String(v).trim(),m=/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;const m2=/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/.exec(s);if(m2)return `${m2[3]}-${m2[2].padStart(2,'0')}-${m2[1].padStart(2,'0')}`;const d=new Date(s);return isNaN(d)?'':ymd(d)}
 const IMP={busy:false,log:[]};
 function impSay(h){const el=document.getElementById('impst');if(el)el.innerHTML=h}
 function impProg(label,i,n){impSay(`<p><b>${esc(label)}</b> ${i} of ${n}…</p><div class="bar2"><i style="width:${n?Math.round(i/n*100):0}%"></i></div><p class="sub">Keep this open until it finishes.</p>`)}
 function openImport(){modal(`<div class="set"><h2>Import from other apps</h2><p class="sub">Your files stay on this phone. Things already in your lists are kept; imports only add.</p>
-  <div class="field"><label for="impf"><b>Letterboxd, StoryGraph or Sofa Time</b></label><input type="file" id="impf" accept=".zip,.csv,.json,.txt,application/zip,text/csv,application/json" multiple><span class="hint">Choose the export file. A zip is fine: no need to unzip it. I work out which app it came from.</span></div>
+  <div class="field"><label for="impf"><b>Letterboxd, StoryGraph or Sofa Time</b></label><input type="file" id="impf" multiple><span class="hint">Choose the export file. A zip is fine: no need to unzip it. I work out which app it came from.</span></div>
   <details class="about"><summary class="sub">How to get each export</summary><div class="sub">
    <p><b>Letterboxd</b> (films): on letterboxd.com, Settings › Data › Export your data. You get a zip with your diary, ratings, reviews and watchlist.</p>
    <p><b>StoryGraph</b> (books): Manage account › Export StoryGraph library. They email a CSV file. Read books, what you’re reading and your to-read pile all come across.</p>
@@ -2617,7 +2617,7 @@ function openImport(){modal(`<div class="set"><h2>Import from other apps</h2><p 
 async function impRun(fn){if(IMP.busy)return;IMP.busy=true;IMP.log=[];try{const r=await fn();impSay(impDone(r))}catch(err){impSay(`<div class="err">${esc(err.message||String(err))}</div>`)}finally{IMP.busy=false}}
 function impDone(r){const miss=r.miss||[];return `<p><b>${esc(r.title)}</b></p><ul class="sub">${r.lines.filter(Boolean).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${miss.length?`<details><summary class="sub">${miss.length} I couldn’t match (tap to see)</summary><p class="sub">Add these by searching. You can copy the list.</p><textarea rows="6" readonly style="width:100%">${esc(miss.join('\n'))}</textarea></details>`:''}`}
 async function impAuto(fs){impSay('<p>Opening your file…</p>');const files=await impFiles(fs);if(!files.length)throw new Error('There was nothing I could read in that file.');
-  const csvs=files.filter(f=>/\.(csv|tsv|txt)$/i.test(f.name)).map(f=>({...f,rows:csvParse(f.text)}));
+  const csvs=files.filter(f=>!f.bin&&!/^\s*[\[{]/.test(f.text)&&/[,\t]/.test(f.text.split('\n')[0]||'')).map(f=>({...f,rows:csvParse(f.text)}));
   if(csvs.some(f=>f.rows[0]&&'Letterboxd URI' in f.rows[0]))return impLB(csvs);
   if(csvs.some(f=>f.rows[0]&&'Read Status' in f.rows[0]))return impSG(csvs.filter(f=>f.rows[0]&&'Read Status' in f.rows[0]).flatMap(f=>f.rows));
   return impSofa(files,csvs)}
@@ -2652,11 +2652,16 @@ async function olMatch(t,au,isbn){const ib=String(isbn||'').replace(/[^0-9X]/gi,
   return docs.find(d=>n(d.title)===n(clean)&&(!au||(d.author_name||[]).some(a=>n(a).includes(n(au.split(' ').pop())))))||docs[0]||null}
 /* -- Sofa Time: export format isn't published, so read any CSV/JSON in it and look for TMDB ids, seasons/episodes, dates and statuses -- */
 const nk=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,'');
+const no=v=>v===false||v===0||/^(false|0|no)$/i.test(String(v??'x'));
+/* what was in the file, for when nothing matched: file names and the field names seen */
+function impDiag(files,recs){const keys=new Map();for(const x of recs.slice(0,3000))for(const k of Object.keys(x.r))keys.set(k,(keys.get(k)||0)+1);return 'Files: '+files.map(f=>f.name.split('/').pop()+(f.bin?' (not text)':'')).join(', ')+'. Fields: '+[...keys].sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x[0]).join(', ')}
 const pick=(r,ks)=>{for(const k of ks)if(r[k]!=null&&r[k]!=='')return r[k]};
 function sofaRecs(files,csvs){const recs=[];const norm=o=>{const r={};for(const[k,v]of Object.entries(o))if(v==null||typeof v!=='object')r[nk(k)]=v;return r};
   for(const f of csvs)for(const row of f.rows)recs.push({r:norm(row),ctx:f.name.toLowerCase(),up:[]});
-  const walk=(o,ctx,up)=>{if(Array.isArray(o)){for(const x of o)walk(x,ctx,up);return}if(!o||typeof o!=='object')return;const r=norm(o),me={r,ctx,up};if(Object.keys(r).length)recs.push(me);for(const[k,v]of Object.entries(o))if(v&&typeof v==='object')walk(v,ctx+' '+k.toLowerCase(),[me,...up])};
-  for(const f of files)if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(f.text)){try{walk(JSON.parse(f.text),f.name.toLowerCase(),[])}catch(e){}}
+  const EP=/^s?(\d{1,3})\s*[xe]\s*(\d{1,4})$/i;
+  const walk=(o,ctx,up)=>{if(Array.isArray(o)){for(const x of o){const m=typeof x==='string'&&EP.exec(x.trim());if(m)recs.push({r:{seasonnumber:+m[1],episodenumber:+m[2]},ctx,up});else walk(x,ctx,up)}return}if(!o||typeof o!=='object')return;const r=norm(o),me={r,ctx,up};if(Object.keys(r).length)recs.push(me);
+    for(const[k,v]of Object.entries(o)){const m=EP.exec(k.trim());if(m&&(v==null||typeof v!=='object')&&!no(v))recs.push({r:{seasonnumber:+m[1],episodenumber:+m[2],watchedat:typeof v==='boolean'?'':v},ctx,up:[me,...up]})}for(const[k,v]of Object.entries(o))if(v&&typeof v==='object')walk(v,ctx+' '+k.toLowerCase(),[me,...up])};
+  for(const f of files)if(!f.bin&&/^\s*[\[{]/.test(f.text)){try{walk(JSON.parse(f.text),f.name.toLowerCase(),[])}catch(e){}}
   return recs}
 async function impSofa(files,csvs){const recs=sofaRecs(files,csvs);const shows=new Map(),movies=new Map();
   const TID=['tmdbid','tmdb','idtmdb','themoviedbid','tmdbshowid','showtmdbid','seriestmdbid','tvtmdbid','movietmdbid','tmdbmovieid'],SHID=['showtmdbid','tmdbshowid','seriestmdbid','tvtmdbid','showid','seriesid','tvshowid','tvid','parenttmdbid'],
@@ -2664,7 +2669,6 @@ async function impSofa(files,csvs){const recs=sofaRecs(files,csvs);const shows=n
         ST=['status','state','list','listname','liststatus','watchstatus','userstatus'],SN=['seasonnumber','season','seasonno','snum'],EN=['episodenumber','episode','episodeno','enum','number'];
   const num=v=>{const n=parseInt(v,10);return isNaN(n)?null:n};
   const stOf=s=>{s=String(s||'').toLowerCase();return /drop|stop|abandon|gave ?up/.test(s)?'dropped':/watchlist|plan|want|to ?watch|queue|later/.test(s)?'want':/pause|hold|watching|progress|current/.test(s)?'watching':/complet|finish|watched|seen|done/.test(s)?'done':''};
-  const no=v=>v===false||v===0||/^(false|0|no)$/i.test(String(v??'x'));
   for(const{r,ctx,up}of recs){const t=String(pick(r,['type','mediatype','kind','itemtype','category','contenttype'])||'').toLowerCase();
     let sn=num(pick(r,SN)),en=num(pick(r,EN));if(sn==null)for(const u of up){const x=num(pick(u.r,SN));if(x!=null&&pick(u.r,EN)==null){sn=x;break}}
     const isEp=/episode/.test(t)||(sn!=null&&en!=null&&!/movie|film/.test(t));
@@ -2677,7 +2681,7 @@ async function impSofa(files,csvs){const recs=sofaRecs(files,csvs);const shows=n
     if(isMov){const m=movies.get(k)||{id,t:ti,y,st:'',date:'',rating:0};const dt=impDate(pick(r,DT));if(st)m.st=m.st==='done'?'done':st;if(!st&&(dt||/watched|history|seen/.test(ctx)))m.st='done';if(/watched|seen|history/.test(ctx)&&dt>m.date)m.date=dt;else if(m.st==='done'&&dt>m.date)m.date=dt;const rt=+pick(r,['rating','userrating','myrating','score']);if(rt>0)m.rating=Math.max(.5,halfR(rt>5?rt/2:rt));movies.set(k,m)}
     else{const s=shows.get(k)||{id,t:ti,eps:{},st:''};if(!s.t)s.t=ti;if(s.id==null)s.id=id;if(st&&s.st!=='dropped')s.st=st;s.y=s.y||y;shows.set(k,s)}}
   /* fold title-only shows into id'd ones with the same title */
-  if(!shows.size&&!movies.size)throw new Error('I couldn’t find any shows or films in that file. Send it to Claude in this project and it can be added.');
+  if(!shows.size&&!movies.size)throw new Error('I couldn’t find any shows or films in that file. Take a screenshot of this message, or upload the file to Claude in your project, so the import can be fixed. '+impDiag(files,recs));
   if(!S.key)throw new Error('TV Junkies needs the TMDB key first (Settings).');
   const SL=[...shows.values()],ML=[...movies.values()];let i=0,sA=0,eA=0,mA=0,kept=0;const miss=[];const tot=SL.length+ML.length;
   await pool(SL,4,async s=>{try{let id=s.id;if(id==null){const m=await tmdbMatch('tv',s.t,s.y);if(!m){miss.push(s.t);return}id=m.id}let d;try{d=await tvD(id)}catch(e){if(s.t){const m=await tmdbMatch('tv',s.t,s.y);if(m){id=m.id;d=await tvD(id)}}}if(!d){miss.push(s.t||'TV show '+id);return}
@@ -2689,7 +2693,7 @@ async function impSofa(files,csvs){const recs=sofaRecs(files,csvs);const shows=n
       if(m.st==='done'){if(cur?.status==='seen'){kept++;if(!cur.rating&&m.rating)cur.rating=m.rating}else{W[id]={...base,status:'seen',seenOn:m.date,rating:m.rating||cur?.rating||0,note:cur?.note||''};mA++}}
       else if(m.st==='want'||!m.st){if(cur)kept++;else{W[id]={...base,status:'want'};mA++}}
     }finally{i++;if(i%10===0){saveW();impProg('Adding your shows and films',i,tot)}}});
-  saveTV();saveW();render();return{title:'Sofa Time import finished',lines:[sA&&`${sA} TV shows added`,eA&&`${eA} watched episodes ticked`,mA&&`${mA} films added to Film Junkies`,kept&&`${kept} were already here (episodes merged in)`],miss}}
+  saveTV();saveW();render();return{title:'Sofa Time import finished',lines:[sA&&`${sA} TV shows added`,eA&&`${eA} watched episodes ticked`,mA&&`${mA} films added to Film Junkies`,kept&&`${kept} were already here (episodes merged in)`,!sA&&!eA&&!mA&&('Nothing new was added. If that’s wrong, screenshot this for Claude. '+impDiag(files,recs))],miss}}
 /* -- pasted list of titles (IGN Playlist screenshots via Live Text, or typed) -- */
 async function impList(){const kind=$('#impk').value,s=$('#imps').value;const lines=[...new Set($('#impl').value.split(/\n/).map(x=>x.replace(/^\s*(?:[-•*·▪●◦]|\d+[.)])\s*/,'').replace(/\s+/g,' ').trim()).filter(x=>x.length>1))];if(!lines.length)throw new Error('Paste or type some titles first, one per line.');
   let add=0,kept=0,done=0;const miss=[];const tick=()=>{done++;impProg('Finding your titles',done,lines.length)};
