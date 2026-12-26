@@ -542,10 +542,10 @@ async function vAnt(el,ok){
     el.innerHTML=head('New films from the directors and actors behind films you love.')+loading('Finding films for you…');
     const v=await antForYou(el);if(!ok())return;
     el.innerHTML=head(`Based on ${seeds.length} film${seeds.length>1?'s':''} you rated highly${seeds.some(s=>!(s.rating>=3.5))?' or queued':''}.`)+(v.length?`<section class="posters">${v.map(f=>antCard(f)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your favourites. Check back as more release dates are announced.</div>`);return}
-  el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by interest on TMDB this week.')+loading('Finding the most anticipated films…');
+  el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by how much interest they’re getting this week.')+loading('Finding the most anticipated films…');
   let v=(await antTop()).filter(f=>langOk(f));if(!ok())return;const soon=ymd(new Date(Date.now()+91*864e5));
   if(ANTF==='soon')v=v.filter(f=>f.release_date<=soon);if(ANTF==='later')v=v.filter(f=>f.release_date>soon);v=v.slice(0,60);
-  el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by interest on TMDB this week.')+(v.length?`<section class="posters">${v.map((f,i)=>antCard(f,i)).join('')}</section><p class="hint" style="margin-top:18px">Dates are the first release anywhere, so a UK date can differ. Ranking uses TMDB popularity and trending.</p>`:`<div class="empty">No upcoming films found.</div>`)}
+  el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by how much interest they’re getting this week.')+(v.length?`<section class="posters">${v.map((f,i)=>antCard(f,i)).join('')}</section>`:`<div class="empty">No upcoming films found.</div>`)}
 function sortList(sec,arr,f){const opts=Object.keys(f),m=sortOf(sec,opts),g=f[m];const a=arr.slice();
   if(m==='rel'){const k=x=>String(g(x)||'');const up=a.filter(x=>!k(x)||k(x)>=TODAY.slice(0,k(x).length||10)),past=a.filter(x=>!up.includes(x));up.sort((x,y)=>(k(x)||'9').localeCompare(k(y)||'9'));past.sort((x,y)=>k(y).localeCompare(k(x)));return [...up,...past]}
   if(m==='add')return a.sort((x,y)=>String(g(y)||'').localeCompare(String(g(x)||'')));
@@ -1631,6 +1631,7 @@ const isDeal=e=>e&&e.target&&curP(e)!=null&&curP(e)<=e.target;
 /* Settings > Credits. STANDING RULE (Peter, 11 Dec): data-source credits and "how it works" notes go here, never on section pages.
    Only legally required attribution stays where data is shown (RAWG link on game pages, JustWatch on where-to-watch, Data Thistle on showtimes). */
 const HOW=[
+  ['Coming','Most anticipated ranks upcoming films and TV by how popular they are on TMDB, lifted by what’s trending this week; games use how many IGDB players follow them. Film dates there are the first release anywhere, so the UK date can differ. For you looks at the directors, creators, actors, studios and series behind things you rated highly or finished.'],
   ['Calendar','Books and game expansions usually only have a release year, so they’re listed under “Due sometime in” the year.'],
   ['Films','UK cinema dates are the national release date. Big releases open at Odeon and the other chains that day; smaller films may not reach every cinema, so check before you go.'],
   ['Showtimes','Fetched once a day. “Ends” times allow about 20–30 minutes of ads and trailers, so finish times are estimates. Tap a time to book.'],
@@ -1849,6 +1850,67 @@ const SHOWS=[
   {name:'Xbox Games Showcase',usual:'Usually June, straight after Summer Game Fest',what:'Microsoft’s yearly showcase of Xbox and PC games.',links:[['Xbox Wire','https://news.xbox.com/en-gb/'],['YouTube','https://www.youtube.com/@Xbox']]},
   {name:'Gamescom Opening Night Live',usual:'Usually late August',what:'The big European showcase from Cologne.',links:[['gamescom.global','https://www.gamescom.global/'],['YouTube','https://www.youtube.com/@gamescom']]},
 ];
+/* Coming pages for TV and Games: the same idea as Film's (ranked by interest, plus "For you" from the people behind what you love) */
+const antChips=(cur,attr)=>[['all','Most anticipated'],['soon','Next 3 months'],['later','Later'],['you','For you']].map(([k,t])=>`<button class="chip ${cur===k?'on':''}" data-${attr}="${k}">${t}</button>`).join('');
+const antSoon=()=>ymd(new Date(Date.now()+91*864e5));
+const antWin=(v,f,d)=>f==='soon'?v.filter(x=>d(x)&&d(x)<=antSoon()):f==='later'?v.filter(x=>!d(x)||d(x)>antSoon()):v;
+let TANTF='all';const TANTC={top:null,fy:null,fyk:''};
+async function tvAntTop(){if(TANTC.top&&Date.now()-TANTC.top.t<36e5)return TANTC.top.v;
+  const gte=ymd(new Date(Date.now()+864e5)),lte=ymd(new Date(Date.now()+548*864e5)),base={language:'en-GB',sort_by:'popularity.desc',without_genres:'10763,10764,10766,10767'};
+  const R=await Promise.all([...[1,2,3].map(page=>api('/discover/tv',{...base,'first_air_date.gte':gte,'first_air_date.lte':lte,page})),...[1,2].map(page=>api('/discover/tv',{...base,'air_date.gte':gte,'air_date.lte':lte,page})),...[1,2].map(page=>api('/trending/tv/week',{language:'en-GB',page}))].map(p=>p.catch(()=>({results:[]}))));
+  const tr=new Map();R.slice(5).forEach((r,pi)=>(r.results||[]).forEach((s,i)=>tr.set(s.id,pi*20+i+1)));const by=new Map();
+  for(const r of [...R.slice(0,3),...R.slice(5)])for(const s of r.results||[])if(!by.has(s.id)&&s.poster_path&&s.first_air_date>TODAY&&s.first_air_date<=lte)by.set(s.id,{...s,date:s.first_air_date,lab:'New show',tr:tr.get(s.id)||0});
+  // returning shows: only count it when the next episode is a season premiere
+  const ret=[...new Map([...R.slice(3,5),...R.slice(5)].flatMap(r=>r.results||[]).filter(s=>s.poster_path&&s.first_air_date&&s.first_air_date<=TODAY&&!by.has(s.id)).map(s=>[s.id,s])).values()].slice(0,45);
+  await pool(ret,6,async s=>{const d=await tvD(s.id);const n=d?.next_episode_to_air;if(n&&n.episode_number===1&&n.air_date>TODAY&&n.air_date<=lte)by.set(s.id,{...s,date:n.air_date,lab:'Season '+n.season_number,tr:tr.get(s.id)||0})});
+  const sc=s=>s.popularity*(s.tr?1+(41-Math.min(s.tr,40))/20:1);const v=[...by.values()].sort((a,b)=>sc(b)-sc(a));TANTC.top={t:Date.now(),v};return v}
+const tvSeeds=()=>TV.filter(s=>s.status==='done'||s.status==='watching').sort((a,b)=>watchedCount(b)-watchedCount(a)).slice(0,20);
+async function tvAntForYou(el){const seeds=tvSeeds(),k=seeds.map(s=>s.id).join(',');if(TANTC.fy&&TANTC.fyk===k&&Date.now()-TANTC.fy.t<6*36e5)return TANTC.fy.v;
+  const prog=t=>{const p=el.querySelector('.prog');if(p)p.textContent=t};let n=0;const mine=new Set(TV.map(s=>s.id));
+  const out=new Map(),why=(s,txt,w)=>{if(!s||!s.poster_path||!(s.first_air_date>TODAY)||mine.has(s.id))return;const o=out.get(s.id)||{...s,date:s.first_air_date,w:0,why:[]};o.w+=w;if(!o.why.includes(txt))o.why.push(txt);out.set(s.id,o)};
+  const ppl=new Map(),add=(p,w,role)=>{const o=ppl.get(p.id)||{id:p.id,name:p.name,w:0,role};o.w+=w;if(role==='made')o.role='made';ppl.set(p.id,o)};
+  await pool(seeds,6,async sh=>{const d=await api('/tv/'+sh.id,{language:'en-GB',append_to_response:'aggregate_credits,recommendations'});prog(`Looking at ${++n} of ${seeds.length} shows you watch`);
+    for(const p of d.created_by||[])add(p,3,'made');for(const p of (d.aggregate_credits?.cast||[]).slice(0,4))add(p,1,'cast');for(const s of d.recommendations?.results||[])why(s,`Like ${sh.name}`,1)});
+  const top=[...ppl.values()].filter(p=>p.w>=2||p.role==='made').sort((a,b)=>b.w-a.w).slice(0,24);n=0;
+  await pool(top,6,async p=>{const c=await api(`/person/${p.id}/tv_credits`,{language:'en-GB'});prog(`Checking ${++n} of ${top.length} creators and actors`);
+    const L=p.role==='made'?(c.crew||[]).filter(s=>/creator|executive producer|writer/i.test(s.job||'')):(c.cast||[]).filter(s=>!/^(self|himself|herself|host|narrator)\b/i.test(s.character||''));
+    for(const s of L)why(s,p.role==='made'?`From ${p.name}`:`Stars ${p.name}`,p.w)});
+  const v=[...out.values()].sort((a,b)=>b.w-a.w||b.popularity-a.popularity).slice(0,60);TANTC.fy={t:Date.now(),v};TANTC.fyk=k;return v}
+const tvAntCard=(s,i)=>`<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(s.name)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(s.name)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button><button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${s.lab?esc(s.lab)+' · ':''}${esc(fmt(s.date))}${s.tr&&s.tr<=20?' · <span class="atr">Trending</span>':''}</div>${s.why?`<div class="sub awhy">${esc(s.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${tvResBtns(s.id)}</div></article>`;
+async function vTVAnt(el,ok){
+  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')}</div></div>`;
+  if(TANTF==='you'){const L0='New shows from the creators and actors behind shows you watch.';if(!tvSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few shows as Watching or Watched it, or import your Sofa Time history, and picks will appear here.</div>`;return}
+    el.innerHTML=head(L0)+loading('Finding shows for you…');const v=await tvAntForYou(el);if(!ok())return;
+    el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(s=>tvAntCard(s)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your shows.</div>`);return}
+  const L1='The new shows and returning seasons people are most excited about, coming in the next 18 months.';
+  el.innerHTML=head(L1)+loading('Finding the most anticipated shows…');
+  const v=antWin((await tvAntTop()).filter(s=>langOk(s)),TANTF,s=>s.date).slice(0,60);if(!ok())return;
+  el.innerHTML=head(L1)+(v.length?`<section class="posters">${v.map((s,i)=>tvAntCard(s,i)).join('')}</section>`:`<div class="empty">No upcoming shows found.</div>`)}
+let GANTF='all';const GANTC={fy:null,fyk:''};
+const gSeeds=()=>{const L=G.filter(e=>String(e.id).startsWith('i')&&(e.status==='done'||e.status==='playing'));const hi=L.filter(e=>e.rating>=4);return (hi.length>=3?hi:L).sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.finished||'').localeCompare(a.finished||'')).slice(0,20)};
+async function gAntForYou(){const seeds=gSeeds(),k=seeds.map(e=>e.id).join(',');if(GANTC.fy&&GANTC.fyk===k)return GANTC.fy.v;
+  const S1=await igdb('games',`fields name,involved_companies.company.name,involved_companies.developer,franchises.name,similar_games; where id = (${seeds.map(e=>String(e.id).slice(1)).join(',')}); limit 50;`);
+  const dev=new Map(),fr=new Map(),sim=new Map();
+  for(const g of S1||[]){for(const c of g.involved_companies||[])if(c.developer&&c.company)dev.set(c.company.id,{name:c.company.name,from:g.name});for(const f of g.franchises||[])fr.set(f.id,{name:f.name});for(const s of g.similar_games||[])if(!sim.has(s))sim.set(s,g.name)}
+  const ids=a=>[...a].slice(0,40).join(','),conds=[dev.size&&`involved_companies.company = (${ids(dev.keys())})`,fr.size&&`franchises = (${ids(fr.keys())})`,sim.size&&`id = (${ids(sim.keys())})`].filter(Boolean);if(!conds.length)return [];
+  const R=await igdb('games',`${IGF},involved_companies.company,involved_companies.developer,franchises; where (${conds.join(' | ')}) & (first_release_date > ${igSec(TODAY)} | (first_release_date = null & hypes > 0)); sort hypes desc; limit 80;`);
+  const mine=new Set(G.map(e=>e.id)),v=[];
+  for(const r of R||[]){const g=nIG(r);if(mine.has(g.id))continue;const why=[];for(const c of r.involved_companies||[]){const d=c.developer&&dev.get(c.company?.id??c.company);if(d&&!why.includes('From '+d.name))why.push('From '+d.name)}
+    for(const f of r.franchises||[]){const x=fr.get(f?.id??f);if(x)why.push(x.name+' series')}if(sim.has(r.id))why.push('Like '+sim.get(r.id));if(why.length)v.push({...g,why,hy:r.hypes||0})}
+  GANTC.fy={v};GANTC.fyk=k;return v}
+const gAntCard=(g,i)=>rCard({at:`data-vg="${g.id}"`,title:g.name,img:g.cover||(g.background_image?gimg(g.background_image,640):''),score:i!=null?`<span class="arank">${i+1}</span>`:'',sub:esc(g.released?fmt(g.released):g.due||'Date not announced')+(g.why?`</div><div class="sub awhy">${esc(g.why.slice(0,2).join(' · '))}`:''),btns:gWant(g)});
+async function vGAnt(el,ok){
+  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')}</div></div>`;
+  if(GANTF==='you'){const L0='Upcoming games from the studios and series behind games you’ve played.';
+    if(!signedIn()){el.innerHTML=head(L0)+`<div class="empty">Sign in to see games picked for you.</div>`;return}
+    if(!gSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few games as Played (rate the ones you loved), or import your IGN Playlist, and picks will appear here.</div>`;return}
+    el.innerHTML=head(L0)+loading('Finding games for you…');let v;try{v=await gAntForYou()}catch(e){if(ok())el.innerHTML=head(L0)+errBox(e);return}if(!ok())return;
+    el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(g=>gAntCard(g)).join('')}</section>`:`<div class="empty">Nothing announced yet from the studios behind your games.</div>`);return}
+  const L1='The games people are most excited about, coming in the next 18 months.'+((S.plats||[]).length?' On your platforms.':'');
+  el.innerHTML=head(L1)+loading('Finding the most anticipated games…');let v;
+  try{v=gDedupe(await gRange(ymd(new Date(Date.now()+864e5)),ymd(new Date(Date.now()+548*864e5))));GSRC_NOW=await gSource()}catch(e){if(ok())el.innerHTML=head(L1)+errBox(e);return}if(!ok())return;
+  v=antWin(v,GANTF,g=>g.released||(g.due&&/^\d{4}$/.test(g.due)?g.due+'-12-31':''));
+  el.innerHTML=head(L1)+(v.length?`<section class="posters">${v.map((g,i)=>gAntCard(g,i)).join('')}</section>`:`<div class="empty">No upcoming games found.</div>`)+gAttr()}
 async function vGShows(el){
   const now=new Date().toISOString();
   const dated=SHOWS.filter(s=>s.when&&s.end>now),other=SHOWS.filter(s=>!s.when);
@@ -2054,19 +2116,19 @@ document.addEventListener('touchmove',e=>{if(DRG)e.preventDefault()},{passive:fa
 {let sx=0,sy=0;document.addEventListener('touchstart',e=>{if(!e.target.closest?.('#tgfs')||e.target.closest('button'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(!sx||!e.target.closest?.('#tgfs'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const b=document.querySelector(`[data-tgmv$="|${dx<0?1:-1}"]`);if(b&&!b.disabled)b.click()}},{passive:true})}
 document.addEventListener('keydown',e=>{if(!ov.hidden||!document.getElementById('tgfs')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toUpperCase();const b=TIERS.includes(k)?document.querySelector(`.tgb.t${k}`):e.key==='ArrowRight'?document.querySelector('[data-tgmv$="|1"]'):e.key==='ArrowLeft'?document.querySelector('[data-tgmv$="|-1"]'):null;if(b&&!b.disabled){e.preventDefault();b.click()}});
-const VIEWS={trailers:vTrailers,coming:vAnt,watchlist:vList,calendar:vCal,cinemas:vCinemas,search:vSearch,books:vBooks,
+const VIEWS={trailers:vTrailers,coming:vAnt,tvcoming:vTVAnt,gamecoming:vGAnt,watchlist:vList,calendar:vCal,cinemas:vCinemas,search:vSearch,books:vBooks,
   games:vGames,gamelist:vGList,gamecal:vGCal,gameshows:vGShows,
   music:vMusic,musicvideos:vMusicVideos,tablevideos:vCollVideos('table'),rpgvideos:vCollVideos('rpg'),
   tabletop:vColl('table'),rpg:vColl('rpg'),
   tv:vTV,tvtrailers:vTVTrailers,all:vAll};
-const SEC={trailers:'screen',coming:'screen',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',musicvideos:'music',tablevideos:'table',rpgvideos:'rpg',tv:'tv',tvtrailers:'tv',tabletop:'table',rpg:'rpg',all:'all'};
+const SEC={trailers:'screen',coming:'screen',tvcoming:'tv',gamecoming:'game',watchlist:'screen',calendar:'screen',cinemas:'screen',search:'screen',books:'page',games:'game',gamelist:'game',gamecal:'game',gameshows:'game',music:'music',musicvideos:'music',tablevideos:'table',rpgvideos:'rpg',tv:'tv',tvtrailers:'tv',tabletop:'table',rpg:'rpg',all:'all'};
 const QM=s=>!s?'want':s==='library'?'own':s;const SUBSET={tv:s=>{TST.tab=!s?'watching':s==='library'?'done':s==='queue'?'want':s},music:s=>{MST.tab=QM(s)},tabletop:s=>{CST.table.tab=QM(s)},rpg:s=>{CST.rpg.tab=QM(s)},books:s=>{BTAB=s||'now'},gamelist:s=>{GST.gl=s==='queue'?'want':s==='library'?'done':'playing'},watchlist:s=>{WL=s==='library'?'seen':'want'}};
 let BTAB='now';
 function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Now',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/library',n('Library',L.filter(e=>e.status==='own').length)],[rt+'/cal','Calendar'],[rt+'/top','Rankings'],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],...(k==='table'?[[rt+'/leaderboard','Leaderboard']]:[]),[rt+'/new',n('Expansions',nw)],[k+'videos','Videos']]};
   return ({screen:[['watchlist','Now'],['watchlist/library','Library'],['calendar','Calendar'],['coming','Coming'],['watchlist/top','Rankings'],['trailers','Trailers'],['cinemas','Cinemas']],
-  game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamelist/top','Rankings'],['games','Trailers'],['gameshows','Shows']],
+  game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamecoming','Coming'],['gamelist/top','Rankings'],['games','Trailers'],['gameshows','Shows']],
   page:[['books/now','Now'],['books/library','Library'],['books/cal','Calendar'],['books/top','Rankings'],['books/trailers','Trailers'],['books/series','Series'],['books/authors','Following']],
-  tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tv/top','Rankings'],['tvtrailers','Trailers']],
+  tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tvcoming','Coming'],['tv/top','Rankings'],['tvtrailers','Trailers']],
   music:[['music',n('Now',M.albums.filter(a=>a.status==='want').length)],['music/library',n('Library',M.albums.filter(a=>a.status==='own').length)],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/top','Rankings'],['musicvideos','Videos'],['music/artists','Following']],
   table:cl('table','tabletop'),rpg:cl('rpg','rpg')})[sec]}
 async function render(){
@@ -2431,6 +2493,8 @@ async function onTap(e){
   if(ds.bseen){const s=B.find(x=>x.id===ds.bseen);if(s){s.lastNew=[];saveB();render()}return}
   if(ds.tf){TF=ds.tf;render();return}
   if(ds.antf){ANTF=ds.antf;render();return}
+  if(ds.tantf){TANTF=ds.tantf;render();return}
+  if(ds.gantf){GANTF=ds.gantf;render();return}
   if(ds.tvtf){TVTF=ds.tvtf;render();return}
   if(ds.mvf){MVF=ds.mvf;render();return}
   if(ds.btf){BTF=ds.btf;render();return}
