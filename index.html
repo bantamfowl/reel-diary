@@ -511,7 +511,7 @@ const sortSel=(sec,opts)=>`<label class="sortc">Sort <select data-sortsel="${sec
 const sortChips=(sec,opts,left='')=>`<div class="mlbar"><span class="sub">${left}</span>${sortSel(sec,opts)}</div>`;
 /* "Not interested" on the Coming pages: hides the item and learns. Genres, studios and people you keep skipping sink in Most anticipated, and a "For you" reason you've skipped twice stops being used. */
 let NOPE=LS.get('rd.nope',{});const saveNope=()=>LS.set('rd.nope',NOPE);const NOPEQ=new Map();
-const nopeOf=sec=>NOPE[sec]||{};const nopeHas=(sec,id)=>!!nopeOf(sec)[id];
+const nopeOf=sec=>NOPE[sec]||{};/* owned things drop off the Upcoming lists */const antOwned=(sec,id)=>!!ownOf(sec,id)?.formats?.length;const nopeHas=(sec,id)=>!!nopeOf(sec)[id];
 const nopeCount=sec=>{const m=new Map();for(const e of Object.values(nopeOf(sec)))for(const t of e.tr||[])m.set(t,(m.get(t)||0)+1);return m};
 const nopeMult=(cnt,tr)=>tr.reduce((x,t)=>t.startsWith('w:')?x:x*((cnt.get(t)||0)>=2?Math.max(.2,1-.25*cnt.get(t)):1),1);
 // "For you": drop reasons skipped twice; an item with no reason left goes
@@ -553,10 +553,10 @@ async function vAnt(el,ok){
   if(ANTF==='you'){const seeds=antSeeds();
     if(!seeds.length){el.innerHTML=head('New films from the directors and actors behind films you love.')+`<div class="empty">Rate a few films you’ve seen (4 stars or more), or import your Letterboxd history in Settings, and picks will appear here.</div>`;return}
     el.innerHTML=head('New films from the directors and actors behind films you love.')+loading('Finding films for you…');
-    const v=nopeWhy(NC,(await antForYou(el)).filter(f=>!nopeHas('film',f.id))).map(f=>({...f,w2:f.w*nopeMult(NC,antTr(f.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
+    const v=nopeWhy(NC,(await antForYou(el)).filter(f=>!nopeHas('film',f.id)&&!antOwned('screen',f.id))).map(f=>({...f,w2:f.w*nopeMult(NC,antTr(f.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
     el.innerHTML=head(`Based on ${seeds.length} film${seeds.length>1?'s':''} you rated highly${seeds.some(s=>!(s.rating>=3.5))?' or queued':''}.`)+(v.length?`<section class="posters">${v.map(f=>antCard(f)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your favourites. Check back as more release dates are announced.</div>`);return}
   el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by how much interest they’re getting this week.')+loading('Finding the most anticipated films…');
-  let v=(await antTop()).filter(f=>langOk(f)&&!nopeHas('film',f.id)).map(f=>({...f,sc2:f.sc*nopeMult(NC,antTr(f.genre_ids))})).sort((a,b)=>b.sc2-a.sc2);if(!ok())return;const soon=ymd(new Date(Date.now()+91*864e5));
+  let v=(await antTop()).filter(f=>langOk(f)&&!nopeHas('film',f.id)&&!antOwned('screen',f.id)).map(f=>({...f,sc2:f.sc*nopeMult(NC,antTr(f.genre_ids))})).sort((a,b)=>b.sc2-a.sc2);if(!ok())return;const soon=ymd(new Date(Date.now()+91*864e5));
   if(ANTF==='soon')v=v.filter(f=>f.release_date<=soon);if(ANTF==='later')v=v.filter(f=>f.release_date>soon);v=v.slice(0,60);
   el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by how much interest they’re getting this week.')+(v.length?`<section class="posters">${v.map((f,i)=>antCard(f,i)).join('')}</section>`:`<div class="empty">No upcoming films found.</div>`)}
 function sortList(sec,arr,f){const opts=Object.keys(f),m=sortOf(sec,opts),g=f[m];const a=arr.slice();
@@ -1896,11 +1896,11 @@ async function vTVAnt(el,ok){
   const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+nopeChip('tv',TANTF,'tantf')}</div></div>`;
   if(TANTF==='hid'){el.innerHTML=head('')+nopeList('tv');return}const NC=nopeCount('tv');
   if(TANTF==='you'){const L0='New shows from the creators and actors behind shows you watch.';if(!tvSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few shows as Watching or Watched it, or import your Sofa Time history, and picks will appear here.</div>`;return}
-    el.innerHTML=head(L0)+loading('Finding shows for you…');const v=nopeWhy(NC,(await tvAntForYou(el)).filter(s=>!nopeHas('tv',s.id))).map(s=>({...s,w2:s.w*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
+    el.innerHTML=head(L0)+loading('Finding shows for you…');const v=nopeWhy(NC,(await tvAntForYou(el)).filter(s=>!nopeHas('tv',s.id)&&!antOwned('tv',s.id))).map(s=>({...s,w2:s.w*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
     el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(s=>tvAntCard(s)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your shows.</div>`);return}
   const L1='The new shows and returning seasons people are most excited about, coming in the next 18 months.';
   el.innerHTML=head(L1)+loading('Finding the most anticipated shows…');
-  const v=antWin((await tvAntTop()).filter(s=>langOk(s)&&!nopeHas('tv',s.id)).map(s=>({...s,sc2:s.sc*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.sc2-a.sc2),TANTF,s=>s.date).slice(0,60);if(!ok())return;
+  const v=antWin((await tvAntTop()).filter(s=>langOk(s)&&!nopeHas('tv',s.id)&&!antOwned('tv',s.id)).map(s=>({...s,sc2:s.sc*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.sc2-a.sc2),TANTF,s=>s.date).slice(0,60);if(!ok())return;
   el.innerHTML=head(L1)+(v.length?`<section class="posters">${v.map((s,i)=>tvAntCard(s,i)).join('')}</section>`:`<div class="empty">No upcoming shows found.</div>`)}
 let GANTF='all';const GANTC={fy:null,fyk:''};
 const gSeeds=()=>{const L=G.filter(e=>String(e.id).startsWith('i')&&(e.status==='done'||e.status==='playing'));const hi=L.filter(e=>e.rating>=4);return (hi.length>=3?hi:L).sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.finished||'').localeCompare(a.finished||'')).slice(0,20)};
@@ -1922,12 +1922,12 @@ async function vGAnt(el,ok){
   if(GANTF==='you'){const L0='Upcoming games from the studios and series behind games you’ve played.';
     if(!signedIn()){el.innerHTML=head(L0)+`<div class="empty">Sign in to see games picked for you.</div>`;return}
     if(!gSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few games as Played (rate the ones you loved), or import your IGN Playlist, and picks will appear here.</div>`;return}
-    el.innerHTML=head(L0)+loading('Finding games for you…');let v;try{v=nopeWhy(NC,(await gAntForYou()).filter(g=>!nopeHas('game',g.id))).map(g=>({...g,w2:(g.hy+1)*nopeMult(NC,gTr({...g,why:[]}))})).sort((a,b)=>b.w2-a.w2)}catch(e){if(ok())el.innerHTML=head(L0)+errBox(e);return}if(!ok())return;
+    el.innerHTML=head(L0)+loading('Finding games for you…');let v;try{v=nopeWhy(NC,(await gAntForYou()).filter(g=>!nopeHas('game',g.id)&&!antOwned('game',g.id))).map(g=>({...g,w2:(g.hy+1)*nopeMult(NC,gTr({...g,why:[]}))})).sort((a,b)=>b.w2-a.w2)}catch(e){if(ok())el.innerHTML=head(L0)+errBox(e);return}if(!ok())return;
     el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(g=>gAntCard(g)).join('')}</section>`:`<div class="empty">Nothing announced yet from the studios behind your games.</div>`);return}
   const L1='The games people are most excited about, coming in the next 18 months.'+((S.plats||[]).length?' On your platforms.':'');
   el.innerHTML=head(L1)+loading('Finding the most anticipated games…');let v;
   try{const src=await gSource(),gte=ymd(new Date(Date.now()+864e5)),lte=ymd(new Date(Date.now()+548*864e5));v=gDedupe(src==='igdb'?(await igdb('games',`${IGF},genres.name,involved_companies.company.name,involved_companies.developer; where ${igWhere()} & first_release_date >= ${igSec(gte)} & first_release_date < ${igSec(lte)}; sort hypes desc; limit 100;`)).map(nIG):await gRange(gte,lte));GSRC_NOW=src}catch(e){if(ok())el.innerHTML=head(L1)+errBox(e);return}if(!ok())return;
-  v=v.filter(g=>!nopeHas('game',g.id)).map((g,i)=>({...g,sc2:((g.added||0)+1)*nopeMult(NC,gTr(g))-i*1e-6})).sort((a,b)=>b.sc2-a.sc2);v=antWin(v,GANTF,g=>g.released||(g.due&&/^\d{4}$/.test(g.due)?g.due+'-12-31':''));
+  v=v.filter(g=>!nopeHas('game',g.id)&&!antOwned('game',g.id)).map((g,i)=>({...g,sc2:((g.added||0)+1)*nopeMult(NC,gTr(g))-i*1e-6})).sort((a,b)=>b.sc2-a.sc2);v=antWin(v,GANTF,g=>g.released||(g.due&&/^\d{4}$/.test(g.due)?g.due+'-12-31':''));
   el.innerHTML=head(L1)+(v.length?`<section class="posters">${v.map((g,i)=>gAntCard(g,i)).join('')}</section>`:`<div class="empty">No upcoming games found.</div>`)+gAttr()}
 /* Upcoming for Books, Music, Tabletop and RPG. There's no free "most anticipated" ranking for these, so books and music look at
    the authors and artists behind what you've read, own, listen to or follow, and tabletop shows what's hot on BoardGameGeek. */
@@ -1946,7 +1946,7 @@ async function vBookAnt(el,ok){const chips=`<button class="chip ${BANTF==='you'?
   const head=antHead('book',BANTF,'bantf','Upcoming','New books coming from the authors you’ve read and follow.',chips);
   if(BANTF==='hid'){el.innerHTML=head+nopeList('book');return}
   if(!bookAuthors().length){el.innerHTML=head+`<div class="empty">Add books you’ve read or are reading, follow an author, or import your StoryGraph history, and new books from those authors will appear here.</div>`;return}
-  el.innerHTML=head+loading('Looking for new books…');const NC=nopeCount('book');const v=nopeWhy(NC,(await bookAnt(el)).filter(b=>!nopeHas('book',b.key)));if(!ok())return;
+  el.innerHTML=head+loading('Looking for new books…');const NC=nopeCount('book');const v=nopeWhy(NC,(await bookAnt(el)).filter(b=>!nopeHas('book',b.key)&&!antOwned('page',b.key)));if(!ok())return;
   el.innerHTML=head+(v.length?`<section class="posters">${v.map(b=>`<article class="pc"><button class="po" data-book="${esc(b.key)}" aria-label="${esc(b.title)}">${b.cover?`<img loading="lazy" src="${COVER(b.cover,'L')}" alt="">`:ph(b.title)}</button>${nopeBtn('book',b.key,b.title,antTr([],b.why))}<button class="lk" data-book="${esc(b.key)}">${esc(b.title)}</button><div class="sub">${esc(b.by)} · ${esc(b.year)}${b.inSeries?' · in your series':''}</div><div class="sub awhy">${esc(b.why[0])}</div></article>`).join('')}</section>`:`<div class="empty">No new books announced yet from your authors.</div>`)}
 let MANTF='you';const MANTC={v:null,k:''};
 function musicArtists(){const w=new Map(),add=(id,name,x,f)=>{if(!id)return;const o=w.get(id)||{id,name,w:0,f:false};o.w+=x;o.f=o.f||!!f;w.set(id,o)};
@@ -1975,7 +1975,7 @@ async function vCollAnt(k,el,ok){const sec=k==='rpg'?'rpg':'table',cur=CANTF[k],
   if(cur==='hid'){el.innerHTML=head+nopeList(sec);return}
   if(!signedIn()){el.innerHTML=head+`<div class="empty">Sign in to see what’s hot.</div>`;return}
   el.innerHTML=head+loading('Finding what’s hot…');let v;try{v=await collHot(k)}catch(e){if(!ok())return;el.innerHTML=head+(e.nohot?`<div class="empty">Couldn’t get the hot list just now. Try again in a minute.</div>`:errBox(e));return}if(!ok())return;
-  const NC=nopeCount(sec);v=v.filter(h=>!nopeHas(sec,h.ref));const mine=new Set(COLL[k].map(e=>e.id));
+  const NC=nopeCount(sec);const owned=new Set(COLL[k].filter(e=>e.status==='own').map(e=>e.id)),mine=new Set(COLL[k].map(e=>e.id));v=v.filter(h=>!nopeHas(sec,h.ref)&&!owned.has(h.q));
   el.innerHTML=head+`<section class="posters">${v.map((h,i)=>{const at=h.q?`data-game="${k}|${esc(h.q)}"`:`href="https://boardgamegeek.com/${esc(h.ref)}" target="_blank" rel="noopener"`,tg=h.q?'button':'a';return `<article class="pc gc"><${tg} class="po" ${at} aria-label="${esc(h.name)}">${h.thumb?`<img loading="lazy" src="${esc(h.thumb)}" alt="" class="box">`:ph(h.name)}<span class="arank">${i+1}</span></${tg}>${nopeBtn(sec,h.ref,h.name,[])}<${tg} class="lk" ${at}>${esc(h.name)}</${tg}><div class="sub">${h.year?esc(h.year):'Year not known'}${h.q&&mine.has(h.q)?' · on your list':''}</div></article>`}).join('')}</section>`+bggBy()}
 async function vGShows(el){
   const now=new Date().toISOString();
