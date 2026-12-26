@@ -549,7 +549,7 @@ const antCard=(f,i)=>`<article class="pc"><button class="po" data-film="${f.id}"
 async function vAnt(el,ok){
   const chips=[['all','Most anticipated'],['soon','Next 3 months'],['later','Later'],['you','For you']].map(([k,t])=>`<button class="chip ${ANTF===k?'on':''}" data-antf="${k}">${t}</button>`).join('')+nopeChip('film',ANTF,'antf');
   if(ANTF==='hid'){el.innerHTML=`<div class="head"><div><h1>Hidden</h1></div><div class="chips">${chips}</div></div>`+nopeList('film');return}const NC=nopeCount('film');
-  const head=(lede)=>`<div class="head"><div><h1>${ANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${chips}</div></div>`;
+  const head=(lede)=>`<div class="head"><div><h1>${ANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${chips}</div></div>`;
   if(ANTF==='you'){const seeds=antSeeds();
     if(!seeds.length){el.innerHTML=head('New films from the directors and actors behind films you love.')+`<div class="empty">Rate a few films you’ve seen (4 stars or more), or import your Letterboxd history in Settings, and picks will appear here.</div>`;return}
     el.innerHTML=head('New films from the directors and actors behind films you love.')+loading('Finding films for you…');
@@ -1644,7 +1644,7 @@ const isDeal=e=>e&&e.target&&curP(e)!=null&&curP(e)<=e.target;
 /* Settings > Credits. STANDING RULE (Peter, 11 Dec): data-source credits and "how it works" notes go here, never on section pages.
    Only legally required attribution stays where data is shown (RAWG link on game pages, JustWatch on where-to-watch, Data Thistle on showtimes). */
 const HOW=[
-  ['Coming','Most anticipated ranks upcoming films and TV by how popular they are on TMDB, lifted by what’s trending this week; games use how many IGDB players follow them. Film dates there are the first release anywhere, so the UK date can differ. For you looks at the directors, creators, actors, studios and series behind things you rated highly or finished. Tap Not interested to hide something: genres, studios and people you keep skipping sink lower, and a For you reason you skip twice stops being used. Hidden brings things back.'],
+  ['Upcoming','Most anticipated ranks upcoming films and TV by how popular they are on TMDB, lifted by what’s trending this week; games use how many IGDB players follow them. Film dates there are the first release anywhere, so the UK date can differ. For you looks at the directors, creators, actors, studios and series behind things you rated highly or finished. Tap Not interested to hide something: genres, studios and people you keep skipping sink lower, and a For you reason you skip twice stops being used. Hidden brings things back.'],
   ['Calendar','Books and game expansions usually only have a release year, so they’re listed under “Due sometime in” the year.'],
   ['Films','UK cinema dates are the national release date. Big releases open at Odeon and the other chains that day; smaller films may not reach every cinema, so check before you go.'],
   ['Showtimes','Fetched once a day. “Ends” times allow about 20–30 minutes of ads and trailers, so finish times are estimates. Tap a time to book.'],
@@ -1891,7 +1891,7 @@ async function tvAntForYou(el){const seeds=tvSeeds(),k=seeds.map(s=>s.id).join('
   const v=[...out.values()].sort((a,b)=>b.w-a.w||b.popularity-a.popularity).slice(0,60);TANTC.fy={t:Date.now(),v};TANTC.fyk=k;return v}
 const tvAntCard=(s,i)=>`<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(s.name)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(s.name)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,s.why))}<button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${s.lab?esc(s.lab)+' · ':''}${esc(fmt(s.date))}${s.tr&&s.tr<=20?' · <span class="atr">Trending</span>':''}</div>${s.why?`<div class="sub awhy">${esc(s.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${tvResBtns(s.id)}</div></article>`;
 async function vTVAnt(el,ok){
-  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+nopeChip('tv',TANTF,'tantf')}</div></div>`;
+  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+nopeChip('tv',TANTF,'tantf')}</div></div>`;
   if(TANTF==='hid'){el.innerHTML=head('')+nopeList('tv');return}const NC=nopeCount('tv');
   if(TANTF==='you'){const L0='New shows from the creators and actors behind shows you watch.';if(!tvSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few shows as Watching or Watched it, or import your Sofa Time history, and picks will appear here.</div>`;return}
     el.innerHTML=head(L0)+loading('Finding shows for you…');const v=nopeWhy(NC,(await tvAntForYou(el)).filter(s=>!nopeHas('tv',s.id))).map(s=>({...s,w2:s.w*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
@@ -1915,7 +1915,7 @@ async function gAntForYou(){const seeds=gSeeds(),k=seeds.map(e=>e.id).join(',');
 const gTr=g=>[...(g.genres||[]).map(x=>'g:'+x.name),...(g.developers||[]).map(x=>'d:'+x.name),...(g.why||[]).map(w=>'w:'+w)];
 const gAntCard=(g,i)=>rCard({at:`data-vg="${g.id}"`,title:g.name,img:g.cover||(g.background_image?gimg(g.background_image,640):''),score:(i!=null?`<span class="arank">${i+1}</span>`:'')+`</button>${nopeBtn('game',g.id,g.name,gTr(g))}<button hidden>`,sub:esc(g.released?fmt(g.released):g.due||'Date not announced')+(g.why?`</div><div class="sub awhy">${esc(g.why.slice(0,2).join(' · '))}`:''),btns:gWant(g)});
 async function vGAnt(el,ok){
-  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')+nopeChip('game',GANTF,'gantf')}</div></div>`;
+  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')+nopeChip('game',GANTF,'gantf')}</div></div>`;
   if(GANTF==='hid'){el.innerHTML=head('')+nopeList('game');return}const NC=nopeCount('game');
   if(GANTF==='you'){const L0='Upcoming games from the studios and series behind games you’ve played.';
     if(!signedIn()){el.innerHTML=head(L0)+`<div class="empty">Sign in to see games picked for you.</div>`;return}
@@ -2141,10 +2141,10 @@ const SEC={trailers:'screen',coming:'screen',tvcoming:'tv',gamecoming:'game',wat
 const QM=s=>!s?'want':s==='library'?'own':s;const SUBSET={tv:s=>{TST.tab=!s?'watching':s==='library'?'done':s==='queue'?'want':s},music:s=>{MST.tab=QM(s)},tabletop:s=>{CST.table.tab=QM(s)},rpg:s=>{CST.rpg.tab=QM(s)},books:s=>{BTAB=s||'now'},gamelist:s=>{GST.gl=s==='queue'?'want':s==='library'?'done':'playing'},watchlist:s=>{WL=s==='library'?'seen':'want'}};
 let BTAB='now';
 function subsFor(sec){const n=(l,c)=>c?`${l} <span class="cnt">${c}</span>`:l;const cl=(k,rt)=>{const L=COLL[k],nw=L.reduce((x,e)=>x+(e.new||[]).length,0);return [[rt,n('Now',L.filter(e=>e.status==='want').length+L.reduce((x,e)=>x+Object.values(e.ex||{}).filter(y=>y.s==='want').length,0))],[rt+'/library',n('Library',L.filter(e=>e.status==='own').length)],[rt+'/cal','Calendar'],[rt+'/top','Rankings'],[rt+'/played',n('History',L.reduce((x,e)=>x+(e.plays||[]).length,0))],...(k==='table'?[[rt+'/leaderboard','Leaderboard']]:[]),[rt+'/new',n('Expansions',nw)],[k+'videos','Videos']]};
-  return ({screen:[['watchlist','Now'],['watchlist/library','Library'],['calendar','Calendar'],['coming','Coming'],['watchlist/top','Rankings'],['trailers','Trailers'],['cinemas','Cinemas']],
-  game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamecoming','Coming'],['gamelist/top','Rankings'],['games','Trailers'],['gameshows','Shows']],
+  return ({screen:[['watchlist','Now'],['watchlist/library','Library'],['calendar','Calendar'],['coming','Upcoming'],['watchlist/top','Rankings'],['trailers','Trailers'],['cinemas','Cinemas']],
+  game:[['gamelist','Now'],['gamelist/library','Library'],['gamecal','Calendar'],['gamecoming','Upcoming'],['gamelist/top','Rankings'],['games','Trailers'],['gameshows','Shows']],
   page:[['books/now','Now'],['books/library','Library'],['books/cal','Calendar'],['books/top','Rankings'],['books/trailers','Trailers'],['books/series','Series'],['books/authors','Following']],
-  tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tvcoming','Coming'],['tv/top','Rankings'],['tvtrailers','Trailers']],
+  tv:[['tv','Now'],['tv/library','Library'],['tv/soon','Calendar'],['tvcoming','Upcoming'],['tv/top','Rankings'],['tvtrailers','Trailers']],
   music:[['music',n('Now',M.albums.filter(a=>a.status==='want').length)],['music/library',n('Library',M.albums.filter(a=>a.status==='own').length)],['music/new',n('Calendar',M.artists.reduce((x,a)=>x+(a.new||[]).length,0))],['music/top','Rankings'],['musicvideos','Videos'],['music/artists','Following']],
   table:cl('table','tabletop'),rpg:cl('rpg','rpg')})[sec]}
 async function render(){
