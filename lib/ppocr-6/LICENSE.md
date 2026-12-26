@@ -1,0 +1,3 @@
+- `det.onnx`, `rec.onnx`, `letters.txt`: PP-OCRv6 small, © PaddlePaddle Authors, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). From huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx and PP-OCRv6_small_rec_onnx; `letters.txt` is the character list from the model's inference.yml, one per line. The models are unchanged.
+- `ort*.mjs`, `ort*.wasm`: ONNX Runtime Web 1.31.1, © Microsoft Corporation, MIT License (https://github.com/microsoft/onnxruntime/blob/main/LICENSE).
+- `ocr.js`, `worker.mjs`: written for Junkie Monkey.
