@@ -1969,12 +1969,12 @@ async function collHot(k){const c=CANTC[k];if(c&&Date.now()-c.t<36e5)return c.v;
   // match BGG ids to Wikidata items, so tapping one opens it like any other game here
   const prop=k==='rpg'?'P7226':'P2339',vals=j.hot.map(h=>k==='rpg'?`"${h.ref}"`:`"${h.ref.split('/')[1]}"`).join(' ');let qm={};
   try{const rows=await sparql(`SELECT ?item ?b WHERE { VALUES ?b { ${vals} } ?item wdt:${prop} ?b }`);for(const x of rows)qm[x.b]=qid(x.item)}catch(e){}
-  const v=j.hot.map(h=>({...h,q:qm[k==='rpg'?h.ref:h.ref.split('/')[1]]||''}));CANTC[k]={t:Date.now(),v};return v}
+  const v=j.hot.map(h=>({...h,q:qm[k==='rpg'?h.ref:h.ref.split('/')[1]]||(k==='rpg'?'':'b'+h.ref.split('/')[1])}));// board games BGG knows but Wikidata doesn't use BGG-only ids (b123)CANTC[k]={t:Date.now(),v};return v}
 async function vCollAnt(k,el,ok){const sec=k==='rpg'?'rpg':'table',cur=CANTF[k],chips=`<button class="chip ${cur==='hot'?'on':''}" data-cantf="${k}|hot">Hot right now</button>`;
   const head=antHead(sec,cur,'cantf',k==='rpg'?'Hot RPGs':'Hot board games',`The ${k==='rpg'?'roleplaying games':'board games'} getting the most buzz right now, new and upcoming ones included.`,chips).replace(/data-cantf="hid"/,`data-cantf="${k}|hid"`);
   if(cur==='hid'){el.innerHTML=head+nopeList(sec);return}
   if(!signedIn()){el.innerHTML=head+`<div class="empty">Sign in to see what’s hot.</div>`;return}
-  el.innerHTML=head+loading('Finding what’s hot…');let v;try{v=await collHot(k)}catch(e){if(!ok())return;el.innerHTML=head+(e.nohot?`<div class="empty">This needs the latest BoardGameGeek function. In Supabase, open Edge Functions › your BGG function › Code, paste in the new <b>supabase/functions/bgg/index.ts</b> from GitHub and press Deploy.</div>`:errBox(e));return}if(!ok())return;
+  el.innerHTML=head+loading('Finding what’s hot…');let v;try{v=await collHot(k)}catch(e){if(!ok())return;el.innerHTML=head+(e.nohot?`<div class="empty">Couldn’t get the hot list just now. Try again in a minute.</div>`:errBox(e));return}if(!ok())return;
   const NC=nopeCount(sec);v=v.filter(h=>!nopeHas(sec,h.ref));const mine=new Set(COLL[k].map(e=>e.id));
   el.innerHTML=head+`<section class="posters">${v.map((h,i)=>{const at=h.q?`data-game="${k}|${esc(h.q)}"`:`href="https://boardgamegeek.com/${esc(h.ref)}" target="_blank" rel="noopener"`,tg=h.q?'button':'a';return `<article class="pc gc"><${tg} class="po" ${at} aria-label="${esc(h.name)}">${h.thumb?`<img loading="lazy" src="${esc(h.thumb)}" alt="" class="box">`:ph(h.name)}<span class="arank">${i+1}</span></${tg}>${nopeBtn(sec,h.ref,h.name,[])}<${tg} class="lk" ${at}>${esc(h.name)}</${tg}><div class="sub">${h.year?esc(h.year):'Year not known'}${h.q&&mine.has(h.q)?' · on your list':''}</div></article>`}).join('')}</section>`+bggBy()}
 async function vGShows(el){
