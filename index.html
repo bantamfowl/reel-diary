@@ -1969,7 +1969,7 @@ async function collHot(k){const c=CANTC[k];if(c&&Date.now()-c.t<36e5)return c.v;
   // match BGG ids to Wikidata items, so tapping one opens it like any other game here
   const prop=k==='rpg'?'P7226':'P2339',vals=j.hot.map(h=>k==='rpg'?`"${h.ref}"`:`"${h.ref.split('/')[1]}"`).join(' ');let qm={};
   try{const rows=await sparql(`SELECT ?item ?b WHERE { VALUES ?b { ${vals} } ?item wdt:${prop} ?b }`);for(const x of rows)qm[x.b]=qid(x.item)}catch(e){}
-  const v=j.hot.map(h=>({...h,q:qm[k==='rpg'?h.ref:h.ref.split('/')[1]]||(k==='rpg'?'':'b'+h.ref.split('/')[1])}));// board games BGG knows but Wikidata doesn't use BGG-only ids (b123)CANTC[k]={t:Date.now(),v};return v}
+  const v=j.hot.map(h=>({...h,q:qm[k==='rpg'?h.ref:h.ref.split('/')[1]]||(k==='rpg'?'':'b'+h.ref.split('/')[1])}));/* board games BGG knows but Wikidata doesn't use BGG-only ids (b123) */CANTC[k]={t:Date.now(),v};return v}
 async function vCollAnt(k,el,ok){const sec=k==='rpg'?'rpg':'table',cur=CANTF[k],chips=`<button class="chip ${cur==='hot'?'on':''}" data-cantf="${k}|hot">Hot right now</button>`;
   const head=antHead(sec,cur,'cantf',k==='rpg'?'Hot RPGs':'Hot board games',`The ${k==='rpg'?'roleplaying games':'board games'} getting the most buzz right now, new and upcoming ones included.`,chips).replace(/data-cantf="hid"/,`data-cantf="${k}|hid"`);
   if(cur==='hid'){el.innerHTML=head+nopeList(sec);return}
