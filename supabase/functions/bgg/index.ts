@@ -13,6 +13,8 @@
 //           For an RPG line (rpg/…) the videos come from its core book.
 // Search:   POST { search: ["wingspan pocket", ...], kind: "boardgame" | "rpg" }  (max 4 spellings)
 //           -> { found: [{ ref, name, year, img, thumb, n }, ...] }  n = how many people rated it.
+// Hot:      POST { hot: "boardgame" | "rpg" }
+//           -> { hot: [{ ref, name, year, thumb, rank }, ...] }  BGG's hot list (what people are looking at most right now).
 // Details:  POST { detail: "boardgame/123" }
 //           -> { detail: { ref, name, year, img, thumb, minp, maxp, dur, desc, des, pub, ex: [{ ref, name }] } }
 
@@ -203,6 +205,24 @@ async function searchAll(qs: string[], kind: string): Promise<Hit[]> {
   scache.set(ck, { at: Date.now(), v });
   return v;
 }
+const hotCache: Record<string, { at: number; v: unknown[] }> = {};
+async function hot(type: string) {
+  const c = hotCache[type];
+  if (c && Date.now() - c.at < 3600e3) return c.v;
+  const v = items(await bgg('hot?type=' + type)).map((it) => {
+    const id = attr(it, 'id');
+    const thumb = (it.match(/<thumbnail\b[^>]*value="([^"]*)"/) || [])[1] || '';
+    return {
+      ref: (type === 'rpg' ? 'rpg/' : 'boardgame/') + id,
+      name: unx((it.match(/<name\b[^>]*value="([^"]*)"/) || [])[1] || ''),
+      year: +((it.match(/<yearpublished\b[^>]*value="([^"]*)"/) || [])[1] || 0) || 0,
+      thumb: fixUrl(unx(thumb)),
+      rank: +attr(it, 'rank') || 0,
+    };
+  }).filter((h) => h.name && /\d$/.test(h.ref));
+  hotCache[type] = { at: Date.now(), v };
+  return v;
+}
 async function detail(ref: string) {
   const it = items(await bgg('thing?id=' + ref.split('/')[1]))[0];
   if (!it) return null;
@@ -222,8 +242,12 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   if (!(await userOk(req))) return json({ error: 'Sign in to Junkie Monkey first.', code: 'not_signed_in' }, 401);
   let list: { ref?: string; name?: string; kind?: string; year?: number }[] = [];
-  let vlist: unknown = null, sq: unknown = null, dref: unknown = null, kind: unknown = '';
-  try { ({ items: list, videos: vlist, search: sq, detail: dref, kind } = await req.json()); } catch { /* fall through */ }
+  let vlist: unknown = null, sq: unknown = null, dref: unknown = null, kind: unknown = '', hq: unknown = null;
+  try { ({ items: list, videos: vlist, search: sq, detail: dref, kind, hot: hq } = await req.json()); } catch { /* fall through */ }
+  if (hq === 'boardgame' || hq === 'rpg') {
+    try { return json({ hot: await hot(hq) }, 200, { 'Cache-Control': 'private, max-age=3600' }); }
+    catch (e) { const err = e as Error & { code?: string }; return json({ error: err.message, code: err.code || 'bgg_failed' }, 503); }
+  }
   if (Array.isArray(sq) || typeof dref === 'string') {
     try {
       if (typeof dref === 'string') {

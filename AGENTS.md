@@ -45,6 +45,7 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 - Recent work: TV grouping ("Caught up", "Not out yet").
 
 ## Log (newest first)
+- 2026-12-26, Claude: every section has an **Upcoming** tab after Calendar. Film (#coming, `vAnt`), TV (#tvcoming, `vTVAnt`) and Games (#gamecoming, `vGAnt`): Most anticipated (TMDB popularity lifted by this week's trending, 18 months ahead; TV adds returning season premieres; games by IGDB hypes) plus For you (directors/creators/cast of highly rated or watched items, TMDB recommendations; IGDB developers, franchises, similar_games). Books (#books/upcoming, `vBookAnt`) and Music (#music/upcoming, `vMusicAnt`): new books/albums from authors and artists you've read, own, listen to or follow (Open Library, MusicBrainz). Tabletop/RPG (#x/upcoming, `vCollAnt`): BGG hot list via a new `hot` action in `supabase/functions/bgg` (Peter must redeploy the function), matched to Wikidata ids. "Not interested" pill on every card: `rd.nope` {sec:{id:{t,tr,at}}} (synced, in backups); traits skipped twice lower a score, For you reasons skipped twice are dropped; Hidden chip brings things back. How-it-works text is in Settings HOW ('Upcoming').
 
 Add one line per working session: date, who, what changed.
 
