@@ -350,6 +350,7 @@ nav,.subnav,button,.fab,.logo{-webkit-user-select:none;user-select:none;-webkit-
 .arank{position:absolute;top:6px;left:6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:rgba(0,0,0,.72);color:#fff;font:700 13px/26px Inter,system-ui,sans-serif;text-align:center}
 .atr{color:var(--soon,#ffb86b);font-weight:700}
 .awhy{font-size:12px;line-height:1.3}
+.anope{position:absolute;top:6px;right:6px;z-index:2;border:0;border-radius:999px;padding:4px 9px;background:rgba(0,0,0,.66);color:#fff;font:600 11px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -376,7 +377,7 @@ const rateHTML=(v,attrs)=>{v=halfR(v);const st='<i>★</i>'.repeat(5);return `<d
 const CHV=['<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'];
 let CANSAVE=true;try{localStorage.setItem('rd.t','1');CANSAVE=localStorage.getItem('rd.t')==='1';localStorage.removeItem('rd.t')}catch(e){CANSAVE=false}
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(typeof syncDirty==='function'&&SYNCK.includes(k))syncDirty(k)}catch(e){CANSAVE=false;warn()}}};
-const SYNCK=['rd.watch','rd.own','rd.top','rd.ranks','rd.tv','rd.books','rd.authors','rd.table','rd.players','rd.rpg','rd.music','rd.games','rd.reading','rd.tbr','rd.calf','rd.settings'];const SYSK=['key','rawg','omdb','itad','discogs','dtKey','sa'],ADMK=['gh'];const LOCALONLY=['syncPass','syncErr','syncOk','ghOk','ghErr',...SYSK,...ADMK];
+const SYNCK=['rd.watch','rd.own','rd.top','rd.ranks','rd.nope','rd.tv','rd.books','rd.authors','rd.table','rd.players','rd.rpg','rd.music','rd.games','rd.reading','rd.tbr','rd.calf','rd.settings'];const SYSK=['key','rawg','omdb','itad','discogs','dtKey','sa'],ADMK=['gh'];const LOCALONLY=['syncPass','syncErr','syncOk','ghOk','ghErr',...SYSK,...ADMK];
 function warn(){if(CANSAVE||document.getElementById('nosave'))return;const b=document.createElement('div');b.id='nosave';b.className='err';b.style.cssText='margin:12px max(4vw,16px)';b.innerHTML='<b>This browser isn’t letting Junkies save anything</b>, so your key and list vanish when the page reloads. On iPhone: open the Settings app, go to Apps, then Safari, and turn off <b>Block All Cookies</b>. Also make sure the Safari tab isn’t a Private one. Then reload.';document.querySelector('.top').after(b)}
 const DEF_CIN="Odeon | https://www.odeon.co.uk/\nCineworld | https://www.cineworld.co.uk/\nVue | https://www.myvue.com/\nPicturehouse | https://www.picturehouses.com/\nEveryman | https://www.everymancinema.com/\nCurzon | https://www.curzon.com/";
 let S=Object.assign({key:'',town:'',services:[],cinemas:DEF_CIN,myName:'',myUrl:''},LS.get('rd.settings',{}),LS.get('rd.sys',{}));
@@ -508,6 +509,17 @@ const SORTL={rel:'Release date',add:'Date added',az:'A–Z'};
 const sortOf=(sec,opts)=>{const s=(S.sort||{})[sec];return opts.includes(s)?s:opts[0]};
 const sortSel=(sec,opts)=>`<label class="sortc">Sort <select data-sortsel="${sec}" aria-label="Sort">${opts.map(o=>`<option value="${o}" ${sortOf(sec,opts)===o?'selected':''}>${SORTL[o]}</option>`).join('')}</select></label>`;
 const sortChips=(sec,opts,left='')=>`<div class="mlbar"><span class="sub">${left}</span>${sortSel(sec,opts)}</div>`;
+/* "Not interested" on the Coming pages: hides the item and learns. Genres, studios and people you keep skipping sink in Most anticipated, and a "For you" reason you've skipped twice stops being used. */
+let NOPE=LS.get('rd.nope',{});const saveNope=()=>LS.set('rd.nope',NOPE);const NOPEQ=new Map();
+const nopeOf=sec=>NOPE[sec]||{};const nopeHas=(sec,id)=>!!nopeOf(sec)[id];
+const nopeCount=sec=>{const m=new Map();for(const e of Object.values(nopeOf(sec)))for(const t of e.tr||[])m.set(t,(m.get(t)||0)+1);return m};
+const nopeMult=(cnt,tr)=>tr.reduce((x,t)=>t.startsWith('w:')?x:x*((cnt.get(t)||0)>=2?Math.max(.2,1-.25*cnt.get(t)):1),1);
+// "For you": drop reasons skipped twice; an item with no reason left goes
+const nopeWhy=(cnt,L)=>L.map(x=>({...x,why:(x.why||[]).filter(w=>(cnt.get('w:'+w)||0)<2)})).filter(x=>x.why.length);
+const nopeBtn=(sec,id,title,tr)=>{NOPEQ.set(sec+'|'+id,{t:title,tr});return `<button class="anope" data-nope="${esc(sec+'|'+id)}" aria-label="Not interested in ${esc(title)}">Not interested</button>`};
+const nopeChip=(sec,cur,attr)=>{const n=Object.keys(nopeOf(sec)).length;return n?`<button class="chip ${cur==='hid'?'on':''}" data-${attr}="hid">Hidden <span class="cnt">${n}</span></button>`:''};
+const nopeList=sec=>{const L=Object.entries(nopeOf(sec)).sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||''));return L.length?`<p class="sub" style="margin:14px 0 6px">Things you said you’re not interested in. Bring one back and it can show up again.</p>`+L.map(([id,e])=>`<div class="row"><div><b>${esc(e.t)}</b><div class="sub">Hidden ${esc(fmt(e.at))}</div></div><div class="acts"><button class="btn sm ghost" data-unnope="${esc(sec+'|'+id)}">Bring back</button></div></div>`).join(''):`<div class="empty">Nothing hidden.</div>`};
+const antTr=(gids,why)=>[...(gids||[]).map(g=>'g:'+g),...(why||[]).map(w=>'w:'+w)];
 /* Most anticipated: upcoming films up to 18 months out, ranked by TMDB popularity and this week's trending, plus "For you" picks from the directors and actors behind films you rated highly */
 let ANTF='all';const ANTC={top:null,fy:null,fyk:''};
 async function antTop(){if(ANTC.top&&Date.now()-ANTC.top.t<36e5)return ANTC.top.v;
@@ -518,7 +530,7 @@ async function antTop(){if(ANTC.top&&Date.now()-ANTC.top.t<36e5)return ANTC.top.
   const R=await Promise.all(q.map(p=>p.catch(()=>({results:[]}))));const tr=new Map();R.slice(8).forEach((r,pi)=>(r.results||[]).forEach((f,i)=>tr.set(f.id,pi*20+i+1)));
   const by=new Map();for(const r of R)for(const f of r.results||[]){if(by.has(f.id)||!f.poster_path||f.adult||!(f.release_date>TODAY)||f.release_date>lte)continue;by.set(f.id,{...f,tr:tr.get(f.id)||0})}
   // trending this week is the freshest buzz signal, so it lifts a film above its plain popularity
-  const sc=f=>f.popularity*(f.tr?1+(61-Math.min(f.tr,60))/30:1);const v=[...by.values()].sort((a,b)=>sc(b)-sc(a));ANTC.top={t:Date.now(),v};return v}
+  const sc=f=>f.popularity*(f.tr?1+(61-Math.min(f.tr,60))/30:1);const v=[...by.values()].map(f=>({...f,sc:sc(f)})).sort((a,b)=>b.sc-a.sc);ANTC.top={t:Date.now(),v};return v}
 function antSeeds(){const ws=Object.values(W).filter(w=>w.status==='seen'&&w.rating>=4).sort((a,b)=>b.rating-a.rating||(b.seenOn||'').localeCompare(a.seenOn||''));
   return (ws.length>=3?ws:Object.values(W).filter(w=>w.status==='seen'&&w.rating>=3.5||w.status==='want').sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.added||'').localeCompare(a.added||''))).slice(0,25)}
 async function antForYou(el){const seeds=antSeeds(),k=seeds.map(s=>s.id+':'+s.rating).join(',');if(!seeds.length)return [];if(ANTC.fy&&ANTC.fyk===k&&Date.now()-ANTC.fy.t<6*36e5)return ANTC.fy.v;
@@ -533,17 +545,18 @@ async function antForYou(el){const seeds=antSeeds(),k=seeds.map(s=>s.id+':'+s.ra
     const L=p.role==='dir'?(c.crew||[]).filter(f=>f.job==='Director'):(c.cast||[]).filter(f=>!/^(self|himself|herself|narrator)\b/i.test(f.character||''));
     for(const f of L)why(f,p.role==='dir'?`Directed by ${p.name}`:`Stars ${p.name}`,p.w)});
   const v=[...out.values()].sort((a,b)=>b.w-a.w||b.popularity-a.popularity).slice(0,60);ANTC.fy={t:Date.now(),v};ANTC.fyk=k;return v}
-const antCard=(f,i)=>`<article class="pc"><button class="po" data-film="${f.id}" aria-label="${esc(f.title)}">${f.poster_path?`<img loading="lazy" src="${IMG(f.poster_path)}" alt="">`:ph(f.title)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button><button class="lk" data-film="${f.id}">${esc(f.title)}</button><div class="sub">${esc(fmt(f.release_date))}${f.tr&&f.tr<=20?' · <span class="atr">Trending</span>':''}</div>${f.why?`<div class="sub awhy">${esc(f.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${wantBtn(f)}</div></article>`;
+const antCard=(f,i)=>`<article class="pc"><button class="po" data-film="${f.id}" aria-label="${esc(f.title)}">${f.poster_path?`<img loading="lazy" src="${IMG(f.poster_path)}" alt="">`:ph(f.title)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button>${nopeBtn('film',f.id,f.title,antTr(f.genre_ids,f.why))}<button class="lk" data-film="${f.id}">${esc(f.title)}</button><div class="sub">${esc(fmt(f.release_date))}${f.tr&&f.tr<=20?' · <span class="atr">Trending</span>':''}</div>${f.why?`<div class="sub awhy">${esc(f.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${wantBtn(f)}</div></article>`;
 async function vAnt(el,ok){
-  const chips=[['all','Most anticipated'],['soon','Next 3 months'],['later','Later'],['you','For you']].map(([k,t])=>`<button class="chip ${ANTF===k?'on':''}" data-antf="${k}">${t}</button>`).join('');
+  const chips=[['all','Most anticipated'],['soon','Next 3 months'],['later','Later'],['you','For you']].map(([k,t])=>`<button class="chip ${ANTF===k?'on':''}" data-antf="${k}">${t}</button>`).join('')+nopeChip('film',ANTF,'antf');
+  if(ANTF==='hid'){el.innerHTML=`<div class="head"><div><h1>Hidden</h1></div><div class="chips">${chips}</div></div>`+nopeList('film');return}const NC=nopeCount('film');
   const head=(lede)=>`<div class="head"><div><h1>${ANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${chips}</div></div>`;
   if(ANTF==='you'){const seeds=antSeeds();
     if(!seeds.length){el.innerHTML=head('New films from the directors and actors behind films you love.')+`<div class="empty">Rate a few films you’ve seen (4 stars or more), or import your Letterboxd history in Settings, and picks will appear here.</div>`;return}
     el.innerHTML=head('New films from the directors and actors behind films you love.')+loading('Finding films for you…');
-    const v=await antForYou(el);if(!ok())return;
+    const v=nopeWhy(NC,(await antForYou(el)).filter(f=>!nopeHas('film',f.id))).map(f=>({...f,w2:f.w*nopeMult(NC,antTr(f.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
     el.innerHTML=head(`Based on ${seeds.length} film${seeds.length>1?'s':''} you rated highly${seeds.some(s=>!(s.rating>=3.5))?' or queued':''}.`)+(v.length?`<section class="posters">${v.map(f=>antCard(f)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your favourites. Check back as more release dates are announced.</div>`);return}
   el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by how much interest they’re getting this week.')+loading('Finding the most anticipated films…');
-  let v=(await antTop()).filter(f=>langOk(f));if(!ok())return;const soon=ymd(new Date(Date.now()+91*864e5));
+  let v=(await antTop()).filter(f=>langOk(f)&&!nopeHas('film',f.id)).map(f=>({...f,sc2:f.sc*nopeMult(NC,antTr(f.genre_ids))})).sort((a,b)=>b.sc2-a.sc2);if(!ok())return;const soon=ymd(new Date(Date.now()+91*864e5));
   if(ANTF==='soon')v=v.filter(f=>f.release_date<=soon);if(ANTF==='later')v=v.filter(f=>f.release_date>soon);v=v.slice(0,60);
   el.innerHTML=head('The most talked-about films coming in the next 18 months, ranked by how much interest they’re getting this week.')+(v.length?`<section class="posters">${v.map((f,i)=>antCard(f,i)).join('')}</section>`:`<div class="empty">No upcoming films found.</div>`)}
 function sortList(sec,arr,f){const opts=Object.keys(f),m=sortOf(sec,opts),g=f[m];const a=arr.slice();
@@ -1631,7 +1644,7 @@ const isDeal=e=>e&&e.target&&curP(e)!=null&&curP(e)<=e.target;
 /* Settings > Credits. STANDING RULE (Peter, 11 Dec): data-source credits and "how it works" notes go here, never on section pages.
    Only legally required attribution stays where data is shown (RAWG link on game pages, JustWatch on where-to-watch, Data Thistle on showtimes). */
 const HOW=[
-  ['Coming','Most anticipated ranks upcoming films and TV by how popular they are on TMDB, lifted by what’s trending this week; games use how many IGDB players follow them. Film dates there are the first release anywhere, so the UK date can differ. For you looks at the directors, creators, actors, studios and series behind things you rated highly or finished.'],
+  ['Coming','Most anticipated ranks upcoming films and TV by how popular they are on TMDB, lifted by what’s trending this week; games use how many IGDB players follow them. Film dates there are the first release anywhere, so the UK date can differ. For you looks at the directors, creators, actors, studios and series behind things you rated highly or finished. Tap Not interested to hide something: genres, studios and people you keep skipping sink lower, and a For you reason you skip twice stops being used. Hidden brings things back.'],
   ['Calendar','Books and game expansions usually only have a release year, so they’re listed under “Due sometime in” the year.'],
   ['Films','UK cinema dates are the national release date. Big releases open at Odeon and the other chains that day; smaller films may not reach every cinema, so check before you go.'],
   ['Showtimes','Fetched once a day. “Ends” times allow about 20–30 minutes of ads and trailers, so finish times are estimates. Tap a time to book.'],
@@ -1863,7 +1876,7 @@ async function tvAntTop(){if(TANTC.top&&Date.now()-TANTC.top.t<36e5)return TANTC
   // returning shows: only count it when the next episode is a season premiere
   const ret=[...new Map([...R.slice(3,5),...R.slice(5)].flatMap(r=>r.results||[]).filter(s=>s.poster_path&&s.first_air_date&&s.first_air_date<=TODAY&&!by.has(s.id)).map(s=>[s.id,s])).values()].slice(0,45);
   await pool(ret,6,async s=>{const d=await tvD(s.id);const n=d?.next_episode_to_air;if(n&&n.episode_number===1&&n.air_date>TODAY&&n.air_date<=lte)by.set(s.id,{...s,date:n.air_date,lab:'Season '+n.season_number,tr:tr.get(s.id)||0})});
-  const sc=s=>s.popularity*(s.tr?1+(41-Math.min(s.tr,40))/20:1);const v=[...by.values()].sort((a,b)=>sc(b)-sc(a));TANTC.top={t:Date.now(),v};return v}
+  const sc=s=>s.popularity*(s.tr?1+(41-Math.min(s.tr,40))/20:1);const v=[...by.values()].map(s=>({...s,sc:sc(s)})).sort((a,b)=>b.sc-a.sc);TANTC.top={t:Date.now(),v};return v}
 const tvSeeds=()=>TV.filter(s=>s.status==='done'||s.status==='watching').sort((a,b)=>watchedCount(b)-watchedCount(a)).slice(0,20);
 async function tvAntForYou(el){const seeds=tvSeeds(),k=seeds.map(s=>s.id).join(',');if(TANTC.fy&&TANTC.fyk===k&&Date.now()-TANTC.fy.t<6*36e5)return TANTC.fy.v;
   const prog=t=>{const p=el.querySelector('.prog');if(p)p.textContent=t};let n=0;const mine=new Set(TV.map(s=>s.id));
@@ -1876,15 +1889,16 @@ async function tvAntForYou(el){const seeds=tvSeeds(),k=seeds.map(s=>s.id).join('
     const L=p.role==='made'?(c.crew||[]).filter(s=>/creator|executive producer|writer/i.test(s.job||'')):(c.cast||[]).filter(s=>!/^(self|himself|herself|host|narrator)\b/i.test(s.character||''));
     for(const s of L)why(s,p.role==='made'?`From ${p.name}`:`Stars ${p.name}`,p.w)});
   const v=[...out.values()].sort((a,b)=>b.w-a.w||b.popularity-a.popularity).slice(0,60);TANTC.fy={t:Date.now(),v};TANTC.fyk=k;return v}
-const tvAntCard=(s,i)=>`<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(s.name)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(s.name)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button><button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${s.lab?esc(s.lab)+' · ':''}${esc(fmt(s.date))}${s.tr&&s.tr<=20?' · <span class="atr">Trending</span>':''}</div>${s.why?`<div class="sub awhy">${esc(s.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${tvResBtns(s.id)}</div></article>`;
+const tvAntCard=(s,i)=>`<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(s.name)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(s.name)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,s.why))}<button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${s.lab?esc(s.lab)+' · ':''}${esc(fmt(s.date))}${s.tr&&s.tr<=20?' · <span class="atr">Trending</span>':''}</div>${s.why?`<div class="sub awhy">${esc(s.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${tvResBtns(s.id)}</div></article>`;
 async function vTVAnt(el,ok){
-  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')}</div></div>`;
+  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+nopeChip('tv',TANTF,'tantf')}</div></div>`;
+  if(TANTF==='hid'){el.innerHTML=head('')+nopeList('tv');return}const NC=nopeCount('tv');
   if(TANTF==='you'){const L0='New shows from the creators and actors behind shows you watch.';if(!tvSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few shows as Watching or Watched it, or import your Sofa Time history, and picks will appear here.</div>`;return}
-    el.innerHTML=head(L0)+loading('Finding shows for you…');const v=await tvAntForYou(el);if(!ok())return;
+    el.innerHTML=head(L0)+loading('Finding shows for you…');const v=nopeWhy(NC,(await tvAntForYou(el)).filter(s=>!nopeHas('tv',s.id))).map(s=>({...s,w2:s.w*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
     el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(s=>tvAntCard(s)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your shows.</div>`);return}
   const L1='The new shows and returning seasons people are most excited about, coming in the next 18 months.';
   el.innerHTML=head(L1)+loading('Finding the most anticipated shows…');
-  const v=antWin((await tvAntTop()).filter(s=>langOk(s)),TANTF,s=>s.date).slice(0,60);if(!ok())return;
+  const v=antWin((await tvAntTop()).filter(s=>langOk(s)&&!nopeHas('tv',s.id)).map(s=>({...s,sc2:s.sc*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.sc2-a.sc2),TANTF,s=>s.date).slice(0,60);if(!ok())return;
   el.innerHTML=head(L1)+(v.length?`<section class="posters">${v.map((s,i)=>tvAntCard(s,i)).join('')}</section>`:`<div class="empty">No upcoming shows found.</div>`)}
 let GANTF='all';const GANTC={fy:null,fyk:''};
 const gSeeds=()=>{const L=G.filter(e=>String(e.id).startsWith('i')&&(e.status==='done'||e.status==='playing'));const hi=L.filter(e=>e.rating>=4);return (hi.length>=3?hi:L).sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.finished||'').localeCompare(a.finished||'')).slice(0,20)};
@@ -1898,18 +1912,20 @@ async function gAntForYou(){const seeds=gSeeds(),k=seeds.map(e=>e.id).join(',');
   for(const r of R||[]){const g=nIG(r);if(mine.has(g.id))continue;const why=[];for(const c of r.involved_companies||[]){const d=c.developer&&dev.get(c.company?.id??c.company);if(d&&!why.includes('From '+d.name))why.push('From '+d.name)}
     for(const f of r.franchises||[]){const x=fr.get(f?.id??f);if(x)why.push(x.name+' series')}if(sim.has(r.id))why.push('Like '+sim.get(r.id));if(why.length)v.push({...g,why,hy:r.hypes||0})}
   GANTC.fy={v};GANTC.fyk=k;return v}
-const gAntCard=(g,i)=>rCard({at:`data-vg="${g.id}"`,title:g.name,img:g.cover||(g.background_image?gimg(g.background_image,640):''),score:i!=null?`<span class="arank">${i+1}</span>`:'',sub:esc(g.released?fmt(g.released):g.due||'Date not announced')+(g.why?`</div><div class="sub awhy">${esc(g.why.slice(0,2).join(' · '))}`:''),btns:gWant(g)});
+const gTr=g=>[...(g.genres||[]).map(x=>'g:'+x.name),...(g.developers||[]).map(x=>'d:'+x.name),...(g.why||[]).map(w=>'w:'+w)];
+const gAntCard=(g,i)=>rCard({at:`data-vg="${g.id}"`,title:g.name,img:g.cover||(g.background_image?gimg(g.background_image,640):''),score:(i!=null?`<span class="arank">${i+1}</span>`:'')+`</button>${nopeBtn('game',g.id,g.name,gTr(g))}<button hidden>`,sub:esc(g.released?fmt(g.released):g.due||'Date not announced')+(g.why?`</div><div class="sub awhy">${esc(g.why.slice(0,2).join(' · '))}`:''),btns:gWant(g)});
 async function vGAnt(el,ok){
-  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')}</div></div>`;
+  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Coming up for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')+nopeChip('game',GANTF,'gantf')}</div></div>`;
+  if(GANTF==='hid'){el.innerHTML=head('')+nopeList('game');return}const NC=nopeCount('game');
   if(GANTF==='you'){const L0='Upcoming games from the studios and series behind games you’ve played.';
     if(!signedIn()){el.innerHTML=head(L0)+`<div class="empty">Sign in to see games picked for you.</div>`;return}
     if(!gSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few games as Played (rate the ones you loved), or import your IGN Playlist, and picks will appear here.</div>`;return}
-    el.innerHTML=head(L0)+loading('Finding games for you…');let v;try{v=await gAntForYou()}catch(e){if(ok())el.innerHTML=head(L0)+errBox(e);return}if(!ok())return;
+    el.innerHTML=head(L0)+loading('Finding games for you…');let v;try{v=nopeWhy(NC,(await gAntForYou()).filter(g=>!nopeHas('game',g.id))).map(g=>({...g,w2:(g.hy+1)*nopeMult(NC,gTr({...g,why:[]}))})).sort((a,b)=>b.w2-a.w2)}catch(e){if(ok())el.innerHTML=head(L0)+errBox(e);return}if(!ok())return;
     el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(g=>gAntCard(g)).join('')}</section>`:`<div class="empty">Nothing announced yet from the studios behind your games.</div>`);return}
   const L1='The games people are most excited about, coming in the next 18 months.'+((S.plats||[]).length?' On your platforms.':'');
   el.innerHTML=head(L1)+loading('Finding the most anticipated games…');let v;
-  try{v=gDedupe(await gRange(ymd(new Date(Date.now()+864e5)),ymd(new Date(Date.now()+548*864e5))));GSRC_NOW=await gSource()}catch(e){if(ok())el.innerHTML=head(L1)+errBox(e);return}if(!ok())return;
-  v=antWin(v,GANTF,g=>g.released||(g.due&&/^\d{4}$/.test(g.due)?g.due+'-12-31':''));
+  try{const src=await gSource(),gte=ymd(new Date(Date.now()+864e5)),lte=ymd(new Date(Date.now()+548*864e5));v=gDedupe(src==='igdb'?(await igdb('games',`${IGF},genres.name,involved_companies.company.name,involved_companies.developer; where ${igWhere()} & first_release_date >= ${igSec(gte)} & first_release_date < ${igSec(lte)}; sort hypes desc; limit 100;`)).map(nIG):await gRange(gte,lte));GSRC_NOW=src}catch(e){if(ok())el.innerHTML=head(L1)+errBox(e);return}if(!ok())return;
+  v=v.filter(g=>!nopeHas('game',g.id)).map((g,i)=>({...g,sc2:((g.added||0)+1)*nopeMult(NC,gTr(g))-i*1e-6})).sort((a,b)=>b.sc2-a.sc2);v=antWin(v,GANTF,g=>g.released||(g.due&&/^\d{4}$/.test(g.due)?g.due+'-12-31':''));
   el.innerHTML=head(L1)+(v.length?`<section class="posters">${v.map((g,i)=>gAntCard(g,i)).join('')}</section>`:`<div class="empty">No upcoming games found.</div>`)+gAttr()}
 async function vGShows(el){
   const now=new Date().toISOString();
@@ -2492,6 +2508,8 @@ async function onTap(e){
   if(ds.bnadd||ds.bnign){const[sid,k]=(ds.bnadd||ds.bnign).split('|');const s=B.find(x=>x.id===sid);if(!s)return;const b=s.new.find(x=>x.key===k);s.new=s.new.filter(x=>x.key!==k);if(ds.bnadd&&b){s.books.push({...b,read:false});s.books.sort((x,y)=>(x.year||9999)-(y.year||9999))}else s.ignored.push(k);saveB();render();return}
   if(ds.bseen){const s=B.find(x=>x.id===ds.bseen);if(s){s.lastNew=[];saveB();render()}return}
   if(ds.tf){TF=ds.tf;render();return}
+  if(ds.nope){const[sec,id]=ds.nope.split('|'),q=NOPEQ.get(ds.nope)||{t:'',tr:[]};NOPE={...NOPE,[sec]:{...nopeOf(sec),[id]:{t:q.t,tr:q.tr,at:TODAY}}};saveNope();t.closest('.pc')?.remove();const c=document.querySelector(`[data-${sec==='film'?'antf':sec==='tv'?'tantf':'gantf'}="hid"] .cnt`);if(c)c.textContent=Object.keys(nopeOf(sec)).length;return}
+  if(ds.unnope){const[sec,id]=ds.unnope.split('|');const o={...nopeOf(sec)};delete o[id];NOPE={...NOPE,[sec]:o};saveNope();render();return}
   if(ds.antf){ANTF=ds.antf;render();return}
   if(ds.tantf){TANTF=ds.tantf;render();return}
   if(ds.gantf){GANTF=ds.gantf;render();return}
@@ -2508,12 +2526,12 @@ async function onTap(e){
   if(ds.mo){CAL.m+=Number(ds.mo);if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}render();return}
   if(ds.ics!==undefined){t.disabled=true;try{await makeIcs()}finally{t.disabled=false}return}
   if(ds.retry!==undefined){render();return}
-  if(ds.export!==undefined){S.lastBackup=TODAY;LS.set('rd.settings',S);download('reel-diary-backup.json','application/json',JSON.stringify({app:'reel-diary',v:1,saved:TODAY,watch:W,tv:TV,books:B,authors:A,table:COLL.table,players:PL,rpg:COLL.rpg,music:M,games:G,reading:R,tbr:TBR,own:OWN,top:TOP,ranks:RK,settings:{...S,key:'',rawg:'',omdb:'',itad:'',discogs:'',gh:''}},null,1));return}
+  if(ds.export!==undefined){S.lastBackup=TODAY;LS.set('rd.settings',S);download('reel-diary-backup.json','application/json',JSON.stringify({app:'reel-diary',v:1,saved:TODAY,watch:W,tv:TV,books:B,authors:A,table:COLL.table,players:PL,rpg:COLL.rpg,music:M,games:G,reading:R,tbr:TBR,own:OWN,top:TOP,ranks:RK,nope:NOPE,settings:{...S,key:'',rawg:'',omdb:'',itad:'',discogs:'',gh:''}},null,1));return}
   if(ds.import!==undefined){$('#imp').click();return}
   if(ds.impx!==undefined){openImport();return}
   if(ds.impl!==undefined){impRun(impList);return}
 }
-$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();if(j.own&&typeof j.own==='object'){OWN={...j.own,...OWN};saveOwn()}if(j.top&&typeof j.top==='object'){TOP={...j.top,...TOP};saveTop()}if(j.ranks&&typeof j.ranks==='object'){for(const[k,v]of Object.entries(j.ranks))if(Array.isArray(v)){const have=RK[k]||[];RK[k]=[...have,...v.filter(l=>!have.some(x=>x.id===l.id))]}saveRk()}if(Array.isArray(j.tv)){for(const s of j.tv)if(!TV.some(x=>x.id===s.id))TV.push(s);saveTV()}if(Array.isArray(j.players)){const to={};for(const x of j.players){const h=plOf(x.id)||PL.find(y=>plSame(y.name,x.name));if(h)to[x.id]=h.id;else PL.push(x)}savePL();for(const g of Array.isArray(j.table)?j.table:[])for(const p of g.plays||[])for(const a of['who','won'])if(p[a])p[a]=[...new Set(p[a].map(x=>to[x]||x))]}for(const k of['table','rpg'])if(Array.isArray(j[k])){for(const e of j[k])if(!COLL[k].some(x=>x.q===e.q))COLL[k].push(e);saveC(k)}if(Array.isArray(j.reading)){for(const x of j.reading)if(!R.some(y=>y.key===x.key&&y.started===x.started))R.push(x);saveR()}if(Array.isArray(j.tbr)){for(const x of j.tbr)if(!TBR.some(y=>y.key===x.key))TBR.push(x);saveTBR()}if(Array.isArray(j.games)){for(const x of j.games)if(!gOf(x.id))G.push(x);saveG()}if(j.music&&Array.isArray(j.music.albums)){for(const a of j.music.albums)if(!albumOf(a.id))M.albums.push(a);for(const a of j.music.artists||[])if(!followedArt(a.id))M.artists.push(a);saveM()}if(Array.isArray(j.authors)){for(const a of j.authors)if(!followed(a.name))A.push(a);saveA()}if(Array.isArray(j.books)){const ids=new Set(B.map(s=>s.id));B=[...B,...j.books.filter(s=>!ids.has(s.id))];saveB()}if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||'',rawg:S.rawg||j.settings.rawg||'',omdb:S.omdb||j.settings.omdb||'',itad:S.itad||j.settings.itad||'',discogs:S.discogs||j.settings.discogs||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Junkies backup.')}e.target.value=''});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.watch)throw new Error();W={...W,...j.watch};saveW();if(j.own&&typeof j.own==='object'){OWN={...j.own,...OWN};saveOwn()}if(j.top&&typeof j.top==='object'){TOP={...j.top,...TOP};saveTop()}if(j.nope&&typeof j.nope==='object'){for(const[k,v]of Object.entries(j.nope))NOPE[k]={...v,...(NOPE[k]||{})};saveNope()}if(j.ranks&&typeof j.ranks==='object'){for(const[k,v]of Object.entries(j.ranks))if(Array.isArray(v)){const have=RK[k]||[];RK[k]=[...have,...v.filter(l=>!have.some(x=>x.id===l.id))]}saveRk()}if(Array.isArray(j.tv)){for(const s of j.tv)if(!TV.some(x=>x.id===s.id))TV.push(s);saveTV()}if(Array.isArray(j.players)){const to={};for(const x of j.players){const h=plOf(x.id)||PL.find(y=>plSame(y.name,x.name));if(h)to[x.id]=h.id;else PL.push(x)}savePL();for(const g of Array.isArray(j.table)?j.table:[])for(const p of g.plays||[])for(const a of['who','won'])if(p[a])p[a]=[...new Set(p[a].map(x=>to[x]||x))]}for(const k of['table','rpg'])if(Array.isArray(j[k])){for(const e of j[k])if(!COLL[k].some(x=>x.q===e.q))COLL[k].push(e);saveC(k)}if(Array.isArray(j.reading)){for(const x of j.reading)if(!R.some(y=>y.key===x.key&&y.started===x.started))R.push(x);saveR()}if(Array.isArray(j.tbr)){for(const x of j.tbr)if(!TBR.some(y=>y.key===x.key))TBR.push(x);saveTBR()}if(Array.isArray(j.games)){for(const x of j.games)if(!gOf(x.id))G.push(x);saveG()}if(j.music&&Array.isArray(j.music.albums)){for(const a of j.music.albums)if(!albumOf(a.id))M.albums.push(a);for(const a of j.music.artists||[])if(!followedArt(a.id))M.artists.push(a);saveM()}if(Array.isArray(j.authors)){for(const a of j.authors)if(!followed(a.name))A.push(a);saveA()}if(Array.isArray(j.books)){const ids=new Set(B.map(s=>s.id));B=[...B,...j.books.filter(s=>!ids.has(s.id))];saveB()}if(j.settings){const k=S.key;S={...S,...j.settings,key:k||j.settings.key||'',rawg:S.rawg||j.settings.rawg||'',omdb:S.omdb||j.settings.omdb||'',itad:S.itad||j.settings.itad||'',discogs:S.discogs||j.settings.discogs||''};LS.set('rd.settings',S)}close();render()}catch(err){alertBox('That file isn’t a Junkies backup.')}e.target.value=''});
 /* ---------- Import from other apps (Letterboxd, StoryGraph, Sofa Time, IGN Playlist or any list) ----------
    Everything runs in the browser: the file never leaves the phone. Zips are opened here (DecompressionStream). */
 async function unzipText(buf){const d=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('That file isn’t a zip I can open.');
