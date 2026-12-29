@@ -166,26 +166,27 @@ function clock(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes(),M=['January'
 function day(s){var p=s.split('-'),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return +p[2]+' '+M[p[1]-1]+' '+p[0]}
 /* the screens the board rotates through: most wins, best win %, games played */
 var EVERY=15000,views=[],at=0,timer=null;
-function rank(L,f){L.sort(function(a,b){return f(b)-f(a)||b.w-a.w||a.n-b.n||a.h-b.h});return L.map(function(p){var q={h:p.h,name:p.name,w:p.w,n:p.n,r:1,pc:Math.round(p.w/p.n*100)+'%'},i;for(i=0;i<L.length;i++)if(f(L[i])>f(p))q.r++;return q})}
+function rank(L,f){L.sort(function(a,b){return f(b)-f(a)||b.w-a.w||a.n-b.n||a.h-b.h});return L.map(function(p){var q={h:p.h,name:p.name,w:p.w,n:p.n,p:p.p,r:1,pc:Math.round(p.w/p.n*100)+'%'},i;for(i=0;i<L.length;i++)if(f(L[i])>f(p))q.r++;return q})}
 function table(title,cols,L,cells){var h='<table><thead><tr><th class="h" colspan="2" style="text-align:left">'+title+'</th>',i;for(i=0;i<cols.length;i++)h+='<th>'+cols[i]+'</th>';h+='</tr></thead><tbody>';for(i=0;i<L.length;i++)h+='<tr>'+cells(L[i])+'</tr>';return h+'</tbody></table>'}
 function who(p){return '<td>'+p.r+head(p.h)+'</td><td>'+esc(p.name)+'</td>'}
 function and(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]}
-function build(b){var R=(b.rows||[]).map(function(p,i){return{h:i,name:p.name,w:p.w,n:p.n}}),G=b.games||[],V=[],W,P,g;
+function build(b){var R=(b.rows||[]).map(function(p,i){return{h:i,name:p.name,w:p.w,n:p.n,p:p.p||0}}),G=b.games||[],V=[],pts=b.by==='pts',W,P,g;
   if(!R.length)return V;
-  W=rank(R.slice(),function(p){return p.w});P=rank(R.slice(),function(p){return p.w/p.n});
-  W.forEach(function(p){p.sub=p.w+(p.w===1?' win':' wins')});P.forEach(function(p){p.sub=p.pc+' won'});
-  V.push({top:W,html:table('Most wins',['Wins','Played','Win&nbsp;%'],W,function(p){return who(p)+'<td class="w">'+p.w+'</td><td>'+p.n+'</td><td>'+p.pc+'</td>'})});
+  W=rank(R.slice(),function(p){return pts?p.p:p.w});P=rank(R.slice(),function(p){return p.w/p.n});
+  W.forEach(function(p){p.sub=pts?p.p.toFixed(1)+' points':p.w+(p.w===1?' win':' wins')});P.forEach(function(p){p.sub=p.pc+' won'});
+  if(pts)V.push({top:W,html:table('Most points',['Points','Wins','Played'],W,function(p){return who(p)+'<td class="w">'+p.p.toFixed(1)+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'})});
+  else V.push({top:W,html:table('Most wins',['Wins','Played','Win&nbsp;%'],W,function(p){return who(p)+'<td class="w">'+p.w+'</td><td>'+p.n+'</td><td>'+p.pc+'</td>'})});
   V.push({top:P,html:table('Best win rate',['Win&nbsp;%','Wins','Played'],P,function(p){return who(p)+'<td class="w">'+p.pc+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'})});
-  if(G.length){g=G.slice(0,Math.max(5,Math.min(8,R.length))).map(function(x){return{t:1,name:x.t,img:x.img,n:x.n,d:x.d,won:x.won||[],w:0,sub:x.n+(x.n===1?' play':' plays')}});
-    V.push({top:g,html:table('Games played',['Plays'],g,function(x){var i=[];if(x.won.length)i.push(esc(and(x.won))+' won');if(x.d)i.push(day(x.d).replace(/ \d+$/,''));
-      return '<td class="g">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'<svg viewBox="-20 -20 40 40">'+die(RED,5)+'</svg>')+'</td><td class="g">'+esc(x.name)+(i.length?'<small>'+i.join(', ')+'</small>':'')+'</td><td class="w">'+x.n+'</td>'})})}
+  if(G.length){g=G.slice(0,Math.max(5,Math.min(8,R.length))).map(function(x){return{t:1,name:x.t,img:x.img,n:x.n,p:x.p,d:x.d,won:x.won||[],w:0,sub:x.n+(x.n===1?' play':' plays')}});
+    V.push({top:g,html:table('Games played',pts?['Points a win','Plays']:['Plays'],g,function(x){var i=[];if(x.won.length)i.push(esc(and(x.won))+' won');if(x.d)i.push(day(x.d).replace(/ \d+$/,''));
+      return '<td class="g">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'<svg viewBox="-20 -20 40 40">'+die(RED,5)+'</svg>')+'</td><td class="g">'+esc(x.name)+(i.length?'<small>'+i.join(', ')+'</small>':'')+'</td>'+(pts?'<td>'+(x.p?x.p.toFixed(1):'')+'</td>':'')+'<td class="w">'+x.n+'</td>'})})}
   return V}
 function show(i){var v=views[i],d='',k;at=i;$('scene').innerHTML=scene(v.top);$('tbl').innerHTML=v.html;for(k=0;k<views.length;k++)d+='<i'+(k===i?' class="on"':'')+'></i>';$('dots').innerHTML='<span>'+d+'</span>'}
 /* keep the board as tall as its tallest screen, so nothing jumps when it changes */
 function size(){var m=0,i,t=$('tbl');t.style.minHeight='';for(i=0;i<views.length;i++){t.innerHTML=views[i].html;m=Math.max(m,t.offsetHeight)}t.style.minHeight=m+'px'}
 function next(){clearTimeout(timer);if(!views.length)return;document.body.className='fade';setTimeout(function(){if(views.length)show((at+1)%views.length);document.body.className=''},500);timer=setTimeout(next,EVERY)}
 function draw(b,stale){
-  var k=JSON.stringify([b.rows,b.games,b.from]);
+  var k=JSON.stringify([b.rows,b.games,b.from,b.by]);
   if(k!==shown){shown=k;views=build(b);$('dots').innerHTML='';clearTimeout(timer);
     if(views.length){size();show(at<views.length?at:0);timer=setTimeout(next,EVERY)}else{$('tbl').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([])}}
   $('msg').hidden=!!views.length;if(!views.length)$('msg').innerHTML='No games on the board'+(b.from?' since '+day(b.from):' yet')+'. Log a play with players and winners, and the snowmen will start climbing.';
@@ -204,7 +205,7 @@ function load(){if(!code||code==='demo')return;var c=code,x=new XMLHttpRequest()
   x.onerror=x.ontimeout=bad;x.send(JSON.stringify({c:c}))}
 var born=new Date();
 function start(){code=location.hash.replace('#','').toLowerCase().replace(/[^a-z0-9]/g,'')||get('xmas.code')||'';
-  if(code==='demo')return draw({demo:1,rows:[{r:1,name:'Holly',w:7,n:12},{r:2,name:'Nick',w:4,n:11},{r:3,name:'Carol',w:3,n:12},{r:4,name:'Robin',w:1,n:9},{r:5,name:'Ivy',w:3,n:4}],games:[{t:'Catan',n:5,d:'2026-12-22',won:['Holly']},{t:'Ticket to Ride',n:4,d:'2026-12-21',won:['Ivy']},{t:'Carcassonne',n:3,d:'2026-12-20',won:['Nick','Carol']},{t:'Azul',n:2,d:'2026-12-19',won:['Holly']},{t:'Wingspan',n:1,d:'2026-12-18',won:[]}]});
+  if(code==='demo')return draw({demo:1,by:'pts',rows:[{r:1,name:'Holly',w:7,n:12,p:13.9},{r:2,name:'Nick',w:4,n:11,p:9.2},{r:3,name:'Carol',w:3,n:12,p:5.6},{r:4,name:'Robin',w:1,n:9,p:3},{r:5,name:'Ivy',w:3,n:4,p:10.1}],games:[{t:'Catan',n:5,p:2.3,d:'2026-12-22',won:['Holly']},{t:'Ticket to Ride',n:4,p:1.8,d:'2026-12-21',won:['Ivy']},{t:'Carcassonne',n:3,p:1.9,d:'2026-12-20',won:['Nick','Carol']},{t:'Azul',n:2,p:1.8,d:'2026-12-19',won:['Holly']},{t:'Wingspan',n:1,p:2.5,d:'2026-12-18',won:[]}]});
   if(!code)return ask('Type the fridge code from the app: Tabletop, Leaderboard, Show on the fridge.');
   var b=saved();if(b)draw(b);else $('scene').innerHTML=scene([]);load()}
 /* tap the board to move on without waiting */
