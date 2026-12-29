@@ -1,0 +1,389 @@
+# Series that Open Library and Wikidata don't list properly. After an edit run: node series/build.mjs
+# "= id | Series name | Author, Author" then one book a line in reading order: "Title | year | other title; other title". Start a line with "0.5 : " to set its number.
+# "#OL123W" among the other titles gives the Open Library id when a search can't find it (the first is used, any others count as the same book).
+= cole | Elvis Cole and Joe Pike | Robert Crais
+The Monkey's Raincoat | 1987
+Stalking the Angel | 1989
+Lullaby Town | 1992
+Free Fall | 1993
+Voodoo River | 1995
+Sunset Express | 1996 | #OL2005897W
+Indigo Slam | 1997
+L.A. Requiem | 1999
+The Last Detective | 2003
+The Forgotten Man | 2005
+The Watchman | 2007
+Chasing Darkness | 2008
+The First Rule | 2010
+The Sentry | 2011
+Taken | 2012
+The Promise | 2015
+The Wanted | 2017
+A Dangerous Man | 2019
+Racing the Light | 2022
+The Big Empty | 2025
+= flynn | Eddie Flynn | Steve Cavanagh
+The Defence | 2015 | The Defense
+The Plea | 2016
+The Liar | 2017
+Thirteen | 2018
+Fifty-Fifty | 2020
+The Devil's Advocate | 2021
+The Accomplice | 2022
+Witness 8 | 2024
+Two Kinds of Stranger | 2025
+= poe | Washington Poe | M. W. Craven
+The Puppet Show | 2018
+Black Summer | 2019
+The Curator | 2020
+Dead Ground | 2021
+The Botanist | 2022
+The Mercy Chair | 2024
+The Final Vow | 2025
+= koenig | Ben Koenig | M. W. Craven
+Fearless | 2023
+Nobody's Hero | 2024
+= falk | Aaron Falk | Jane Harper
+The Dry | 2016
+Force of Nature | 2017
+Exiles | 2022
+= cartel | The Power of the Dog | Don Winslow
+The Power of the Dog | 2005
+The Cartel | 2015
+The Border | 2019 | Border
+= danryan | Danny Ryan | Don Winslow
+City on Fire | 2021
+City of Dreams | 2023
+City in Ruins | 2024
+= stefanos | Nick Stefanos | George P. Pelecanos, George Pelecanos
+A Firing Offense | 1992
+Nick's Trip | 1993
+Down by the River Where the Dead Men Go | 1995
+= strange | Derek Strange and Terry Quinn | George P. Pelecanos, George Pelecanos
+Right as Rain | 2001
+Hell to Pay | 2002
+Soul Circus | 2003
+Hard Revolution | 2004
+What It Was | 2012
+= malabar | Malabar House | Vaseem Khan
+Midnight at Malabar House | 2020
+The Dying Day | 2021
+The Lost Man of Bombay | 2022 | Lost Man of Dehra Dun
+Death of a Lesser God | 2023
+City of Destruction | 2024
+= mccoy | Harry McCoy | Alan Parks
+Bloody January | 2017
+February's Son | 2019
+Bobby March Will Live Forever | 2020
+The April Dead | 2021
+May God Forgive | 2022
+To Die in June | 2023
+= kindaichi | Detective Kosuke Kindaichi | Seishi Yokomizo, Yokomizo Seishi
+The Honjin Murders | 1946 | 本陣殺人事件
+Death on Gokumon Island | 1948 | Gokumon Island; 獄門島
+The Village of Eight Graves | 1950 | 八つ墓村
+The Inugami Curse | 1951 | The Inugami Clan; 犬神家の一族
+The Devil's Flute Murders | 1953 | 悪魔が来りて笛を吹く
+The Little Sparrow Murders | 1959 | 悪魔の手毬唄
+= assassins | Assassins | Kōtarō Isaka, Kotaro Isaka
+Three Assassins | 2004 | グラスホッパー
+Bullet Train | 2010 | マリアビートル
+The Mantis | 2017 | AX
+Hotel Lucky Seven | 2023 | 777
+= emma | Alias Emma | Ava Glass
+Alias Emma | 2022 | The Chase
+The Traitor | 2023 | Traitor
+The Trap | 2024
+= berlin | Berlin Wartime | Simon Scarrow
+Blackout | 2021
+Dead of Night | 2023
+A Death in Berlin | 2025
+= haven | Cyrus Haven | Michael Robotham
+Good Girl, Bad Girl | 2019 | #OL20646279W; #OL38080771W
+When She Was Good | 2020
+Lying Beside You | 2022
+Storm Child | 2024
+= taiwo | Philip Taiwo | Femi Kayode
+Lightseekers | 2021
+Gaslight | 2023
+= seventeen | Seventeen | John Brownlow
+Agent Seventeen | 2022 | Seventeen
+Assassin Eighteen | 2023
+= stone | Nick Stone | Andy McNab
+Remote Control | 1997
+Crisis Four | 1999
+Firewall | 2000 | Firewall -- Canadian Book Club
+Last Light | 2001
+Liberation Day | 2002
+Dark Winter | 2003
+Deep Black | 2004
+Aggressor | 2005
+Recoil | 2006
+Crossfire | 2007
+Brute Force | 2008
+Exit Wound | 2009
+Zero Hour | 2010
+Dead Centre | 2011
+Silencer | 2013
+For Valour | 2014
+Detonator | 2015
+Cold Blood | 2016
+Line of Fire | 2017
+= ari | Dark Iceland | Ragnar Jónasson
+Snowblind | 2010 | Snjóblinda
+Nightblind | 2014 | Náttblinda
+Blackout | 2011 | Myrknætti
+Rupture | 2012 | Rof
+Whiteout | 2013 | Andköf
+Winterkill | 2020 | Vetrarmein
+= station | John Russell | David Downing
+Zoo Station | 2007
+Silesian Station | 2008
+Stettin Station | 2009
+Potsdam Station | 2010
+Lehrter Station | 2012
+Masaryk Station | 2013
+Wedding Station | 2021
+= dane | Marc Dane | James Swallow
+Nomad | 2016
+Exile | 2017
+Ghost | 2018
+Shadow | 2019
+Rogue | 2020
+Outlaw | 2021
+= aldo | Cesare Aldo | D. V. Bishop
+City of Vengeance | 2021
+The Darkest Sin | 2022 | Darkest Sin
+Ritual of Fire | 2023
+A Divine Fury | 2024
+Carnival of Lies | 2025
+= box88 | Box 88 | Charles Cumming, Alexander Charles Cumming
+Box 88 | 2020 | #OL21679560W
+Judas 62 | 2021
+Kennedy 35 | 2023
+Icarus 17 | 2025
+= cityblues | City Blues Quartet | Ray Celestin
+The Axeman's Jazz | 2014
+Dead Man's Blues | 2016
+The Mobster's Lament | 2019
+Sunset Swing | 2021
+= wilkins | DI Ryan Wilkins | Simon Mason
+A Killing in November | 2022 | Killing in November
+The Broken Afternoon | 2023
+Lost and Never Found | 2024
+A Voice in the Night | 2025
+= caldwell | Cal Hooper | Tana French
+The Searcher | 2020
+The Hunter | 2024
+= verawong | Vera Wong | Jesse Q. Sutanto
+Vera Wong's Unsolicited Advice for Murderers | 2023
+Vera Wong's Guide to Snooping (on a Dead Man) | 2025
+= skink | Skink | Carl Hiaasen
+Double Whammy | 1987
+Native Tongue | 1991
+Stormy Weather | 1995
+Sick Puppy | 1999
+Skinny Dip | 2004
+Star Island | 2010
+Skink: No Surrender | 2014
+Squeeze Me | 2020
+= dance | Kathryn Dance | Jeffery Deaver
+The Sleeping Doll | 2007
+Roadside Crosses | 2009
+XO | 2012
+Solitude Creek | 2015
+= haller | Mickey Haller | Michael Connelly
+The Lincoln Lawyer | 2005 | The Lincoln Lawyer (Mickey Haller #1)
+The Brass Verdict | 2008
+The Reversal | 2010
+The Fifth Witness | 2011
+The Gods of Guilt | 2013
+The Law of Innocence | 2020
+Resurrection Walk | 2023
+The Proving Ground | 2025
+= holeh | Harry Hole | Jo Nesbø, Jo Nesbo
+The Bat | 1997 | Flaggermusmannen
+Cockroaches | 1998 | Kakerlakkene
+The Redbreast | 2000 | Rødstrupe
+Nemesis | 2002 | Sorgenfri
+The Devil's Star | 2003 | Marekors
+The Redeemer | 2005 | Frelseren
+The Snowman | 2007 | Snømannen
+The Leopard | 2009 | Panserhjerte
+Phantom | 2011 | Gjenferd
+Police | 2013 | Politi
+The Thirst | 2017 | Tørst
+Knife | 2019 | Kniv
+Killing Moon | 2022 | Blodmåne
+= witcher | The Witcher | Andrzej Sapkowski
+0.5 : The Last Wish | 1993 | Ostatnie życzenie
+0.7 : Sword of Destiny | 1992 | Miecz przeznaczenia
+1 : Blood of Elves | 1994 | Krew elfów
+2 : Time of Contempt | 1995 | Czas pogardy
+3 : Baptism of Fire | 1996 | Chrzest ognia
+4 : The Tower of the Swallow | 1997 | Wieża Jaskółki; The Tower of Swallows
+5 : The Lady of the Lake | 1999 | Pani Jeziora
+6 : Season of Storms | 2013 | Sezon burz
+7 : Crossroads of Ravens | 2024 | Rozdroże kruków
+= kyiv | The Kyiv Mysteries | Andrei Kurkov, Andrey Kurkov
+The Silver Bone | 2020 | Silver Bone; Самсон и Надежда
+The Stolen Heart | 2021
+= lastlegion | The Last Legionary | Douglas Hill
+0.5 : Young Legionary | 1982
+1 : Galactic Warlord | 1979
+2 : Deathwing over Veynaa | 1980
+3 : Day of the Starwind | 1980
+4 : Planet of the Warlord | 1981
+= huntsman | The Huntsman | Douglas Hill
+The Huntsman | 1982
+Warriors of the Wasteland | 1983
+Alien Citadel | 1984
+= legendslw | Legends of Lone Wolf | Joe Dever, John Grant
+Eclipse of the Kai | 1989 | Joe Dever's Legends of Lone Wolf No. 1
+The Dark Door Opens | 1989 | Legends of Lone Wolf The Dark Door Opens Book 2
+The Sword of the Sun | 1989 | Joe Dever's Legends of Lone Wolf No. 3
+Hunting Wolf | 1990
+The Claws of Helgedad | 1991
+The Sacrifice of Ruanon | 1991
+The Birthplace | 1992
+The Book of the Magnakai | 1992
+The Tellings | 1993
+The Lorestone of Varetta | 1993
+The Secret of Kazan-Oud | 1994
+The Rotting Land | 1994
+= conde | Mario Conde | Leonardo Padura
+Havana Blue | 1991 | Pasado perfecto; Havana Blue (Mario Conde Mystery 3)
+Havana Gold | 1994 | Vientos de cuaresma
+Havana Red | 1997 | Máscaras
+Havana Black | 1998 | Paisaje de otoño
+Adiós Hemingway | 2001
+Havana Fever | 2005 | Neblina del ayer; La neblina del ayer
+Heretics | 2013 | Herejes
+The Transparency of Time | 2018 | La transparencia del tiempo
+= casey | Casey Benedict | Holly Watt
+To the Lions | 2019
+The Dead Line | 2020
+The Hunt and the Kill | 2021
+= tokyo | Tokyo Trilogy | David Peace
+Tokyo Year Zero | 2007
+Occupied City | 2009
+Tokyo Redux | 2021
+= carlyle | Liz Carlyle | Stella Rimington
+At Risk | 2004
+Secret Asset | 2006
+Illegal Action | 2007
+Dead Line | 2008
+Present Danger | 2009
+Rip Tide | 2011
+The Geneva Trap | 2012
+Close Call | 2014
+Breaking Cover | 2016
+The Moscow Sleepers | 2018
+= passenger | The Passenger | Cormac McCarthy
+The Passenger | 2022
+Stella Maris | 2022
+= carney | Ray Carney | Colson Whitehead
+Harlem Shuffle | 2021
+Crook Manifesto | 2023
+= jackpot | Jackpot | William Gibson
+The Peripheral | 2014
+Agency | 2020
+= ranger | Highway 59 | Attica Locke
+Bluebird, Bluebird | 2017
+Heaven, My Home | 2019
+Guide Me Home | 2024
+= halo | Halo: the first novels | Eric S. Nylund, Eric Nylund, William C. Dietz
+Halo: The Fall of Reach | 2001 | The Fall of Reach
+Halo: The Flood | 2003 | The Flood
+Halo: First Strike | 2003 | First Strike
+Halo: Ghosts of Onyx | 2006 | Ghosts of Onyx
+= skandar | Skandar | A.F. Steadman, A. F. Steadman
+Skandar and the Unicorn Thief | 2022
+Skandar and the Phantom Rider | 2023
+Skandar and the Chaos Trials | 2024
+Skandar and the Skeleton Curse | 2025
+= hr | Star Wars: The High Republic | Charles Soule, Justina Ireland, Claudia Gray, Cavan Scott, Daniel José Older, George Mann, Tessa Gratton, Zoraida Córdova, Lydia Kang
+Light of the Jedi | 2021
+A Test of Courage | 2021
+Into the Dark | 2021
+The Rising Storm | 2021
+Race to Crashpoint Tower | 2021
+Out of the Shadows | 2021
+Tempest Runner | 2021
+The Fallen Star | 2022
+Mission to Disaster | 2022
+Midnight Horizon | 2022
+Path of Deceit | 2022
+Quest for the Hidden City | 2022
+Convergence | 2022
+The Battle of Jedha | 2023
+Cataclysm | 2023
+Quest for Planet X | 2023
+Path of Vengeance | 2023
+The Eye of Darkness | 2023
+Escape from Valo | 2024
+Defy the Storm | 2024 | #OL37564083W
+Temptation of the Force | 2024 | #OL37583441W
+Tears of the Nameless | 2024 | #OL37616712W
+Beware the Nameless | 2024
+A Valiant Vow | 2025
+Into the Light | 2025 | #OL45870415W
+Trials of the Jedi | 2025 | #OL45398097W; #OL42536773W
+= thrawnold | Star Wars: The Thrawn Trilogy | Timothy Zahn
+Heir to the Empire | 1991
+Dark Force Rising | 1992
+The Last Command | 1993
+= thrawn | Star Wars: Thrawn | Timothy Zahn
+Thrawn | 2017
+Thrawn: Alliances | 2018 | Alliances
+Thrawn: Treason | 2019 | Treason
+= ascendancy | Star Wars: Thrawn Ascendancy | Timothy Zahn
+Thrawn Ascendancy: Chaos Rising | 2020 | Chaos Rising
+Thrawn Ascendancy: Greater Good | 2021 | Greater Good
+Thrawn Ascendancy: Lesser Evil | 2021 | Lesser Evil
+= aftermath | Star Wars: Aftermath | Chuck Wendig
+Aftermath | 2015 | Aftermath : Star Wars : Journey to Star Wars
+Life Debt | 2016 | Aftermath: Life Debt
+Empire's End | 2017 | Aftermath: Empire's End
+= alphabet | Star Wars: Alphabet Squadron | Alexander Freed
+Alphabet Squadron | 2019
+Shadow Fall | 2020
+Victory's Price | 2021
+= padme | Star Wars: Padmé | E. K. Johnston
+Queen's Shadow | 2019
+Queen's Peril | 2020
+Queen's Hope | 2022
+= galaxysedge | Star Wars: Galaxy's Edge | Delilah S. Dawson, Zoraida Córdova
+A Crash of Fate | 2019
+Black Spire | 2019
+= fcpov | Star Wars: From a Certain Point of View | Renée Ahdieh, Seth Dickinson, Elizabeth Schaefer, Olivie Blake
+From a Certain Point of View | 2017 | #OL19716686W
+The Empire Strikes Back: From a Certain Point of View | 2020 | Star Wars - Empire Strikes Back - From a Certain Point of View; #OL22041324W
+Return of the Jedi: From a Certain Point of View | 2023
+= slough | Slough House | Mick Herron
+Slow Horses | 2010
+Dead Lions | 2013
+Real Tigers | 2016
+Spook Street | 2017
+London Rules | 2018
+Joe Country | 2019
+Slough House | 2021
+Bad Actors | 2022
+Clown Town | 2025
+= rhyme | Lincoln Rhyme | Jeffery Deaver
+The Bone Collector | 1997
+The Coffin Dancer | 1998
+The Empty Chair | 2000
+The Stone Monkey | 2002
+The Vanished Man | 2003
+The Twelfth Card | 2005
+The Cold Moon | 2006
+The Broken Window | 2008
+The Burning Wire | 2010
+The Kill Room | 2013
+The Skin Collector | 2014
+The Steel Kiss | 2016
+The Burial Hour | 2017
+The Cutting Edge | 2018
+The Midnight Lock | 2021
+The Watchmaker's Hand | 2023

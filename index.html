@@ -415,7 +415,8 @@ function stampNew(k,old,v){try{const[list,id,F]=STMP[k],tv=k==='rd.tv',ids=L=>{c
   for(const[i,x]of ids(list(v))){const o=was.get(i);for(const f in F){const a=F[f](x),b=o?F[f](o):null;if(a===null||(!o&&x[f]))continue;
     /* TV: only a new tick today or being marked finished counts, not unticking */if(tv&&f==='doneAt'?(a[0]>(b?b[0]:0)||(a[1]&&o&&!(b&&b[1]))):a!==b)hit.push([x,f])}}
   if(new Set(hit.map(h=>h[0])).size<=20){const t=Date.now();for(const[x,f]of hit)x[f]=t}}catch(e){}}
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const old=ACTK[k]||STMP[k]?localStorage.getItem(k):0;if(STMP[k])stampNew(k,old,v);const nv=JSON.stringify(v);localStorage.setItem(k,nv);if(ACTK[k]&&old!==nv)actNote(k,old,v);if(typeof syncDirty==='function'&&SYNCK.includes(k))syncDirty(k)}catch(e){CANSAVE=false;warn()}}};
+let QUIET=false;/* true while something is saved in the background, so it doesn't count as you doing something */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{const old=ACTK[k]||STMP[k]?localStorage.getItem(k):0;if(STMP[k])stampNew(k,old,v);const nv=JSON.stringify(v);localStorage.setItem(k,nv);if(ACTK[k]&&old!==nv&&!QUIET)actNote(k,old,v);if(typeof syncDirty==='function'&&SYNCK.includes(k))syncDirty(k)}catch(e){CANSAVE=false;warn()}}};
 const SYNCK=['rd.watch','rd.own','rd.top','rd.ranks','rd.nope','rd.tv','rd.books','rd.authors','rd.table','rd.players','rd.sums','rd.rpg','rd.music','rd.games','rd.reading','rd.tbr','rd.act','rd.calf','rd.settings'];const SYSK=['key','rawg','omdb','itad','discogs','dtKey','sa'],ADMK=['gh'];const LOCALONLY=['syncPass','syncErr','syncOk','ghOk','ghErr',...SYSK,...ADMK];
 function warn(){if(CANSAVE||document.getElementById('nosave'))return;const b=document.createElement('div');b.id='nosave';b.className='err';b.style.cssText='margin:12px max(4vw,16px)';b.innerHTML='<b>This browser isn’t letting Junkies save anything</b>, so your key and list vanish when the page reloads. On iPhone: open the Settings app, go to Apps, then Safari, and turn off <b>Block All Cookies</b>. Also make sure the Safari tab isn’t a Private one. Then reload.';document.querySelector('.top').after(b)}
 const DEF_CIN="Odeon | https://www.odeon.co.uk/\nCineworld | https://www.cineworld.co.uk/\nVue | https://www.myvue.com/\nPicturehouse | https://www.picturehouses.com/\nEveryman | https://www.everymancinema.com/\nCurzon | https://www.curzon.com/";
@@ -718,16 +719,17 @@ const isEng=d=>bookLangFilter([d]).length>0;
 const normT=t=>String(t).toLowerCase().replace(/^(the|a|an)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim();
 async function seriesBooks(sk){const r=await ol('series_key:'+sk,'&limit=200');const seen=new Set();return sortBooks(r.docs.filter(d=>!seen.has(d.key)&&seen.add(d.key)).map(d=>bk(d,sk)).filter(b=>b.pos!==null))}
 async function authorBooks(ak,name){const r=await ol(name?`author:"${String(name).replace(/"/g,'')}"`:'author_key:'+ak,'&sort=old&limit=300');const seen=new Map(),out=[];for(const d of bookLangFilter(r.docs)){if(OMNI.test(d.title))continue;const t=normB(d.title),b=bk(d,null),o=seen.get(t);if(o){if(!o.cover&&b.cover)o.cover=b.cover;continue}seen.set(t,b);out.push(b)}return out}
-const yNow0=()=>new Date().getFullYear();const nextOf=s=>s.books.find(b=>!b.read);
+const yNow0=()=>new Date().getFullYear();/* series found for you: the next one after the latest you've read, then any earlier gaps */const nextOf=s=>{if(s.auto){let i=-1;s.books.forEach((b,j)=>{if(b.read)i=j});const n=s.books.slice(i+1).find(b=>!b.read);if(n)return n}return s.books.find(b=>!b.read)};
 function badge(){const n=B.reduce((a,s)=>a+(s.new||[]).length+(s.lastNew||[]).length,0)+(typeof A!=='undefined'?A.reduce((x,a)=>x+(a.new||[]).length,0):0);const a=document.getElementById('bbdg');if(a)a.textContent=n?String(n):'';if(typeof COLL!=='undefined'){for(const[k,id]of[['table','tbdg'],['rpg','rbdg']]){const m=COLL[k].reduce((x,e)=>x+(e.new||[]).length,0);const el=document.getElementById(id);if(el)el.textContent=m?String(m):''}}if(typeof M!=='undefined'){const m=M.artists.reduce((x,a)=>x+(a.new||[]).length,0);const el=document.getElementById('mbdg');if(el)el.textContent=m?String(m):''}}
 async function checkSeries(s){
   let cand=[];
-  if(s.mode==='series')cand=(await seriesBooks(s.skey));
+  if(s.auto)cand=await serNow(s);
+  else if(s.mode==='series')cand=(await seriesBooks(s.skey));
   else if(s.mode==='wikidata'){const have=new Set(s.books.map(b=>b.wd));const rows=await wdMembers(s.wsid);if(!rows.some(r=>!have.has(qid(r.b))))cand=[];else cand=(await wdBooks(s.wsid,s.author)).filter(b=>!have.has(b.wd))}
   else{const maxY=Math.max(0,...s.books.map(b=>b.year||0));cand=(await authorBooks(s.akey,s.author)).filter(b=>(b.year||0)>=maxY)}
-  const known=new Set([...s.books.map(b=>b.key),...(s.ignored||[]),...(s.new||[]).map(b=>b.key)]);const kt=new Set([...s.books,...(s.new||[])].map(b=>normT(b.title)));
-  const fresh=cand.filter(b=>!known.has(b.key)&&!kt.has(normT(b.title)));
-  if(s.mode==='series'||s.mode==='wikidata'){s.books.push(...fresh.map(b=>({...b,read:false})));sortBooks(s.books);s.lastNew=fresh.map(b=>b.title)}
+  const known=new Set([...s.books.map(b=>b.key),...(s.ignored||[]),...(s.new||[]).map(b=>b.key)]);const kt=new Set([...s.books,...(s.new||[])].map(b=>serF(b.title)));
+  const fresh=cand.filter(b=>!known.has(b.key)&&!kt.has(serF(b.title))).map(({aka,ids,...b})=>b);
+  if(s.auto||s.mode==='series'||s.mode==='wikidata'){s.books.push(...fresh.map(b=>({...b,read:false})));sortBooks(s.books);s.lastNew=fresh.map(b=>b.title)}
   else s.new=[...(s.new||[]),...fresh];
   s.checked=TODAY;saveB();return fresh.length;
 }
@@ -763,7 +765,7 @@ async function openBook(key,sid){
   ${(()=>{const r=R.find(y=>y.key===key&&!fin(y));return r?`<div class="shelfbox"><p class="mine"><b>On your shelf</b> · ${fmtLab(r.fmt)} · ${esc(progTxt(r))} <a href="#books/now" data-close>Update</a></p><details class="edd" data-edkey="${esc(key)}" data-i="${R.indexOf(r)}"><summary>Change edition or format</summary><form class="edf" data-i="${R.indexOf(r)}"><label>Format <select name="fmt">${[['book','Print book'],['ebook','Ebook'],['audio','Audiobook']].map(([v,l])=>`<option value="${v}" ${r.fmt===v||(!r.fmt&&v==='book')?'selected':''}>${l}</option>`).join('')}</select></label><label>Pages <input type="number" inputmode="numeric" min="0" name="pages" value="${r.pages||''}"></label><label>Length <input type="number" inputmode="numeric" min="0" name="lh" value="${r.len?Math.floor(r.len/60):''}">h <input type="number" inputmode="numeric" min="0" max="59" name="lm" value="${r.len?r.len%60:''}">m</label><button class="btn sm" type="submit">Save</button></form><div class="edl sub">Loading editions…</div></details><div class="tl"><button class="btn sm ghost" data-bdrop="${R.indexOf(r)}">Remove from shelf</button></div></div>`:`<div class="tl" style="margin:8px 0">${['book','audio'].map(f=>`<button class="btn sm ghost" data-bstart="${f}" data-key="${esc(key)}" data-t="${esc(title)}" data-a="${esc(author)}" data-c="${esc(cover||'')}" data-p="${x.number_of_pages_median||''}" data-sid="${esc(sid||'')}">${f==='book'?'Start reading':'Start listening'}</button>`).join('')}<button class="btn sm ghost" data-bold="1" data-key="${esc(key)}" data-t="${esc(title)}" data-a="${esc(author)}" data-c="${esc(cover||'')}" data-p="${x.number_of_pages_median||''}" data-sid="${esc(sid||'')}">Read it before</button><button class="btn sm ${TBR.some(y=>y.key===key)?'on':'ghost'}" aria-pressed="${TBR.some(y=>y.key===key)}" data-btbr="1" data-key="${esc(key)}" data-t="${esc(title)}" data-a="${esc(author)}" data-c="${esc(cover||'')}">${TBR.some(y=>y.key===key)?'On your want to read list ✓':'Want to read'}</button></div>`})()}${R.filter(y=>y.key===key&&fin(y)).map(r=>`<div class="tl fdate"><span class="sub">${r.fmt==='audio'?'Listened':'Read'}, finished</span>${dateIn('rf'+R.indexOf(r),r.done,'',`data-rdone="${R.indexOf(r)}"`)}</div>`).join('')}
   ${ownBox('page',key,{t:title,img:cover?COVER(cover,'M'):'',sub:author})}
   <h3>Synopsis</h3>${desc?desc.split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="sub">Open Library has no synopsis for this book yet.</p>'}
-  <h3>Get a copy</h3><div class="links"><a class="btn sm ghost" href="https://www.waterstones.com/books/search/term/${q}" target="_blank" rel="noopener">Waterstones</a><a class="btn sm ghost" href="https://www.google.co.uk/search?tbm=bks&q=${q}" target="_blank" rel="noopener">Google Books</a>${key.startsWith('wd:')?`<a class="btn sm ghost" href="https://www.wikidata.org/wiki/${esc(key.slice(3))}" target="_blank" rel="noopener">Wikidata</a>`:`<a class="btn sm ghost" href="https://openlibrary.org${esc(key)}" target="_blank" rel="noopener">Open Library</a>`}</div>
+  <h3>Get a copy</h3><div class="links"><a class="btn sm ghost" href="https://www.waterstones.com/books/search/term/${q}" target="_blank" rel="noopener">Waterstones</a><a class="btn sm ghost" href="https://www.google.co.uk/search?tbm=bks&q=${q}" target="_blank" rel="noopener">Google Books</a>${key.startsWith('wd:s-')?'':key.startsWith('wd:')?`<a class="btn sm ghost" href="https://www.wikidata.org/wiki/${esc(key.slice(3))}" target="_blank" rel="noopener">Wikidata</a>`:`<a class="btn sm ghost" href="https://openlibrary.org${esc(key)}" target="_blank" rel="noopener">Open Library</a>`}</div>
   ${nav?`<h3>In this series</h3>${nav}`:''}</div></div>`);
 }
 /* ---------- followed authors ---------- */
@@ -806,13 +808,16 @@ async function fillCovers(){const objs=[];for(const s of B)objs.push(...s.books)
   if(n){saveB();if(typeof saveA==='function')saveA();saveR()}return n}
 const tbrList=()=>newest(TBR.filter(x=>!R.some(r=>r.key===x.key)),x=>dk(x.added,x.addAt));
 function tbrHTML(){const L=tbrList();if(!L.length)return '';return `<h2 class="month">Want to read</h2>`+L.map(b=>`<div class="row">${b.cover?`<img loading="lazy" src="${COVER(b.cover)}" alt="">`:ph('')}<div><button class="lk" data-book="${esc(b.key)}">${esc(b.title)}</button><div class="sub">${b.author?authLink(b.author):''}</div></div><div class="acts">${rqB('bw|'+b.key,'plus','Start reading')}</div></div>`).join('')}
+/* Series tab: ones you've started first, then those only on Want to read, then finished; A to Z in each */
+function serGroups(){const g=[[],[],[]];for(const s of B)g[(s.new||[]).length||(s.lastNew||[]).length?0:!nextOf(s)?2:s.books.some(b=>b.read)?0:1].push(s);return ['Next book waiting','Not started','All caught up'].map((h,i)=>g[i].length?`<h2 class="month">${h} (${g[i].length})</h2><section class="bgrid">${g[i].sort((a,b)=>a.name.replace(/^the /i,'').localeCompare(b.name.replace(/^the /i,''),'en',{sensitivity:'base'})).map(bookCard).join('')}</section>`:'').join('')}
 async function vBooks(el,ok){
   if(!el.dataset.cvf){el.dataset.cvf='1';fillCovers().then(n=>{delete el.dataset.cvf;if(n&&ok())render()})}
   if(BTAB==='shelf')BTAB='next';
+  autoSeries();
   if(BTAB==='trailers')return vBookTrailers(el,ok);
   if(BTAB==='upcoming')return vBookAnt(el,ok);
   if(BTAB==='library'){const SH=shelfHTML(true),oh=ownGroup('page');el.innerHTML=`<div class="head"><div><h1>Library</h1><p class="lede">${SH.yr.length} finished in ${TODAY.slice(0,4)}</p></div></div>`+(SH.doneH?`<h2 class="month">Read</h2>${SH.doneH}`:'')+oh+(!SH.doneH&&!oh?`<div class="empty">Books you finish and books you own show here. Open any book to mark it read or say which copies you own.</div>`:'');return}
-  if(BTAB==='now'||BTAB==='next'){const SH=shelfHTML(true),onShelf=new Set(SH.cur.map(r=>r.key));const rows=B.map(s=>({s,b:nextOf(s)})).filter(x=>x.b&&!onShelf.has(x.b.key)).sort((x,y)=>((x.b.year||0)>yNow0()?1:0)-((y.b.year||0)>yNow0()?1:0)||(x.b.year||0)-(y.b.year||0));
+  if(BTAB==='now'||BTAB==='next'){const SH=shelfHTML(true),onShelf=new Set(SH.cur.map(r=>r.key));const rows=B.map(s=>({s,b:nextOf(s)})).filter(x=>x.b&&!onShelf.has(x.b.key)&&(!x.s.auto||x.s.books.some(b=>b.read))).sort((x,y)=>((x.b.year||0)>yNow0()?1:0)-((y.b.year||0)>yNow0()?1:0)||(x.b.year||0)-(y.b.year||0));
     el.innerHTML=`<div class="head"><div><h1>Now</h1><p class="lede">${SH.cur.length?`Reading ${SH.cur.length} · `:''}${rows.length} up next in your series · ${tbrList().length?tbrList().length+' want to read · ':''}${SH.yr.length} finished in ${TODAY.slice(0,4)}</p></div></div><h2 class="month">Reading now</h2>`+(SH.curH||`<div class="empty">Nothing on the go. Tap “Start reading” or “Listen” on a book below, or on any book you open.</div>`)+`<h2 class="month">Up next in your series</h2>`+(rows.length?rows.map(({s,b})=>{const out=!b.year||b.year<=yNow0();return `<div class="row">${b.cover?`<img loading="lazy" src="${COVER(b.cover)}" alt="">`:ph('')}<div><button class="lk" data-book="${esc(b.key)}" data-sid="${esc(s.id)}">${esc(b.title)}</button><div class="sub">${esc(s.name)}${b.pos!=null?' · book '+esc(b.pos):''} · ${authLink(s.author)}</div><div>${out?'':`<span class="tag soon">Out ${esc(b.year)}</span>`}</div></div><div class="acts">${out&&R.some(r=>r.key===b.key&&!fin(r))?'<span class="tag mine">On your shelf</span>':''}${out?rqB(`bs|${s.id}|${b.key}`,R.some(r=>r.key===b.key&&!fin(r))?'check':'plus',R.some(r=>r.key===b.key&&!fin(r))?'I’ve read it':'Start reading'):''}</div></div>`}).join(''):`<div class="empty">Nothing waiting. Search for a book above to start a series.</div>`)+tbrHTML();return}
   if(BTAB==='authors'){const need=A.filter(a=>!a.works);if(need.length&&!el.dataset.awk){el.dataset.awk='1';(async()=>{let n=0;for(const a of need){try{a.works=aWorks(await authorBooks(null,a.name));n++}catch(e){}}if(n)saveA();delete el.dataset.awk;if(n&&ok())render()})()}el.innerHTML=`<div class="head"><div><h1>Authors</h1><p class="lede">Tap an author’s name anywhere in Page Junkies to follow them. You’ll be told when they have a new book.</p></div></div>`+(A.length?authorsHTML().replace('<h2 class="month">Authors you follow</h2>',''):`<div class="empty">You’re not following any authors yet.</div>`);return}
   if(BTAB==='cal'&&TBA.page)return vTBA('page',el,ok,'Coming up',`<button class="chip" data-tba="page">Your series and authors</button>`+tbaChip('page'));
@@ -820,7 +825,7 @@ async function vBooks(el,ok){
     const years=[...new Set(items.map(x=>x.b.year))].sort();
     el.innerHTML=`<div class="head"><div><h1>Coming up</h1><p class="lede">New and upcoming books from your series and the authors you follow.</p></div><div class="chips"><button class="chip on">Your series and authors</button>${tbaChip('page')}</div></div>`+(items.length?`<div class="cal">${years.map(yr=>`<div class="d ${yr===y?'today':''}"><b>${yr}</b><span>${yr===y?'This year':''}</span></div><div class="f">${items.filter(x=>x.b.year===yr).map(x=>`<div class="ci">${x.b.cover?`<img loading="lazy" src="${COVER(x.b.cover,'M')}" alt="">`:ph(x.b.title)}<div><button class="lk" data-book="${esc(x.b.key)}" ${x.sid?`data-sid="${esc(x.sid)}"`:''}>${esc(x.b.title)}</button><div class="sub">${authLink(x.by)} · ${esc(x.src)}</div></div></div>`).join('')}</div>`).join('')}</div>`:`<div class="empty">Nothing announced yet from your series or authors.</div>`);return}
   const waiting=B.reduce((a,s)=>a+(nextOf(s)?1:0),0);
-  el.innerHTML=`<div class="head"><div><h1>Book series</h1><p class="lede">${B.length?`${B.length} series · ${waiting} with a next book waiting`:'Add a book you’ve read and Page Junkies works out the rest of its series.'}</p></div><div class="chips">${BADD?'':'<button class="btn" data-badd>Add a series</button>'}</div></div>${BADD?addPanel():''}${B.length?`<section class="bgrid">${B.map(bookCard).join('')}</section>`:BADD?'':`<div class="empty">No series yet. Search for a book you’ve read in the search bar above, then tap “I’ve read this”.</div>`}`;
+  el.innerHTML=`<div class="head"><div><h1>Book series</h1><p class="lede">${B.length?`${B.length} series · ${waiting} with a next book waiting`:'Series are worked out from the books you’ve read, are reading or want to read.'}</p><p class="sub" id="serp" role="status">${esc(ASER||'')}</p></div><div class="chips">${BADD?'':'<button class="btn" data-badd>Add a series</button>'}</div></div>${BADD?addPanel():''}${B.length?serGroups():BADD?'':`<div class="empty">No series yet. Search for a book you’ve read in the search bar above, then tap “I’ve read this”.</div>`}`;
   if(!BADD&&!el.dataset.bchecking){const due=B.filter(s=>!s.checked||(pd(TODAY)-pd(s.checked))/864e5>=7),dueA=A.filter(a=>!a.checked||(pd(TODAY)-pd(a.checked))/864e5>=7);if(due.length||dueA.length){el.dataset.bchecking='1';let found=0;for(const s of due){try{found+=await checkSeries(s)}catch(e){}}for(const a of dueA){try{found+=await checkAuthor(a)}catch(e){}}delete el.dataset.bchecking;if(found&&ok())render()}}
 }
 async function sparql(q){const u='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q);if(mem.has(u))return mem.get(u);const p=fetch(u,{headers:{accept:'application/sparql-results+json'}}).then(r=>{if(!r.ok)throw new Error('Wikidata answered with error '+r.status+'.');return r.json()},()=>{throw new Error('Couldn’t reach Wikidata.')}).then(j=>j.results.bindings.map(b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.value]))));mem.set(u,p);p.catch(()=>mem.delete(u));return p}
@@ -929,6 +934,10 @@ async function bookSearch(q){
   const keys=new Set(top.map(d=>d.key));const of=bookLangFilter(o);return [...top,...(of.length?of:o).filter(d=>!keys.has(d.key))];
 }
 async function pickBook(d){
+  const ex=B.find(s=>s.books.some(b=>b.key===d.key));if(ex){ex.books.find(b=>b.key===d.key).read=true;saveB();BADD=false;BRES=[];BQ='';render();return}
+  const n0=B.length;try{await pickBook1(d)}finally{if(B.length>n0&&S.serNo?.length){const nm=serNm(B[B.length-1].name);if(S.serNo.includes(nm)){S.serNo=S.serNo.filter(x=>x!==nm);LS.set('rd.settings',S)}}}
+}
+async function pickBook1(d){
   const ak=(d.author_key||[])[0],author=(d.author_name||[])[0]||'';
   if(d.series_key?.length){const sk=d.series_key[0];const books=await seriesBooks(sk);const p=posOf(d,sk);
     if(!books.some(b=>b.key===d.key))books.push(bk(d,sk)),sortBooks(books);
@@ -941,6 +950,75 @@ async function pickBook(d){
   const books=await authorBooks(ak,author);if(!books.some(b=>b.key===d.key))books.push(bk(d,null));books.sort((x,y)=>(x.year||9999)-(y.year||9999));
   books.forEach(b=>{b.sel=b.key===d.key});BPICK={name:d.title+' series',author,akey:ak,pickKey:d.key,books};render();
 }
+/* ---------- series for the books you've added (imports, Library, Reading now, Want to read) ----------
+   Any book not yet in a series is looked up in the background when Page Junkies opens: first in series/data.json (series the free sources lack, see series/src.txt),
+   then Open Library's own series, then every series Wikidata has by that author. Series made this way have auto:true and only the books you've really read are ticked.
+   S.serNo = names of series you removed, so they don't come back. rd.serchk (this device) = books nothing was found for, tried again after 60 days. */
+let ASER=null,SERT=0,SERD=null,SERW8=0;
+const serData=()=>SERD||(SERD=fetch('series/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>j.series).catch(()=>{SERD=null;return null}));
+const serNm=t=>normT(String(t).replace(/\bseries\b/gi,'')),serF=t=>foldT(t).replace(/^(the|a|an) /,'');
+/* the ways a title may be written, most exact first: whole, without brackets, then without what's before a dash or colon ("Star Wars - Thrawn Trilogy - Heir to the Empire") */
+const serTs=t=>{t=String(t||'');const g=t.replace(/\s*[\(\[].*$/,'').split(/\s+[-–—]+\s+|\s*:\s+/);return [...new Set([t,...g.map((x,i)=>g.slice(i).join(' '))].map(serF).filter(x=>x&&!/^star wars( the high republic)?$/.test(x)))]};
+const serAu=(list,a)=>{const w=foldT(a).split(' ');return list.some(x=>x&&w.includes(foldT(x).split(' ').pop()))};
+/* which of these books is b? By id, else by title and author */
+function serHit(books,authors,b){const k=books.find(x=>x.key===b.key||(x.ids||[]).includes(b.key));if(k)return k;if(!serAu(authors,b.author))return null;for(const t of serTs(b.title)){const h=books.find(x=>[x.title,...(x.aka||[])].some(y=>serF(y)===t||serF(String(y).replace(/\s*[\(\[].*$/,''))===t));if(h)return h}return null}
+const serMine=()=>{const live=new Set(B.map(s=>s.id)),m=new Map();for(const b of[...R.filter(r=>!r.sid||!live.has(r.sid)),...TBR])if(b.key&&!m.has(b.key))m.set(b.key,{key:b.key,title:b.title||'',author:b.author||'',cover:b.cover||null});return m};
+/* tie your books to a series: the tick follows what you've finished. Done once per book, so unticking by hand sticks */
+function serTie(s,b,mine){if(b.key!==mine.key&&!s.books.some(x=>x.key===mine.key)){b.key=mine.key;b.cover=mine.cover||b.cover}for(const r of R)if(r.key===mine.key&&r.sid!==s.id){r.sid=s.id;if(fin(r))b.read=true}}
+/* books that belong to a series already on the list */
+function serLink(){const mine=serMine();if(!mine.size||!B.length)return mine;const ix=new Map();for(const s of B)for(const b of s.books){ix.set(b.key,[s,b]);const k=serF(b.title)+'|'+foldT(s.author).split(' ').pop();if(!ix.has(k))ix.set(k,[s,b])}
+  for(const[k,b]of mine){let h=ix.get(k);const w=foldT(b.author).split(' ');if(!h)for(const t of serTs(b.title)){for(const x of w)if(h=ix.get(t+'|'+x))break;if(h)break}if(h){serTie(h[0],h[1],b);mine.delete(k)}}return mine}
+/* add a series found for hits=[[your book, its entry in def.books]], or tie them to the one you have */
+function serPut(def,hits){const nm=serNm(def.name);let s=B.find(x=>x.id===def.id||(serNm(x.name)===nm&&serAu([def.author],x.author)));
+  if(!s){if((S.serNo||[]).includes(nm))return false;s={ignored:[],new:[],checked:TODAY,added:TODAY,auto:true,...def,books:def.books.map(b=>({key:b.key,title:b.title,year:b.year||null,cover:b.cover||null,pos:b.pos??null,read:false}))};B.push(s)}
+  for(const[m,e]of hits){let b=s.books.find(x=>x.key===e.key||x.key===m.key||serF(x.title)===serF(e.title));if(!b){b={key:e.key,title:e.title,year:e.year||null,cover:e.cover||null,pos:e.pos??null,read:false};s.books.push(b);sortBooks(s.books)}serTie(s,b,m)}return true}
+/* a box set names its books: "Skandar Series, 4 Books Collection Set, Skandar and the Unicorn Thief, Skandar and the Phantom Rider…" */
+const serBox=(books,authors,b)=>{if(!serAu(authors,b.author))return[];const t=' '+foldT(b.title)+' ',L=books.filter(x=>serF(x.title).length>4&&t.includes(' '+serF(x.title)+' '));return L.length>1?L:[]};
+function serBoxTick(s,m,L){if(!s)return;for(const r of R)if(r.key===m.key){r.sid=s.id;if(fin(r))for(const e of L){const b=s.books.find(x=>serF(x.title)===serF(e.title));if(b)b.read=true}}}
+const serTidy=(L,keep)=>{const pos=new Map(),out=[];for(const b of L.sort((x,y)=>keep.has(y.key)-keep.has(x.key))){if(!keep.has(b.key)&&(OMNI.test(b.title)||(b.pos!=null&&pos.has(b.pos))))continue;if(b.pos!=null)pos.set(b.pos,b);out.push(b)}return sortBooks(out)};
+const serList=(d)=>({id:'sl-'+d.id,name:d.name,author:d.authors[0],mode:'list',lid:d.id,books:d.books.map(b=>({...b,key:b.key||`wd:s-${d.id}-${b.pos}`}))});
+/* Open Library series; a book listed as "1-3" is a collection, so it isn't shown but counts for those three */
+async function serOL(sk,keep=new Set()){const r=await ol('series_key:'+sk,'&limit=200'),L=[],span=new Map();for(const d of r.docs){const raw=String((d.series_position||[])[(d.series_key||[]).indexOf(sk)]||''),m=/^(\d+)\s*[-–]\s*(\d+)$/.exec(raw);if(m)span.set(d.key,[+m[1],+m[2]]);else{const b=bk(d,sk);if(b.pos!==null)L.push(b)}}return{books:serTidy(L,keep),span}}
+/* every series by these authors (Open Library author ids) on Wikidata: Map(author id -> [{sid,name,books}]) */
+const SERW=new Map();
+async function serWD(aks){const need=[...new Set(aks)].filter(a=>/^OL\d+A$/.test(a)&&!SERW.has(a));
+  for(let i=0;i<need.length;i+=40){const part=need.slice(i,i+40);const rows=await sparql(`SELECT DISTINCT ?ak ?b ?bLabel ?s ?sLabel ?ord ?ol ?date WHERE { VALUES ?ak {${part.map(a=>`"${a}"`).join(' ')}} ?a wdt:P648 ?ak. ?b wdt:P50 ?a; p:P179 ?st. ?st ps:P179 ?s. OPTIONAL{?st pq:P1545 ?ord} OPTIONAL{?b wdt:P648 ?ol} OPTIONAL{?b wdt:P577 ?date} SERVICE wikibase:label { bd:serviceParam wikibase:language "en-gb,en,mul". } }`);
+    const by=new Map(part.map(a=>[a,new Map()]));for(const r of rows){const m=by.get(r.ak),sid=qid(r.s),q=qid(r.b);if(!m||sid==='Q462'||/^Journey to Star Wars/.test(r.sLabel)||/^Q\d+$/.test(r.sLabel)||/^Q\d+$/.test(r.bLabel))continue;/* Q462 = all of Star Wars */if(!m.has(sid))m.set(sid,{sid,name:r.sLabel,by:new Map()});const bs=m.get(sid).by,o=bs.get(q)||{wd:q,key:'wd:'+q,title:r.bLabel,pos:null,year:null,cover:null};
+      const p=parseFloat(r.ord),y=parseInt(r.date);if(!isNaN(p)&&o.pos===null)o.pos=p;if(y&&(!o.year||y<o.year))o.year=y;if(/^OL\d+W$/.test(r.ol||''))o.key='/works/'+r.ol;bs.set(q,o)}
+    for(const[a,m]of by)SERW.set(a,[...m.values()].map(s=>({sid:s.sid,name:s.name,books:[...s.by.values()].filter(b=>!b.year||b.year<=yNow0()+3)})).filter(s=>s.books.length>1))}}
+/* a Wikidata series with covers and Open Library ids filled in from the author's books */
+async function serFill(ak,w,keep=new Set()){const num=w.books.some(b=>b.pos!=null);let L=w.books.filter(b=>!num||b.pos!=null||keep.has(b.key)).map(b=>({...b}));const A2=await authorBooks(ak),k=new Map(A2.map(b=>[b.key,b])),t=new Map(A2.map(b=>[serF(b.title),b]));
+  for(const b of L){const o=k.get(b.key)||t.get(serF(b.title));if(!o)continue;if(b.key.startsWith('wd:'))b.key=o.key;b.cover=o.cover;b.year=b.year||o.year}return serTidy(L,keep)}
+/* the present list of books in a series made here, for the weekly check */
+async function serNow(s){if(s.mode==='list'){const d=(await serData()||[]).find(x=>x.id===s.lid);return d?serList(d).books:[]}if(s.mode==='series')return(await serOL(s.skey)).books;await serWD([s.akey]);const w=(SERW.get(s.akey)||[]).find(x=>x.sid===s.wsid);return w?serFill(s.akey,w):[]}
+const serSay=()=>{const e=document.getElementById('serp');if(e)e.textContent=ASER||''};
+const serShow=()=>{if(location.hash.startsWith('#books')&&!BADD&&ov.hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''))render()};
+function serSave(){QUIET=true;try{saveB();saveR()}finally{QUIET=false}}
+async function autoSeries(){if(ASER||Date.now()-SERT<3e5)return;/* wait for your lists from the other devices first */if(signedIn()&&!PULLED){clearTimeout(SERW8);SERW8=setTimeout(()=>{if(PULLED&&location.hash.startsWith('#books'))autoSeries()},6000);return}let mine=serMine();if(!mine.size)return;ASER='Looking for the series your books belong to…';serSay();
+  const before=JSON.stringify(B).length+'|'+R.filter(r=>r.sid).length,sig=()=>JSON.stringify(B).length+'|'+R.filter(r=>r.sid).length;let ok=true;
+  try{
+    mine=serLink();
+    const L=await serData();if(!L)ok=false;else{for(const d of L){const def=serList(d),hits=[],box=[];for(const m of mine.values()){const L=serBox(def.books,d.authors,m),h=!L.length&&serHit(def.books,d.authors,m);if(L.length)box.push([m,L]);else if(h)hits.push([m,h])}if(!hits.length&&!box.length)continue;if(serPut(def,hits))for(const[m,L]of box)serBoxTick(B.find(x=>x.id===def.id||serNm(x.name)===serNm(def.name)),m,L);[...hits,...box].forEach(([m])=>mine.delete(m.key))}}
+    serSave();if(sig()!==before)serShow();
+    const chk=LS.get('rd.serchk',{}),stale=d=>!d||(pd(TODAY)-pd(d))/864e5>=60;let keys=[...mine.keys()].filter(k=>/^\/works\/OL\d+W$/.test(k)&&stale(chk[k]));const tot=keys.length;
+    for(let i=0;i<keys.length;i+=40){const part=keys.slice(i,i+40);ASER=`Looking for the series your books belong to… ${Math.min(i,tot)} of ${tot} checked`;serSay();
+      try{const docs=(await ol('key:('+part.join(' OR ')+')','&limit=80')).docs,left=[];
+        /* Open Library */
+        const grp=new Map();for(const d of docs)(d.series_key||[]).forEach((k,j)=>{const g=grp.get(k)||{k,name:(d.series_name||[])[j]||'',docs:[]};g.docs.push(d);grp.set(k,g)});const used=new Set(),bad=new Set();/* bad: no answer, so try those again another time */
+        await pool([...grp.values()].filter(g=>g.name).sort((a,b)=>b.docs.length-a.docs.length),2,async g=>{const ds=g.docs.filter(d=>!used.has(d.key));if(!ds.length)return;const keep=new Set(ds.map(d=>d.key));let o;try{o=await serOL(g.k,keep)}catch(e){ds.forEach(d=>{bad.add(d.key);used.add(d.key)});return}const{books,span}=o;if(books.length<2)return;const hits=[];
+          for(const d of ds){const m=mine.get(d.key);if(!m)continue;const sp=span.get(d.key);if(sp)for(const b of books)if(b.pos>=sp[0]&&b.pos<=sp[1]&&Number.isInteger(b.pos))span.set(b.key,true);const h=books.find(b=>b.key===d.key);if(h)hits.push([m,h]);if(h||sp)used.add(d.key)}
+          if(!hits.length&&![...span.values()].includes(true))return;
+          const def={id:'so-'+g.k,name:g.name.replace(/\s+series$/i,''),author:(ds[0].author_name||[])[0]||'',mode:'series',skey:g.k,akey:(ds[0].author_key||[])[0],books};
+          if(serPut(def,hits)){const s=B.find(x=>x.id===def.id);if(s)for(const d of ds)if(span.get(d.key)&&R.some(r=>r.key===d.key&&fin(r)))for(const b of s.books)if(span.get(b.key)===true)b.read=true}});
+        /* Wikidata, for what's left */
+        for(const d of docs)if(!used.has(d.key)&&d.author_key?.length)left.push(d);await serWD(left.map(d=>d.author_key[0]));const pick=new Map();
+        for(const d of left){const ak=d.author_key[0],m=mine.get(d.key);if(!m)continue;const c=(SERW.get(ak)||[]).map(w=>({w,h:serHit(w.books,[m.author],m)})).filter(x=>x.h).sort((x,y)=>(y.h.pos!=null)-(x.h.pos!=null)||y.w.books.length-x.w.books.length)[0];if(!c)continue;const k=ak+c.w.sid,g=pick.get(k)||{ak,w:c.w,au:d.author_name[0],hits:[]};g.hits.push([m,c.h]);pick.set(k,g)}
+        await pool([...pick.values()],2,async g=>{let books;try{books=await serFill(g.ak,g.w,new Set(g.hits.map(h=>h[1].key)))}catch(e){g.hits.forEach(h=>bad.add(h[0].key));return}if(books.length<2)return;serPut({id:'sw-'+g.w.sid,name:g.w.name.replace(/\s+series$/i,''),author:g.au,mode:'wikidata',wsid:g.w.sid,akey:g.ak,books},g.hits.map(([m,h])=>[m,books.find(b=>b.wd===h.wd)||h]))});
+        if(bad.size)ok=false;for(const k of part)if(!bad.has(k))chk[k]=TODAY;LS.set('rd.serchk',chk);serSave()}catch(e){ok=false;console.warn(e)}}
+    /* anything a later batch, or another source, found the series for */serLink();serSave();
+    for(const m of serMine().values())for(const s of B){const L=serBox(s.books,[s.author],m);if(L.length){serBoxTick(s,m,L);serSave();break}}
+  }catch(e){ok=false;console.warn(e)}
+  SERT=ok?0:Date.now();ASER=null;serSay();if(sig()!==before)serShow()}
 /* ---------- tabletop + RPG collections (Wikidata) ---------- */
 const CFG={table:{name:'Tabletop Junkies',noun:'board game',cls:'Q131436',key:'rd.table',eg:'Wingspan',extra:'expansion',extras:'expansions'},rpg:{name:'RPG Junkies',noun:'tabletop RPG',cls:'Q1643932',key:'rd.rpg',eg:'Call of Cthulhu',extra:'edition or supplement',extras:'editions and supplements'}};
 const COLL={table:LS.get('rd.table',[]),rpg:LS.get('rd.rpg',[])};const saveC=k=>{LS.set(CFG[k].key,COLL[k]);badge()};
@@ -1986,7 +2064,7 @@ const HOW=[
   ['Films','UK cinema dates are the national release date. Big releases open at Odeon and the other chains that day; smaller films may not reach every cinema, so check before you go.'],
   ['Showtimes','Fetched once a day. “Ends” times allow about 20–30 minutes of ads and trailers, so finish times are estimates. Tap a time to book.'],
   ['TV','UK episode dates come from TVmaze where listed; otherwise the home-country date is marked (e.g. “US date”), or your own UK delay from an episode’s sheet.'],
-  ['Books','Followed authors and series are checked for new books once a week when you open Page Junkies. Book data usually only gives the year, not the day.'],
+  ['Books','Series are worked out from the books you’ve read, are reading or want to read, using Open Library, Wikidata and a built-in list. Remove one and it stays away. Followed authors and series are checked for new books once a week when you open Page Junkies. Book data usually only gives the year, not the day.'],
   ['Music','Followed artists are checked for new albums and EPs once a week when you open Music Junkies. Discographies show studio albums and EPs only; live albums, compilations and singles are left out.'],
   ['Board games and RPGs','New expansions and supplements for the games on your lists are found automatically once a week. Data comes from Wikidata and Wikipedia, which usually only give the year and are patchy for smaller games.'],
 ];
@@ -2937,7 +3015,7 @@ async function onTap(e){
   if(ds.eduse){const[i,cv,pg,fm]=ds.eduse.split('|');const r=R[Number(i)];if(r){if(cv)r.cover=Number(cv);if(pg)r.pages=Number(pg);r.fmt=fm||r.fmt;r.updated=TODAY;saveR()}close();render();return}
   if(ds.bread){const[sid,k]=ds.bread.split('|');const s=B.find(x=>x.id===sid);const b=s?.books.find(x=>x.key===k);if(b){b.read=true;saveB();render();if(!ov.hidden)openBook(k,sid)}return}
   if(ds.bchk){const s=B.find(x=>x.id===ds.bchk);if(!s)return;t.disabled=true;t.textContent='Checking…';try{const n=await checkSeries(s);render();if(!n)alertBox('No new books found for '+s.name+'.')}catch(err){alertBox(err.message);render()}return}
-  if(ds.brm){B=B.filter(x=>x.id!==ds.brm);saveB();render();return}
+  if(ds.brm){const x=B.find(x=>x.id===ds.brm);if(x){S.serNo=[...new Set([...(S.serNo||[]),serNm(x.name)])];LS.set('rd.settings',S)}B=B.filter(x=>x.id!==ds.brm);saveB();render();return}
   if(ds.bnadd||ds.bnign){const[sid,k]=(ds.bnadd||ds.bnign).split('|');const s=B.find(x=>x.id===sid);if(!s)return;const b=s.new.find(x=>x.key===k);s.new=s.new.filter(x=>x.key!==k);if(ds.bnadd&&b){s.books.push({...b,read:false});s.books.sort((x,y)=>(x.year||9999)-(y.year||9999))}else s.ignored.push(k);saveB();render();return}
   if(ds.bseen){const s=B.find(x=>x.id===ds.bseen);if(s){s.lastNew=[];saveB();render()}return}
   if(ds.tf){TF=ds.tf;render();return}
@@ -3032,7 +3110,7 @@ async function impSG(rows){let read=0,cur=0,tbr=0,kept=0,dnf=0,done=0;const miss
       else if(/currently/.test(st)){if(R.some(x=>x.key===key&&!fin(x))){kept++;return}R.push({key,title:d.title||t,author,cover,sid:null,fmt,page:0,pages:null,pos:0,len:null,started:impDate(r['Dates Read'])||'',updated:TODAY});cur++;tbrDrop(key)}
       else{if(TBR.some(x=>x.key===key)||R.some(x=>x.key===key)){kept++;return}TBR.push({key,title:d.title||t,author,cover,added:impDate(r['Date Added'])||TODAY});tbr++}
     }finally{done++;if(done%10===0)impProg('Matching your books',done,rows.length)}});
-  saveR();saveTBR();render();return{title:'StoryGraph import finished',lines:[read&&`${read} finished books added to your Library`,cur&&`${cur} added to Reading now`,tbr&&`${tbr} added to Want to read (Books › Now)`,kept&&`${kept} were already here`,dnf&&`${dnf} books you didn’t finish were left out`],miss}}
+  saveR();saveTBR();render();SERT=0;autoSeries();return{title:'StoryGraph import finished',lines:[(read||cur||tbr)&&'Their series are being worked out now: see Books › Series in a minute or two',read&&`${read} finished books added to your Library`,cur&&`${cur} added to Reading now`,tbr&&`${tbr} added to Want to read (Books › Now)`,kept&&`${kept} were already here`,dnf&&`${dnf} books you didn’t finish were left out`],miss}}
 async function olMatch(t,au,isbn){const ib=String(isbn||'').replace(/[^0-9X]/gi,'');const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
   if(/^(\d{9}[\dX]|\d{13})$/i.test(ib)){try{const d=(await ol('isbn:'+ib,'&limit=1')).docs?.[0];if(d)return d}catch(e){}}
   const clean=t.replace(/\s*[(\[][^)\]]*[)\]]\s*$/,'').replace(/:.*$/,'').trim();const docs=(await ol(clean+(au?' '+au:''),'&limit=5')).docs||[];
