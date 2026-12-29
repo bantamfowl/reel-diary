@@ -1,0 +1,804 @@
+{
+ "v": 1,
+ "games": {
+  "50": {
+   "title": "Lost Cities",
+   "edition": "Kosmos / Thames & Kosmos, 2018 edition",
+   "basis": "official",
+   "src": [
+    [
+     "Thames & Kosmos rulebook (PDF)",
+     "https://thamesandkosmos.com/manuals/full/691821_LC_Card_Game.pdf"
+    ]
+   ],
+   "s": [
+    "A card game for 2 players. You fund expeditions, one for each colour, by playing cards in rising order. Every expedition you start costs 20 points, so only begin those you can finish. Whoever has the most points after three rounds wins.",
+    "1. Put the board between you, with its five-colour side up.\n2. Take out the 12 purple cards. They are only for the long game.\n3. Shuffle the other 60 cards. In each colour there are cards numbered 2 to 10 and 3 **wager cards.**\n4. Deal 8 cards to each player and put the rest face down as the draw pile.\n5. The older player starts the first round.",
+    "Take turns. Each turn has two steps, always in this order.\n\n**1. Play one card,** either:\n\n- **to an expedition:** put it in your own column for that colour. Each number must be higher than the last one there. You can skip numbers, but never go back.\n- **to the discard pile:** put it face up on the board space for its colour.\n\n**Wager cards** multiply an expedition's result. They can only go at the start of a column, before any number. You can play up to 3 in a colour.\n\n**2. Draw one card,** either:\n\n- the top card of the draw pile, or\n- the top card of any discard pile, but not the card you have just discarded.\n\nYou always end your turn with 8 cards.",
+    "Score at the end of each round. For each colour in which you have played at least one card:\n\n1. Add up the numbers.\n2. Subtract 20.\n3. Multiply by 2, 3 or 4 if you played 1, 2 or 3 wager cards. A minus score is multiplied too.\n4. If the column has 8 or more cards, including wager cards, add 20. This bonus isn't multiplied.\n\nA colour you never started scores 0.\n\n*Example: 3, 5, 8 and 10 with one wager card is 26, minus 20 is 6, times 2 is 12 points.*\n\nAdd your totals from all three rounds. The highest wins.",
+    "A round ends **at once** when someone takes the last card of the draw pile. Cards in your hand count for nothing. Near the end, you may spread out the pile to count what's left.\n\nPlay three rounds. The player with more points so far starts the next one."
+   ],
+   "quick": "- Play or discard 1, then draw 1.\n- Numbers must go up. Wagers go first.\n- (Total − 20) × (wagers + 1), then +20 for 8 or more cards.\n- Three rounds.",
+   "check": "- Older editions have only five colours, with no purple cards. The rules are otherwise the same.\n- The rulebook doesn't say how to break a tie.",
+   "h": "945c0337"
+  },
+  "463": {
+   "title": "Magic: The Gathering",
+   "edition": "Wizards of the Coast basic rules, with the current mulligan rule",
+   "basis": "official",
+   "src": [
+    [
+     "Wizards basic rulebook, 2013 (PDF)",
+     "https://media.wizards.com/images/magic/resources/rules/EN_MTGM14_Rulebook_LR.pdf"
+    ],
+    [
+     "Wizards current rules page",
+     "https://magic.wizards.com/rules"
+    ],
+    [
+     "Mulligan rule since 2019",
+     "https://magic.wizards.com/en/news/announcements/london-mulligan-2019-06-03"
+    ]
+   ],
+   "s": [
+    "Two players duel as wizards, each with their own deck of cards. You play **lands** to make magical energy called **mana,** and spend it on creatures and spells. The aim is to bring the other player's life down from 20 to 0. This covers a standard two-player game. Other ways to play, such as Commander, use different rules for decks, life and numbers of players.",
+    "1. Each player brings a deck of at least 60 cards. You can have up to 4 copies of a card, and any number of basic lands (Plains, Island, Swamp, Mountain, Forest).\n2. Each player starts on 20 life.\n3. Decide who goes first at random.\n4. Shuffle your deck, which is now your **library,** and draw 7 cards.\n5. If you don't like your hand, you can take a **mulligan:** shuffle it back and draw 7 again. When you're happy, put 1 card from your hand on the bottom for each mulligan you took.",
+    "Players take turns. Each turn goes in this order.\n\n**1. Beginning**\n\n- **Untap:** turn your used (**tapped,** meaning sideways) cards upright.\n- **Upkeep:** do anything a card says happens now.\n- **Draw** a card. The player who goes first skips this on their first turn.\n\n**2. First main phase.** Do any of these, in any order:\n\n- Play **one land.** You only get one a turn.\n- **Cast spells** by paying the cost in the top right corner. Tap lands for mana: each basic land makes 1 of its colour. Coloured symbols need that colour. A number can be paid with any mana.\n\n**3. Combat**\n\n1. Choose which of your untapped creatures attack, and tap them.\n2. The other player chooses blockers from their untapped creatures. Several can block one attacker, but each blocks only one.\n3. Damage is dealt at the same time. A creature's two numbers are **power / toughness.** Blocked creatures and their blockers deal damage equal to their power to each other. Unblocked attackers damage the player.\n4. A creature with damage equal to its toughness or more dies and goes to the **graveyard** (discard pile).\n\n**4. Second main phase.** The same as the first. You still have only one land for the turn.\n\n**5. Ending.** End-of-turn effects happen, then discard down to 7 cards. Damage on surviving creatures goes away.\n\n**Card types**\n\n| Type | How it works |\n|---|---|\n| Creature | Stays in play. Can attack and block |\n| Artifact, enchantment | Stay in play with a lasting effect |\n| Planeswalker | Stays in play. Use one of its abilities on each of your turns. It can be attacked |\n| Sorcery | One effect, then the graveyard |\n| Instant | Like a sorcery, but you can cast it at **any time,** even in the other player's turn |\n\nEverything except instants can normally be cast only in your own main phases.\n\n**Rules people forget**\n\n- **Summoning sickness:** a creature can't attack, or use an ability that needs tapping, until you've controlled it since the start of your turn. It can still block.\n- **The stack:** when a spell is cast, either player can respond with an instant or ability. The **last** one cast happens first.\n- If a card's words disagree with the rules, the card wins.",
+    "There are no points. You win when the other player loses, which happens when they:\n\n- have 0 or less life\n- have to draw from an empty library\n- have 10 or more poison counters (only some cards give these).\n\nSome cards also say that a player wins or loses. If both players lose at the same moment, the game is a draw.",
+    "The game ends as soon as a player has lost. This is checked all the time, not only at the end of a turn. A player can also concede at any time. Matches are often the best of three games."
+   ],
+   "quick": "- Untap, upkeep, draw, main, combat, main, end.\n- One land a turn.\n- Attackers tap. Blockers don't.\n- New creatures can't attack until your next turn.\n- Hand limit 7, checked at the end of your turn.",
+   "check": "- Each set brings its own special words, such as flying or trample. They are usually explained on the card or on the set's rules page.\n- Your library entry is for Magic as a whole. If you mostly play Commander, that needs its own summary.",
+   "h": "73e2fe4e"
+  },
+  "1258": {
+   "title": "Phase 10",
+   "edition": "Mattel instructions FFY05, 2018",
+   "basis": "official",
+   "src": [
+    [
+     "Mattel instructions (PDF)",
+     "https://service.mattel.com/instruction-sheets/files/FFY05%20Phase%2010%20%5BEnglish_French_German_Italian_Dutch%5D%20%5B5LD%5D.PDF"
+    ]
+   ],
+   "s": [
+    "A rummy-style card game for 2 to 6 players. Everybody works through the same ten **Phases,** which are sets of cards to collect, in order. The first to complete Phase 10 wins. Leftover cards score points against you, and those only matter for ties.",
+    "1. Choose a dealer and put the Phase Reference cards where everybody can see them.\n2. Shuffle, and deal 10 cards face down to each player.\n3. Put the rest face down as the draw pile. Turn the top card over to start the discard pile.\n4. The player to the dealer's left goes first.\n\nIf the first card turned up is a Wild, the first player may take it. If it's a Skip, the first player misses their first turn.",
+    "Play goes clockwise.\n\n1. **Draw** the top card of the draw pile or the discard pile. You can never pick up a Skip.\n2. **Lay down your Phase** if you hold all of it. You can make only one Phase a round.\n3. **Hit:** once your Phase is down, in this turn or an earlier one, add any cards that fit to any Phase on the table, yours or somebody else's.\n4. **Discard** one card.\n\n**The ten Phases**\n\n| Phase | You need |\n|---|---|\n| 1 | 2 sets of 3 |\n| 2 | 1 set of 3 + 1 run of 4 |\n| 3 | 1 set of 4 + 1 run of 4 |\n| 4 | 1 run of 7 |\n| 5 | 1 run of 8 |\n| 6 | 1 run of 9 |\n| 7 | 2 sets of 4 |\n| 8 | 7 cards of one colour |\n| 9 | 1 set of 5 + 1 set of 2 |\n| 10 | 1 set of 5 + 1 set of 3 |\n\n- A **set** is cards of the same number, in any colours.\n- A **run** is numbers in order, in any colours.\n\n**Special cards**\n\n- **Wild:** stands for any number or colour. Use as many as you like, but each Phase needs at least one ordinary numbered card. Once played, a Wild stays where it is until the round ends.\n- **Skip:** discard it to make a player of your choice miss their next turn. You can't skip the same player twice in a row: they must have a normal turn in between. It can't be used in a Phase.",
+    "**At the end of each round,** the player who went out scores 0. Everyone else scores for the cards left in their hand:\n\n| Card | Points against you |\n|---|---|\n| 1 to 9 | 5 |\n| 10 to 12 | 10 |\n| Skip | 15 |\n| Wild | 25 |\n\nLow scores are good, but what wins is finishing Phase 10 first. If two or more players complete it in the same round, the lowest total wins. If that's also tied, those players replay Phase 10 and the first to go out wins.",
+    "**A round ends** when a player gets rid of all their cards, by hitting or discarding. Everyone who laid down their Phase moves to the next one. Everyone else tries the same Phase again. The player to the dealer's left deals next.\n\n**The game ends** at the end of the round in which any player completes Phase 10."
+   ],
+   "quick": "- Draw, lay down, hit, discard.\n- One Phase a round, in order.\n- You can hit only after your own Phase is down.\n- Going out isn't needed to move on: laying down your Phase is.",
+   "h": "72581fbd"
+  },
+  "2952": {
+   "title": "Trivial Pursuit",
+   "edition": "Classic Edition (Hasbro, 2016)",
+   "basis": "copy",
+   "src": [
+    [
+     "How to play Trivial Pursuit Classic Edition, Geeky Hobbies",
+     "https://www.geekyhobbies.com/?p=38597"
+    ]
+   ],
+   "s": [
+    "A general knowledge quiz played round a wheel-shaped board. You answer questions in six categories and collect a coloured wedge for each. The first to fill their wheel and then answer one last question wins. It is competitive, for 2 to 6 players or teams.",
+    "1. Put the board in the middle and the question cards beside it.\n2. Each player or team takes an empty wheel (the wedge holder) and puts it on the hub in the centre of the board.\n3. Choose who goes first.",
+    "1. **Roll the die** and move your wheel exactly that number of spaces. You can go in any direction, including along the spokes, but you can't go over the same space twice in one move.\n2. **Do what the space says:**\n\n| Space | What happens |\n|---|---|\n| Coloured space | Answer a question in that category |\n| Category headquarters (the end of a spoke) | Answer that category's question to win its wedge |\n| Roll again | Roll and move again |\n| Hub, without all your wedges | Answer a question in any category you choose |\n\n3. The player on your left takes a card and reads your question.\n4. **Right answer:** take another turn. If you were on a headquarters, add the wedge to your wheel first.\n5. **Wrong answer:** your turn ends and play goes to the left.\n\nYou can hold only one wedge of each colour. If you get a headquarters question wrong, you have to leave that space and come back to try again.\n\nBefore you start, agree how exact an answer has to be, and how long people have.",
+    "There are no points, only wedges. To win:\n\n1. Collect all six wedges.\n2. Get to the hub by an exact roll.\n3. The other players choose a category, and you answer one question in it.\n\nIf you're right, you win. If you're wrong, stay on the hub. On your next turn the others choose a category for another question.",
+    "The game ends as soon as someone with all six wedges answers their final question on the hub correctly."
+   ],
+   "quick": "- Roll, move exactly, answer.\n- Right: go again. Wrong: next player.\n- Headquarters give wedges.\n- Six wedges, then the hub, then one last question.",
+   "check": "- Your library entry is for Trivial Pursuit in general, and there have been many editions. Some have different ways to win or finish. Check the leaflet in your box.\n- Written from another website's guide, because the publisher's own file couldn't be opened.",
+   "h": "4e9b2ad1"
+  },
+  "11038": {
+   "title": "Fiasco",
+   "edition": "Bully Pulpit Games, card-based revised edition",
+   "basis": "official",
+   "src": [
+    [
+     "Bully Pulpit rulebook, 2021 (PDF)",
+     "https://cdn.shopify.com/s/files/1/0638/2190/6133/files/fiasco_revised_rules_layout_20211025.pdf"
+    ]
+   ],
+   "warn": "Your library entry is linked to a different, older game called Fiasco, from 2003. This summary is for the storytelling game from Bully Pulpit.",
+   "s": [
+    "A storytelling game for 3 to 5 players, with no game master and nothing to prepare. Together you make up and act out a story about ordinary people with big ambitions and poor self-control, in the style of a crime film where everything goes wrong. It takes about 2 hours. It isn't competitive: the aim is a good story, and most characters end badly.",
+    "1. Agree on anything you don't want in the story. Put the **Let's Not** card where all can reach it. Anyone can tap it to skip or change something, with no questions asked.\n2. Together, choose a **playset,** which gives the place and mood.\n3. Put out the board and the Aftermath cards. Put out stacks of Outcome cards: **2 positive and 2 negative for each player.** Put the others away.\n4. Sort the playset's cards into Relationships, Needs, Objects and Locations, and deal them out as the playset says.\n5. **Build connections.** Take turns placing one card at a time:\n   - Put 1 **Relationship** between each pair of neighbours.\n   - Then put 1 detail under each Relationship: a **Need,** an **Object** or a **Location.**\n\n| Players | Details to use |\n|---|---|\n| 3 | 1 Need, 1 Object, 1 Location |\n| 4 | 2 Needs (not next to each other), 1 Object, 1 Location |\n| 5 | 2 Needs, 1 Object, 1 Location, plus 1 more Object or Location |\n\n6. Talk about who you are, using the cards on each side of you, and give your character a name.",
+    "The game has two acts. In each, everybody gets **two turns in the spotlight,** going round the table. On your turn there's a scene about your character. Choose one:\n\n- **Establish:** you decide what the scene is about, where it is and who's there. The others decide how it ends.\n- **Resolve:** the others set up the scene. You decide how it ends.\n\n**Playing a scene**\n\n1. Act it out or describe it. Others can play their own characters or anyone else who's needed.\n2. Partway through, whoever decides the ending picks an Outcome card: **positive** if it goes well for your character, or **negative** if it goes badly.\n3. Finish the scene to match.\n4. Keep the Outcome card face down in front of you.\n\n**The Tilt.** After Act One, things go wrong.\n\n1. Everyone turns over their 2 Outcome cards and adds up each colour, blue and red, then takes the smaller total from the larger.\n2. The player with the highest blue total chooses a blue **Tilt** card. The one with the highest red total chooses a red one.\n3. Have a short break and talk about how these will upset everything.\n\n**Act Two** works the same way, for two more turns each. Bring the Tilt cards into the story.",
+    "Nobody wins. The cards only tell you how things turn out for your character.\n\n**The Aftermath**\n\n1. Going round the table, you may give one of your face-down Outcome cards to somebody else.\n2. Turn yours over. Add up the numbers in each colour and take the smaller from the larger.\n3. Take the Aftermath card for that colour and total. If it has gone, take the next one down. High totals are good, and those close to zero are terrible.",
+    "After the Aftermath, everybody says what became of their character, from the highest total to the lowest. Use a few short moments, such as \"This is me, waiting for a bus that isn't coming.\" When all have finished, the game is over."
+   ],
+   "quick": "- Choose a playset, build connections, Act One, Tilt, Act Two, Aftermath.\n- Establish the scene **or** choose how it ends, never both.\n- 2 scenes each in each act.\n- Tap Let's Not at any time.",
+   "check": "- **Is this the right Fiasco?** The entry in your library is linked to a different, older game of the same name, from 2003. This summary is for the storytelling game from Bully Pulpit. If you own the older one, this doesn't apply.\n- The original book version of Fiasco (2009) uses dice instead of cards.",
+   "h": "4a1e3a7b"
+  },
+  "70919": {
+   "title": "Takenoko",
+   "edition": "Bombyx / Matagot rulebook, 2020 printing",
+   "basis": "official",
+   "src": [
+    [
+     "Takenoko rulebook (PDF)",
+     "https://www.dover.nh.gov/Assets/government/city-operations/library/borrow/library-of-things/TAKENOKO_rulebook_EN.pdf"
+    ]
+   ],
+   "s": [
+    "The players share one bamboo garden belonging to the Emperor of Japan. Everyone lays plots, waters them, grows bamboo with the gardener and eats it with a hungry panda. You compete to complete secret objective cards, and the most points from completed objectives wins. For 2 to 4 players.",
+    "1. Put the pond tile in the middle, with the gardener and the panda on it.\n2. Shuffle the other plot tiles face down as a draw pile.\n3. Put the irrigation channels, improvements and bamboo within reach.\n4. Set the Emperor card aside. Sort the other cards into plot, gardener and panda objectives, and shuffle each as a face-down pile.\n5. Each player takes an individual board, 2 action tokens and 1 objective of each type. Keep these secret.\n6. The tallest player starts.",
+    "Play goes clockwise.\n\n**1. Roll the weather die** (skip this in the first round):\n\n| Weather | Effect |\n|---|---|\n| Sun | Take a third action, different from your other two |\n| Rain | You may add 1 bamboo section to any irrigated plot, up to 4 high |\n| Wind | You may do the same action twice this turn |\n| Storm | Move the panda to any plot. It eats 1 section there |\n| Clouds | Take an improvement and put it on a plot. If none are left, you may move one already in play |\n| ? | Choose any of the above |\n\n**2. Take two different actions,** in any order:\n\n- **Plots:** draw 3 plot tiles, place 1 and put the others under the pile. It must touch the pond, or touch at least two plots already in play.\n- **Irrigation:** take a channel and place it on an edge between two plots. Channels must form an unbroken line from the pond, and can't go on the pond's own edges.\n- **Gardener:** move the gardener any distance in a straight line. Bamboo grows by 1 where they stop and on every adjacent plot of the same colour, if irrigated.\n- **Panda:** move the panda any distance in a straight line. It eats 1 section where it stops. Keep that section on your board.\n- **Objective:** draw 1 objective of any type. You can hold at most 5.\n\n**How things work**\n\n- A plot is **irrigated** if it touches the pond, has a channel on one of its edges, or has a watershed. The first time this happens, 1 bamboo section grows there.\n- Bamboo matches the plot's colour, never grows on a dry plot and is never more than 4 high.\n- The gardener and panda must move at least one space. They can cross or stop on the pond, but not cross gaps.\n\n**Improvements** (one per plot, printed or added):\n\n- **Enclosure:** the panda can stop here but can't eat.\n- **Fertiliser:** bamboo grows by 2 instead of 1.\n- **Watershed:** the plot is always irrigated.\n\n**Completing objectives.** At any time in your turn, show a card whose conditions are met. This isn't an action, and you can complete several.\n\n- **Plot:** the pattern shown is in the garden and every plot in it is irrigated.\n- **Gardener:** the bamboo shown is in the garden and the gardener is standing on that plot, or one of those plots.\n- **Panda:** you have eaten the sections shown. Return them to the supply.",
+    "Add up the points printed on the objectives you completed. The player who triggered the end adds the Emperor card. Cards left in your hand are worth nothing.\n\nMost points wins. If tied, compare points from panda objectives only. If still tied, share the victory.",
+    "The last round starts when a player completes this many objectives:\n\n| Players | Objectives |\n|---|---|\n| 2 | 9 |\n| 3 | 8 |\n| 4 | 7 |\n\nThat player finishes their turn and can still complete more. Every other player then has one last turn."
+   ],
+   "quick": "- Weather (from round 2), then two different actions.\n- Plots, irrigation, gardener, panda, objective.\n- At most 5 objective cards in hand.\n- No water, no growth.",
+   "check": "- The value of the Emperor card is printed on the card. The rulebook text doesn't give it as a number.",
+   "h": "e556f5fb"
+  },
+  "148228": {
+   "title": "Splendor",
+   "edition": "Space Cowboys, 10th-anniversary version, 2024",
+   "basis": "official",
+   "src": [
+    [
+     "Space Cowboys rulebook (read from a copy, PDF)",
+     "https://how-to-play.s3.us-east-2.amazonaws.com/148228/rules/148228_rules.pdf"
+    ]
+   ],
+   "s": [
+    "You are rival merchants collecting gems and using them to buy Development cards. Every card you own makes later cards cheaper, and better cards are worth Prestige points. It is competitive, for 2 to 4 players, and the most Prestige points wins.",
+    "1. Shuffle each of the three levels of Development cards separately. Stack them face down in a column, with level 1 at the bottom and level 3 at the top.\n2. Turn up 4 cards beside each deck.\n3. Shuffle the Noble tiles and turn some up. Sort the gems into piles. Return the extras to the box:\n\n| Players | Nobles | Gems of each colour | Gold |\n|---|---|---|---|\n| 2 | 3 | 4 | 5 |\n| 3 | 4 | 5 | 5 |\n| 4 | 5 | 7 | 5 |\n\n4. The youngest player takes the First Player marker. Nobody starts with any gems.",
+    "Play goes clockwise. Do exactly **one** of these:\n\n- **Take 3 gems of different colours.** If fewer than 3 colours are left, take what you can.\n- **Take 2 gems of the same colour.** Only if there are at least 4 of that colour before you take them.\n- **Reserve a card.** Take a face-up card, or the top card of a deck without showing it, into your hand. Also take 1 gold if there is any. You can hold at most 3 reserved cards, and the only way to get rid of one is to buy it.\n- **Buy a card.** Buy a face-up card or one you reserved. Return the gems shown on it to the supply and place the card in front of you.\n\n**Paying for cards**\n\n- Each card you own shows a gem in its top corner. This is a **bonus**: 1 gem off that colour on every later purchase. A card can end up free, but you never get change.\n- Gold is wild and stands for any gem. You only get gold by reserving.\n\n**At the end of your turn**\n\n1. Replace any card taken from the table, so there are 4 at each level until a deck runs out.\n2. If you have more than 10 gems and gold together, return extras of your choice until you have 10.\n3. If your card bonuses match what a Noble asks for, take that tile. It's free and isn't an action. Take only 1 Noble a turn, even if you qualify for more. Gems in hand don't count.\n\nKeep your gems visible to everyone.",
+    "Your score is the Prestige points on the cards you've bought plus those on your Nobles. It goes up as you play and there is no extra scoring at the end. Reserved cards you didn't buy count for nothing.\n\nMost Prestige points wins. If tied, the tied player with the **fewest** Development cards wins. If still tied, share the victory.",
+    "When a player has 15 or more Prestige points at the end of their turn, keep playing until everyone has had the same number of turns. The player to the right of the first player takes the last turn."
+   ],
+   "quick": "- 3 different gems, or 2 the same (if 4 or more are there), or reserve + 1 gold, or buy.\n- At most 10 tokens and 3 reserved cards.\n- One Noble a turn, for card bonuses only.\n- 15 points triggers the last round.",
+   "h": "e6a971a4"
+  },
+  "183251": {
+   "title": "Karuba",
+   "edition": "HABA, 2015",
+   "basis": "copy",
+   "src": [
+    [
+     "Karuba rules on RulesPal",
+     "https://rulespal.com/karuba/rulebook"
+    ]
+   ],
+   "s": [
+    "Each player leads four explorers across their own jungle island, laying path tiles to connect each explorer to the temple of the same colour. Everyone uses the same tiles in the same order, but where you put them is up to you. It is competitive, for 2 to 4 players. Reaching temples first and collecting gems along the way scores the most.",
+    "1. Each player takes a board and a full set of 36 path tiles.\n2. Place the explorers and temples. Take turns choosing a colour, then put that explorer on a number along the beach edges and its temple on a number along the jungle edges, with at least 3 numbers between them. **Everyone copies this,** so all boards match.\n3. Sort the temple treasures by colour, highest on top:\n\n| Players | Treasures for each colour |\n|---|---|\n| 2 | 5, 3 |\n| 3 | 5, 3, 2 |\n| 4 | 5, 4, 3, 2 |\n\n4. Put the crystals and gold nuggets within reach.\n5. Choose a leader. The leader shuffles their tiles face down. Everybody else lays theirs out face up, sorted by number.",
+    "Everyone plays at the same time.\n\n1. The leader turns over a tile and calls its number.\n2. Everyone finds their own copy of that tile.\n3. Each player chooses one:\n\n**Place it.** Put the tile on any empty space of your board, with the number in the upper left corner. You can't turn it. It needn't connect to anything, and paths may run into the edge. If it shows a crystal or gold, put that piece on it.\n\n**Or discard it to move.** Discard the tile and move **one** explorer up to as many spaces as there are path ends on the tile (2, 3 or 4).\n\n- You move along connected paths only, and must stop at a gap.\n- You can't share the move between explorers.\n- Explorers can't pass or share a space with one another.\n\n**Crystals and gold:** you collect one only if your explorer **stops** on its tile.\n\n**Reaching a temple:** when an explorer gets to the temple of its own colour, take the top treasure of that colour. It must be the right temple. If two or more players get there in the same turn, each takes one: the first takes the highest, and the others take the next one down plus crystals to make up the difference.",
+    "Nothing is scored until the end. Then add up:\n\n- the points on your temple treasures\n- 2 points for each gold nugget\n- 1 point for each crystal\n\nMost points wins. If tied, the player with more tiles on their island wins. If still tied, share the victory.",
+    "The game ends at the end of the turn in which either:\n\n- one player gets all four explorers to their temples, or\n- the last of the 36 tiles has been used."
+   ],
+   "quick": "- Same tile for everyone: place it, or discard it to move.\n- Moves = path ends on the discarded tile.\n- Stop on gems to collect them.\n- First to each temple gets the best treasure.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened.",
+   "h": "72c3cbe7"
+  },
+  "191862": {
+   "title": "Imhotep",
+   "edition": "Kosmos, 2016",
+   "basis": "copy",
+   "src": [
+    [
+     "Imhotep rules on RulesPal",
+     "https://rulespal.com/imhotep/rulebook"
+    ]
+   ],
+   "s": [
+    "You are builders in ancient Egypt. Everybody loads stones onto shared ships, and any player can sail a ship to one of five sites, so your stones may end up somewhere you didn't want. Each site scores in its own way. It is competitive, for 2 to 4 players, and the most points after six rounds wins. This covers the basic game, with side A of the site boards.",
+    "1. Lay out the 5 site boards, all A side up: Market, Pyramids, Temple, Burial Chamber and Obelisks. Put the harbour area opposite them.\n2. Each player takes a supply sled, and the 30 stones of one colour as their personal quarry.\n3. Choose a first player. Going clockwise, players put 2, 3, 4 and 5 stones from their quarry on their sled.\n4. Put everybody's scoring marker on 0.\n5. Sort out the 7 round cards for your number of players. Shuffle them, put 1 back in the box unseen and stack the other 6 face down.\n6. Shuffle the market cards face down.\n\n**At the start of every round:** turn up a round card and put out the 4 ships it shows. Then lay 4 new market cards face up at the Market, discarding any left over.",
+    "Play goes clockwise. Do **one** of these:\n\n- **Get stones:** take 3 stones from your quarry to your sled. The sled holds at most 5.\n- **Load a stone:** put 1 stone from your sled on any empty space of any ship in the harbour.\n- **Sail a ship:** move any ship to a site with no ship yet this round. It must carry at least the minimum shown: 3 stones on a 4-space ship, 2 on a 3-space ship and 1 on the smaller ones. You don't need a stone of your own on it.\n- **Play a blue market card** you already have.\n\n**When a ship arrives,** unload it at once, one stone at a time from front to back.\n\n| Site | What your stones do |\n|---|---|\n| Market | Take 1 face-up card for each of your stones, in unloading order |\n| Pyramids | Go on the next space. Score the points printed there **now** |\n| Temple | Go on in a row from left to right. When the row is full, start again on top |\n| Burial Chamber | Fill the grid column by column |\n| Obelisks | Go on your own tower |\n\n**Market cards**\n\n- **Red:** use at once. You place a stone directly at the Pyramids, Temple, Burial Chamber or Obelisks, as shown.\n- **Blue:** keep it, and use it later as your action. These combine actions, such as loading and sailing in one turn.\n- **Green:** scores at the end for the stones at one site.\n- **Purple statues:** score at the end as a set.",
+    "**During the game**\n\n- **Pyramids:** as each stone is placed.\n- **Temple:** at the end of each round, 1 point for each of your stones you can see from above.\n\n**At the end of the game**\n\n- **Burial Chamber:** each group of your stones joined side by side scores 1, 3, 6, 10 or 15 for 1 to 5 stones, and 2 more for each extra.\n- **Obelisks:** the tallest towers score by number of players. If tied, add up the tied places, share them and round down.\n\n| Players | 1st | 2nd | 3rd | 4th |\n|---|---|---|---|---|\n| 2 | 10 | 1 | – | – |\n| 3 | 12 | 6 | 1 | – |\n| 4 | 15 | 10 | 5 | 1 |\n\n- **Green cards:** 1 point for every 3 stones at that site, whoever they belong to.\n- **Statues:** 1, 3, 6, 10 or 15 for 1 to 5, and 2 more for each extra.\n- **Unused blue cards:** 1 point each.\n\nMost points wins. If tied, the player with more stones left on their sled wins. If still tied, share the victory.",
+    "**A round ends** as soon as the fourth ship has sailed, so one site gets no ship. Score the Temple and return the ships. The player to the left of whoever sailed the last ship starts the next round.\n\n**The game ends** after the sixth round."
+   ],
+   "quick": "- Take 3 stones, load 1, sail a ship, or play a blue card.\n- Sled holds 5.\n- Four ships sail each round. One ship for each site.\n- Pyramids score now, Temple each round, the others at the end.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened.\n- With 2 players the top of the Temple row is 4 stones wide, not 5.",
+   "h": "9d4d2dce"
+  },
+  "225694": {
+   "title": "Decrypto",
+   "edition": "Le Scorpion Masqué rules, September 2019",
+   "basis": "official",
+   "src": [
+    [
+     "Le Scorpion Masqué rulebook (PDF)",
+     "https://www.scorpionmasque.com/sites/scorpionmasque.com/files/decrypto_en_rules_20sep2019.pdf"
+    ]
+   ],
+   "s": [
+    "Two teams each have four secret words. Every round, someone gives their team clues that point to three of the words, in the right order. The other team is listening, and tries to work out the pattern. Clues must be clear enough for your team, but not for theirs. This covers 4 or more players. There's a variant for 3.",
+    "1. Split into two teams, White and Black, sitting opposite each other.\n2. Each team stands its screen up and slides 4 keyword cards into it, so that only their team can read them. The words are numbered 1 to 4.\n3. Each team takes a note sheet and shuffles its own code cards face down.\n4. Put the tokens and the timer in the middle. White tokens are for **interceptions** and black tokens are for **miscommunications.**",
+    "In each round, both teams give clues.\n\n**1. Write clues.** One player from each team is the **Encryptor.** They draw a code card in secret, showing three different numbers from 1 to 4, such as 4.2.1. They write 3 clues, one for each number **in that order,** pointing to their team's words. When one Encryptor has finished, they can turn the timer over: the other then has 30 seconds.\n\n**2. White team's clues.**\n\n1. The White Encryptor reads the 3 clues out. Everybody writes them down.\n2. Both teams talk quietly among themselves and write down the code they think it is. The Encryptor stays silent.\n3. The Black team says their guess first. Then the White team says theirs.\n4. The Encryptor reads out the real code.\n\n**3. Black team's clues.** Do the same with the teams swapped.\n\n**4. Write up.** Copy the clues under the right numbers on your sheet. These are what you use to work out the other team's words. A new player is Encryptor in the next round.\n\n**In round 1,** nobody tries to intercept, because there's nothing to go on yet.\n\n**Rules for clues**\n\n- They must be about what the word **means,** and be something that people can look up.\n- Don't use the word itself, its spelling, its number of letters or its place on the screen.\n- Never use the same clue twice in a game.",
+    "| What happened | Token |\n|---|---|\n| You guess the **other** team's code exactly | 1 white: interception |\n| Your own team gets **its** code wrong | 1 black: miscommunication |\n\n- **2 interceptions:** your team wins.\n- **2 miscommunications:** your team loses.\n\n**If that doesn't settle it** (both teams win or lose together, or 8 rounds are over):\n\n1. Each team scores 1 for each interception and minus 1 for each miscommunication. The higher score wins.\n2. If tied, each team tries to name the other team's 4 words. The most right wins.\n3. If still tied, share the victory.",
+    "Check at the **end of each round,** once both teams' clues are done. The game ends if either team has 2 interceptions or 2 miscommunications, or after round 8."
+   ],
+   "quick": "- Draw a code, write 3 clues in order.\n- Opponents guess first, then your team.\n- 2 white tokens win. 2 black tokens lose.\n- 8 rounds at most. No interceptions in round 1.",
+   "h": "e30a538d"
+  },
+  "226605": {
+   "title": "Fire Tower",
+   "edition": "Runaway Parade Games, special edition rules",
+   "basis": "official",
+   "src": [
+    [
+     "Runaway Parade rulebook (PDF)",
+     "https://static1.squarespace.com/static/5afc5c6be2ccd15d50b0f819/t/65a18596d837752a5ca6a5c9/1705084317389/Rules_SpecialEdition_FORPRINT_withBleed.pdf"
+    ]
+   ],
+   "s": [
+    "Each player guards a fire tower in one corner of a burning forest. You use wind, water and firebreaks to keep the fire away from your own tower, and drive it into everybody else's. It is competitive, for 2 to 4 players, and the last tower standing wins.",
+    "1. Put out the board. The **eternal flame** in the centre is where the fire starts.\n2. Each player takes a corner tower. With 2 players, use opposite corners.\n3. Give each player a Bucket card, placed face up.\n4. Shuffle the Fire Tower cards and deal 5 to each player. The Firestorm card is optional: if you use it, shuffle it in after dealing.\n5. Put the fire gems and firebreaks within reach.\n6. Roll the wind die and turn the weathervane to the direction it shows. The player whose tower is nearest to that direction goes first.",
+    "Play goes clockwise.\n\n**1. Spread the fire.** Put 1 fire gem on an empty space next to any fire, in the direction the wind is blowing.\n\n**2. Do one of these:**\n\n- **Play a card** from your hand, then draw 1.\n- **Discard** as many cards as you like, then draw back to your hand size.\n\n| Card | What it does |\n|---|---|\n| Wind | Do one of three: change the wind to the direction shown, roll the die until you get a different one, or add 1 fire gem in the direction shown |\n| Fire | Add fire gems in the pattern shown. The pattern must touch fire already there |\n| Water | Take fire gems off in the pattern shown. You can't use it inside a tower area or on the eternal flame |\n| Firebreak | Put firebreaks on empty spaces in the pattern shown. Fire can't go there. They can't share an edge with another firebreak, or be in your own tower area |\n\nYou can turn a pattern any way round.\n\n**Bucket:** once in the game, at any point in your turn, turn over your Bucket to take fire away in the pattern shown. It must remove at least 1 gem from your own tower area. It doesn't use up your card action.\n\n**Reckless Abandon:** once your Bucket is used, you may discard 3 Water or 3 Firebreak cards instead of playing a card. This lets you add 2 fire gems, each next to fire already there. Then draw back up.\n\n**Firestorm (optional card):** play it as soon as anyone draws it, then draw a replacement.\n\n1. Roll the wind die. Put a fire gem on every empty space next to fire in that direction.\n2. Roll again for the new wind direction.\n3. Starting with the player who drew it, everyone may discard any number of cards and draw back up.",
+    "There are no points. The last player whose tower hasn't burned wins.\n\n**Burning a tower:** a tower burns when a fire gem is put on the orange space in its far corner. That player is out. Then:\n\n1. The player who did it takes all the cards from the burned player's hand.\n2. The hand size of **everyone** still in the game goes up by 1. Draw or discard to match.\n3. A Firestorm happens, without the discarding at the end.",
+    "The game ends as soon as only one tower is left. Players whose towers burn are out for the rest of the game.\n\nWith 3 or 4 players, the publisher suggests the **Shadow of the Wood** variant, which gives players who are out something to do. See the rulebook."
+   ],
+   "quick": "- 1 fire with the wind, then 1 card, then draw.\n- Or discard any number and draw back up.\n- Water doesn't work in tower areas. The Bucket does.\n- Fire on the orange corner space = out.",
+   "check": "- The rulebook has been revised several times since 2018. If your box is an older one, follow its own leaflet for the Bucket and Firestorm.",
+   "h": "b2579678"
+  },
+  "230802": {
+   "title": "Azul",
+   "edition": "Plan B Games / Next Move rulebook, 2017-2018",
+   "basis": "official",
+   "src": [
+    [
+     "Azul rulebook (PDF)",
+     "https://www.dover.nh.gov/Assets/government/city-operations/library/borrow/library-of-things/azul-rulebook.pdf"
+    ]
+   ],
+   "s": [
+    "You are tiling a palace wall. Each round, players take coloured tiles from shared displays and line them up on their boards. Finished lines move one tile to the wall and score. Tiles you can't use cost you points. It is competitive, for 2 to 4 players, and the most points wins.",
+    "1. Each player takes a board, coloured side up, and puts their scoring marker on 0.\n2. Put Factory displays in a circle: 5 for 2 players, 7 for 3 players, 9 for 4 players.\n3. Put all 100 tiles (20 each of 5 colours) in the bag.\n4. The player who most recently visited Portugal takes the starting player marker, and puts 4 random tiles on each display.",
+    "Each round has three phases.\n\n**1. Factory offer.** The starting player puts the starting marker in the middle of the table and goes first. Going clockwise, on your turn:\n\n1. Choose one colour and take **all** the tiles of that colour from either:\n   - one Factory display. Push its other tiles into the middle.\n   - the middle. The first player to do this each round also takes the starting marker, and puts it in the first free space of their floor line.\n2. Put all the tiles you took in **one** of your 5 pattern lines, filling from right to left. The lines hold 1, 2, 3, 4 and 5 tiles.\n   - A line can hold only one colour.\n   - You can't use a colour in a line if that row of your wall already has it.\n3. Tiles that don't fit, or that you don't want to place, go in your **floor line** from left to right. If that's full, put them in the box lid.\n\nCarry on until all the displays and the middle are empty.\n\n**2. Wall-tiling.** Everyone does this at once, from the top line down:\n\n1. For each **full** pattern line, move its rightmost tile to the space of that colour in the same row of your wall, and score it (see below).\n2. Put the rest of that line's tiles in the lid. Lines that aren't full stay as they are.\n3. Lose points for your floor line, then clear it into the lid.\n\n**3. Prepare the next round.** Whoever has the starting marker puts 4 new tiles on every display and will start. If the bag runs out, refill it from the lid. If that's empty too, start with fewer tiles.",
+    "**During the game,** score each tile as it goes on your wall:\n\n- No tiles directly next to it: 1 point.\n- Otherwise, 1 point for each tile in the unbroken horizontal run it joins, including itself, plus the same for the vertical run. The new tile counts in both if both have at least 2 tiles.\n\n**Floor line:** the spaces cost 1, 1, 2, 2, 2, 3 and 3 points from left to right. The starting marker counts as a tile here. Your score never goes below 0.\n\n**At the end,** add:\n\n| Bonus | Points |\n|---|---|\n| Each complete horizontal row of 5 | 2 |\n| Each complete vertical column of 5 | 7 |\n| Each colour with all 5 tiles on your wall | 10 |\n\nMost points wins. If tied, the player with more complete horizontal rows wins. If still tied, share the victory.",
+    "The game ends after the wall-tiling phase in which any player completes at least one horizontal row of 5 on their wall. Then add the end bonuses."
+   ],
+   "quick": "- Take all of one colour from one place. Put them in one line.\n- Full line = 1 tile to the wall. Leftovers on the floor cost points.\n- Starting marker = a floor space, but you go first next round.\n- A finished horizontal row ends the game.",
+   "check": "- The floor line costs are printed above each space on your board. The rulebook file shows them only as a picture, so go by your board if it differs.",
+   "h": "55224d76"
+  },
+  "233571": {
+   "title": "Star Wars: Legion",
+   "edition": "Atomic Mass Games core rulebook, in force from 1 December 2026",
+   "basis": "official",
+   "src": [
+    [
+     "Atomic Mass Games core rulebook (PDF)",
+     "https://cdn.svc.asmodee.net/production-amgcom/uploads/2026/11/DOC61_SWQ_Rulebook.pdf"
+    ]
+   ],
+   "s": [
+    "A tabletop battle for 2 players with painted miniatures. Each player builds an army of commanders, troops and vehicles, then fights over objectives for up to five rounds. You use command cards to give orders, and players take turns to use one unit at a time. The most **victory points (VP)** wins. This covers the standard 1,000-point game.",
+    "1. **Build your armies.** Each player brings an army of up to 1,000 points, 7 command cards and a battle deck: 3 objective, 3 secondary objective and 3 advantage cards.\n2. **Table.** Use a space 6 feet by 3 feet and add scenery. Agree what each piece does, such as the cover it gives.\n3. **Blue player.** Each rolls 4 black attack dice. The better roll chooses who is the blue player.\n4. **Build the mission.** Shuffle the battle decks and turn up cards to make the mission. Each player may change it twice.\n5. Put out the objectives, and the deployment zones the mission shows.\n6. **Deploy.** Take turns to put units in your own zone.\n7. Put each unit's order token with it, and set the round counter to 1.",
+    "Each round has three phases.\n\n**1. Command phase**\n\n1. Each player secretly chooses a command card, and both reveal. The card with **fewer pips** (dots) wins **priority:** that player goes first this round. If tied, roll a die.\n2. Give face-up **orders** to the number of units on your card.\n3. Shuffle the order tokens of your other units into a pile.\n\n**2. Activation phase.** Players take turns to activate **one unit,** until all have been used. Choose a unit with a face-up order, or draw a token from your pile and use a unit of that type.\n\nWhen a unit activates:\n\n1. **Rally:** roll a white defence die for each **suppression** token on it. Remove one for each block or surge.\n2. Take **2 actions.** You can't repeat one, except Move.\n\n| Action | What it does |\n|---|---|\n| Move | Move the unit leader up to its speed, then put the others close by |\n| Attack | See below |\n| Aim | Gain an aim token: reroll up to 2 attack dice |\n| Dodge | Gain a dodge token: use it to cancel a hit |\n| Standby | Wait, and act when an enemy comes near and does something |\n| Recover | Remove any number of suppression tokens and refresh used cards |\n| Card action | Use an action printed on a card |\n\n**Attacking**\n\n1. Choose an enemy unit in range that you can see.\n2. Choose a weapon for each miniature and gather its dice.\n3. Roll. Spend aim tokens to reroll.\n4. If the defender has **cover,** they roll 1 white defence die for each ordinary hit. In light cover, each block cancels a hit. In heavy cover, each surge does too. Each dodge token spent then cancels 1 more. Neither works on critical hits.\n5. The defender rolls 1 defence die for each hit left. Each block stops one.\n6. Each hit not stopped is a **wound.** A miniature is removed when its wounds are used up.\n7. After a ranged attack that hit, the defender gains 1 suppression token.\n\n**Suppression**\n\n- **Suppressed** (tokens equal its courage or more): 1 fewer action, but its cover is one level better.\n- **Panicked** (tokens are twice its courage or more): no actions.\n\n**Melee.** Units touching an enemy are **engaged.** They can only fight each other, and can't shoot. To leave, a unit uses a move action to **withdraw** at speed 1, and can't attack or go on standby in that activation.\n\n**3. End phase**\n\n1. Score VP from the mission.\n2. Clear the round's leftover tokens and used command cards, in the order the rulebook lists.\n3. Take back your order tokens and move the round counter on.",
+    "You score VP as the mission cards say, usually for holding objectives at the end of a round. Destroying units matters only where a card says so.\n\nYou win if:\n\n- you have **12 VP or more** at the end of a round, and more than your opponent\n- you're the only player with units left at the end of a round, or\n- you have the most VP after round 5.\n\n**If tied,** add up the points cost of each player's own units that were defeated. The lower total wins. If that's tied too, it's a draw.",
+    "Check at the end of every round. The game ends when somebody has met one of the first two conditions above, or after the fifth round."
+   ],
+   "quick": "- Command, activate in turn, end phase.\n- Fewer pips goes first.\n- 2 actions a unit. Only Move can be repeated.\n- Dice, aim, cover, dodge, defence, wounds, suppression.\n- 12 VP, or the most after 5 rounds.",
+   "check": "- **The rules changed on 1 December 2026.** Older rulebooks, including those in many boxes, differ on missions and scoring.\n- The online copy of the rulebook was cut off at the End phase. Check there which tokens and command cards are cleared.\n- Keywords on unit cards, such as Mercenary, aren't covered here. Look them up in the rulebook.",
+   "h": "11d9dad3"
+  },
+  "244521": {
+   "title": "The Quacks of Quedlinburg",
+   "edition": "Schmidt Spiele English rules, 2024",
+   "basis": "official",
+   "src": [
+    [
+     "Schmidt Spiele rulebook (PDF)",
+     "https://www.schmidtspiele.de/files/Retail/72dpi_PNG/88220_Quack_rules_english_2024.pdf"
+    ]
+   ],
+   "s": [
+    "You are quack doctors brewing potions by pulling ingredient chips out of your own bag, one at a time. The longer you go, the better the potion, unless too many white cherry bombs blow up your pot. You spend each round's results on better ingredients. It is competitive, for 2 to 4 players, and the most victory points (VP) after 9 rounds wins.",
+    "1. Put the scoring track out, with the round marker on 1. Shuffle the fortune cards face down.\n2. Lay out the ingredient books. For a first game use the set 1 side. Orange and black are always used. Black has a side for your number of players.\n3. Sort the chips by colour and value. **Yellow** can't be bought until round 2, and **purple** until round 3.\n4. Each player takes a pot, a bag, a flask, a droplet, a rat stone and score markers. Use the main side of the pot, with the flask full side up.\n5. Put your droplet on the 0 space in the middle of your pot, and take 1 ruby.\n6. Put these 9 chips in your bag:\n\n| Chip | How many |\n|---|---|\n| White 1 | 4 |\n| White 2 | 2 |\n| White 3 | 1 |\n| Orange 1 | 1 |\n| Green 1 | 1 |",
+    "Each round everybody plays at the same time.\n\n**1. Fortune card.** Turn one over and read it out. Purple cards happen now. Blue cards last the whole round.\n\n**2. Rats** (from round 2). Count the rat tails on the scoring track between you and the leader. Put your rat stone that many spaces beyond your droplet. You start from there this round.\n\n**3. Brew.** Draw chips from your bag one at a time. Place each one as many spaces beyond your last chip as its number. Some colours do something when placed: see their books. You can stop at any time.\n\n- **Exploding:** if your white chips add up to **more than 7,** your pot explodes and you must stop.\n- **Flask:** if you've just drawn a white chip and haven't exploded, you can put it back in the bag. Turn the flask over: it's empty until you refill it.\n\n**4. Work out the results,** in this order. Look at the space **just after** your last chip.\n\n1. **Bonus die:** whoever got furthest without exploding rolls it. If tied, each rolls.\n2. **Chip powers:** use black, green and purple chips.\n3. **Rubies:** take 1 if your space shows one.\n4. **Points:** score the VP on your space.\n5. **Shopping:** use the coins shown on your space to buy 1 or 2 chips. If you buy 2, they must be different colours. Unspent coins are lost.\n6. **Spend rubies:** as often as you like, pay 2 to move your droplet 1 space forward for good, or to refill your flask.\n\nIf your pot **exploded,** you choose either points or shopping, not both, and can't roll the die. Everything else is the same.\n\nPut all your chips back in the bag, and pass the start of the fortune cards to the left.\n\n**Special rounds**\n\n- Round 2: yellow goes on sale.\n- Round 3: purple goes on sale.\n- Round 6: everyone adds another white 1 to their bag.",
+    "**Each round** you score the VP on your space, and any from the bonus die, chips and fortune cards.\n\n**At the end of round 9** you can't buy chips. Instead:\n\n- every 5 coins on your space gives 1 VP\n- every 2 rubies gives 1 VP.\n\nMost VP wins. If tied, the player who got further in their pot in the last round wins. If still tied, share the victory.",
+    "The game ends after round 9. In that round, everybody draws at the same moment: hold a chip in your closed fist and open together. Anyone who wants to stop shows an empty hand."
+   ],
+   "quick": "- Fortune card, rats, brew, results.\n- White total over 7 = bang.\n- Results: die, chips, ruby, points, shop, spend rubies.\n- Exploded: points **or** shopping.\n- 2 rubies = droplet +1, or a full flask.",
+   "check": "- Earlier printings are worded differently in places. This follows the 2024 English rules.",
+   "h": "29fcdfc8"
+  },
+  "254617": {
+   "title": "Monopoly: Cheaters Edition",
+   "edition": "Hasbro E1871, UK version",
+   "basis": "official",
+   "src": [
+    [
+     "Hasbro rules (read from a copy, PDF)",
+     "https://richunclepennybags.co.uk/wp-content/uploads/2022/11/Monopoly-Cheaters-Edition-rules-instructions.pdf"
+    ]
+   ],
+   "s": [
+    "Monopoly in which cheating is part of the game. Cards show what you can try, such as moving someone else's piece or taking a note from the bank. Get away with it and you're rewarded. Get caught and you pay, or end up handcuffed to the board. It is competitive, for 2 to 6 players, and the most cash at the end wins.",
+    "1. Put the bank's money and the Title Deed cards by the board. There's **no banker,** so everybody handles the money.\n2. Give each player £1,500.\n3. Put one hotel on **Pentonville Road.** Whoever buys that property gets it free. Keep the others by the board.\n4. Shuffle the Chance, Community Chest and Cheat cards separately and put them face down on the board.\n5. Turn up 5 Cheat cards and lay them in the middle of the board.\n6. Everyone puts a token on GO. Keep the handcuffs handy. The highest roll goes first.",
+    "1. Roll both dice and move clockwise.\n2. Do what the space says.\n3. If you rolled a double, take another turn. Three doubles in a row sends you to Jail.\n\n| Space | What to do |\n|---|---|\n| Unowned property | You **must** buy it, or auction it. Bids start at £10 and go up in £10s |\n| Someone's property | Pay rent, but only if the owner asks before the next player rolls. Rent is double if they own the full colour set |\n| Grafton Street | Free to whoever lands on it first |\n| Station | Move on to the next station. Your turn ends |\n| Chance, Community Chest | Draw a card. You can hold only one of each at a time |\n| Free Parking | Draw a Chance or Community Chest card |\n| Go To Jail | Go straight to Jail |\n| GO | Collect £200 whenever you pass |\n\nThere are no utilities, taxes or mortgages, and no houses.\n\n**Hotels:** once you own a full colour set, you can buy hotels for it at any time, at the price on the Title Deed. Each property can have only one.\n\n**Deals:** you can buy, sell and swap properties with other players at any time.\n\n**Cheating**\n\n- At any time, even in somebody else's turn, you can try one of the 5 face-up cheats.\n- **You get away with it** if nobody notices before the next player rolls. Say so, take the card and collect the reward on the back.\n- **You're caught** if anyone calls you out in time. Undo the cheat and take the penalty on the back of the card.\n- **A wrong accusation** costs the accuser £100, paid to the player they accused, if that player can prove it.\n- Turn up a new Cheat card, so there are always 5.\n\n**Jail:** put the handcuffs on. You can still collect rent. To get out, do one of these:\n\n- Pay £50 at the start of your turn.\n- Use a Get Out of Jail Free card.\n- Roll a double. You have three turns to try, then you must pay.\n- Succeed with an Escape Artist cheat.\n- Somebody else is sent to Jail and takes your place.",
+    "Only cash counts. At the end, each player collects the **rent** on each property they own from the bank. Then count your money. The most cash wins.",
+    "When the last property has been bought, everybody keeps playing until they get back to GO. When you reach it, stop there and collect £200. You take no more turns. When every player is on GO, the game is over."
+   ],
+   "quick": "- Roll, move, buy or auction, cheat.\n- Ask for your rent before the next roll.\n- A cheat works if nobody spots it before the next roll.\n- Wrong accusation: £100.\n- All properties sold: race back to GO.",
+   "check": "- The rules don't say how to break a tie for the most cash.\n- The property names are from the UK board. Other countries' versions use different names.",
+   "h": "8aab1e5e"
+  },
+  "262543": {
+   "title": "Wavelength",
+   "edition": "Palm Court / CMYK",
+   "basis": "official",
+   "src": [
+    [
+     "Wavelength rulebook (read from a copy, PDF)",
+     "https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Wavelength%20Instructions.pdf"
+    ]
+   ],
+   "s": [
+    "Two teams try to read each other's minds. One player sees where a target is hidden on a dial between two opposites, such as Hot and Cold. They give a clue, and their team turns the dial to where they think it is. The first team to 10 points wins.",
+    "1. Split into two teams. They needn't be the same size.\n2. Put the device in the middle, with its screen closed, and the cards within reach.\n3. Put both score markers on 0. The team going **second** starts with 1 point instead.\n4. The first team chooses a player to be the **Psychic.**",
+    "Teams take turns.\n\n**1. Psychic phase**\n\n1. The Psychic draws a card, chooses one side of it and reads the two opposites out. Put it in the device so everyone can see it.\n2. With the screen closed, the Psychic spins the wheel to hide the target. They then open the screen so that only they can see where it is.\n3. They think of a **clue** that belongs at that point between the two opposites.\n4. They close the screen and say the clue.\n\n**2. Team phase.** The rest of the team talk about it and turn the dial to where they think the middle of the target is. The Psychic must say nothing and keep a straight face.\n\n**3. Left/right phase.** The other team guesses whether the middle of the target is to the left or the right of the dial.\n\n**4. Score.** Open the screen and score. Then the other team takes a turn. Change the Psychic each time.\n\n**Rules for clues**\n\n- Give one idea, and don't make things up. Don't join several ideas together to be more exact.\n- It must be about something real, and about the subject on the card.\n- Don't use words on the card, or words that mean the same.\n- Don't use numbers, percentages or anything else that says the position directly.",
+    "The team that turned the dial scores by where it points:\n\n| Dial points to | Points |\n|---|---|\n| The middle section | 4 |\n| The next section out | 3 |\n| The outer section | 2 |\n| Anywhere else | 0 |\n\nIf it's on a line, take the higher score.\n\nThe **other team** scores 1 if they guessed left or right correctly, but nothing if the dial was in the middle section.\n\n**Catching up:** if a team scores 4 points and is still behind, they take another turn straight away.\n\nThe first team to 10 points wins.",
+    "The game ends when a team has 10 points or more. If both teams get there with the same score, each takes one more turn, and the higher score wins. Repeat if still tied."
+   ],
+   "quick": "- Psychic looks, gives one clue, closes the screen.\n- Team turns the dial. The others say left or right.\n- 4, 3, 2 for the team. 1 for the others.\n- 4 points but still behind: go again.\n- First to 10.",
+   "check": "- There's also a cooperative version for small groups, played over 7 cards, which isn't covered here.",
+   "h": "ed77cd3d"
+  },
+  "266192": {
+   "title": "Wingspan",
+   "edition": "Stonemaier Games base game, 2019",
+   "basis": "official",
+   "src": [
+    [
+     "Stonemaier rulebook (read from a copy, PDF)",
+     "https://cs.uwaterloo.ca/~dtompkin/archive/dtlib/base/Wingspan.pdf"
+    ]
+   ],
+   "s": [
+    "You run a wildlife reserve and try to attract the best birds. Each bird you play goes in one of three habitats and makes that habitat's action stronger. It is competitive, for 1 to 5 players, over 4 rounds. The most points from birds, eggs, bonus cards and goals wins. This covers 2 or more players without expansions.",
+    "1. Shuffle the bird cards and put 3 face up in the tray, with the deck beside it.\n2. Shuffle the bonus cards. Put the food and egg tokens within reach.\n3. Drop all 5 food dice into the birdfeeder.\n4. Choose a side of the goal board: green (compete for places) or blue (score for each item). Put a random goal tile on each of the 4 rounds.\n5. Each player takes a player mat, 8 action cubes, 2 random bonus cards, 5 bird cards and 5 food tokens, one of each type.\n6. Keep as many of the 5 birds as you like, but discard 1 food for each one you keep. Keep 1 of the 2 bonus cards.\n7. Choose the first player at random.",
+    "Players take one turn each, clockwise, until everyone has used all their cubes. You have **8 turns in round 1, then 7, 6 and 5.** On your turn, use one cube to take one of four actions.\n\n**1. Play a bird.** Choose a card from your hand and one of the habitats shown on it. It goes in the leftmost empty space of that row.\n\n- Pay its food cost. Any 2 food tokens can stand in for 1 of any type.\n- Pay eggs from birds on your mat: none for the first column, 1 for the second and third, 2 for the fourth and fifth.\n- If it has a \"when played\" power, you may use it now.\n\n**The other three actions.** Put your cube on the leftmost space with no bird in that row, and gain what's printed there. The more birds in the row, the more you gain.\n\n| Row | You gain | You may also swap |\n|---|---|---|\n| Forest | Food from the birdfeeder: take one die for each and gain a token | 1 bird card for 1 more food |\n| Grassland | Eggs, placed on any birds with room | 1 food for 1 more egg |\n| Wetland | Bird cards, from the tray or the deck | 1 egg for 1 more card |\n\nThe swap is only available on spaces that show it, and only once per action.\n\n**Then use brown powers.** Move the cube from right to left along the row. You may use the brown power of each bird it passes.\n\n**Other rules**\n\n- **Pink powers** work on other players' turns, once between your own turns.\n- **Birdfeeder:** if it's empty, throw all 5 dice back in. If all the dice left show the same face, you may do the same before taking food.\n- Each bird can hold only as many eggs as its card shows. There is no limit to your hand or food.\n- Refill the tray at the end of your turn, not during it.\n\n**Between rounds**\n\n1. Take back your cubes, and score the round's goal by putting one cube on the goal board. This is why you have one turn fewer next time.\n2. Discard the face-up birds and lay out 3 new ones.\n3. Pass the first player token clockwise.",
+    "**At the end of each round,** score the goal:\n\n- **Green side:** first, second and third place score what's printed for that round. If tied, add the points for the tied places, share them and round down. You need at least 1 of the item.\n- **Blue side:** 1 point for each item, up to 5.\n\n**At the end of the game,** add up:\n\n- the points printed on your birds\n- your bonus card or cards\n- your end-of-round goals\n- 1 point for each egg on your birds\n- 1 point for each food token stored on a bird\n- 1 point for each card tucked under a bird\n\nMost points wins. If tied, the player with the most unused food tokens wins. If still tied, share the victory.",
+    "The game ends after the fourth round. There's nothing that ends it early. If the bird deck runs out, shuffle the discards."
+   ],
+   "quick": "- 8, 7, 6, 5 turns.\n- Play a bird, gain food, lay eggs or draw cards.\n- Egg cost by column: 0, 1, 1, 2, 2.\n- Any 2 food = 1 of any type when playing a bird.\n- Brown powers go right to left.",
+   "check": "- The amounts you gain in each column are printed on the player mat. They differ between the original mat and the one in the Oceania expansion.",
+   "h": "3365720e"
+  },
+  "295947": {
+   "title": "Cascadia",
+   "edition": "Flatout Games / AEG base game",
+   "basis": "copy",
+   "src": [
+    [
+     "Cascadia rules on RulesPal",
+     "https://www.rulespal.com/cascadia/rulebook"
+    ],
+    [
+     "Cascadia rules on Official Game Rules",
+     "https://officialgamerules.org/game-rules/cascadia/"
+    ]
+   ],
+   "s": [
+    "You build a patch of the Pacific Northwest by laying habitat tiles and settling animals on them. Joined-up habitats score, and each kind of animal scores in its own way. It is competitive, for 1 to 4 players, with 20 turns each. The most points wins. This covers 2 to 4 players.",
+    "1. Shuffle the habitat tiles and count out a face-down stack: **43** for 2 players, **63** for 3, **83** for 4. Return the others to the box.\n2. Put all 100 wildlife tokens in the bag.\n3. Choose 1 scoring card for each animal: bear, elk, salmon, hawk and fox. Use the A cards for a first game.\n4. Turn up 4 tiles in a row. Draw 4 tokens and put one under each tile, making 4 pairs.\n5. Give each player a random starter tile (three joined habitats).\n6. Put the Nature Tokens within reach, and choose a first player.",
+    "Play goes clockwise.\n\n**1. Check for too many of one animal**\n\n- If all 4 tokens are the same, you must replace all 4. Repeat if needed.\n- If exactly 3 are the same, you may replace those 3, once a turn.\n\n**2. Take a pair:** one tile and the token under it.\n\n**3. Place the tile** so that at least one edge touches a tile you already have. The habitats don't have to match.\n\n**4. Place the token** on any of your tiles that shows that animal and is empty. It needn't be the new tile. Only one token goes on each tile, and it never moves. If you can't place it, or don't want to, put it back in the bag.\n\n**5. Nature Tokens:** if you put an animal on a **Keystone tile** (one habitat and one animal, with a pine cone symbol), take 1 Nature Token.\n\n**6. Refill** the tile and token you took.\n\n**Spending Nature Tokens.** Spend as many as you like in a turn. Each lets you do one of these:\n\n- take any tile and any token, not just a pair\n- replace any number of the 4 tokens.",
+    "Everything is scored at the end.\n\n1. **Animals:** score each animal by its scoring card.\n2. **Habitats:** for each of the 5 habitats, score 1 point for each tile in your largest joined-up group. Tiles join only where the edges show the same habitat.\n3. **Largest habitat bonus,** for each habitat:\n\n| Players | Largest | Second largest |\n|---|---|---|\n| 2 | 2 | 0 |\n| 3 or 4 | 3 | 1 |\n\n   - 2 players tied for largest: 1 point each.\n   - 3 or 4 players, two tied for largest: 2 each and nothing for second. Three or four tied: 1 each and nothing for second.\n   - Tied for second: nothing.\n\n4. **Nature Tokens:** 1 point for each one left.\n\nMost points wins. If tied, the player with more Nature Tokens wins. If still tied, share the victory.",
+    "The game ends when there are no tiles left to refill the row. Everybody will have had exactly 20 turns."
+   ],
+   "quick": "- Take a tile and token, place both, refill.\n- 4 the same: replace. 3 the same: you may.\n- Keystone tile + matching animal = 1 Nature Token.\n- 20 turns each.",
+   "check": "- Written from two copies of the rules on other websites, because the publisher's own PDF couldn't be opened. They disagreed on the number of tiles. The numbers here give exactly 20 turns each, which both agree on.",
+   "h": "83c53fd8"
+  },
+  "342070": {
+   "title": "Thunder Road: Vendetta",
+   "edition": "Restoration Games base game rulebook, 2022",
+   "basis": "official",
+   "src": [
+    [
+     "Restoration Games rulebook (PDF)",
+     "https://restorationgames.com/wp-content/uploads/2023/11/TRV-Base-Game-Rulebook.pdf"
+    ]
+   ],
+   "s": [
+    "A car chase with guns for 2 to 4 players. Each player drives a crew of three cars, small, medium and large, down a road that keeps extending in front and falling away behind. Win by crossing the finish line first, or by being the only player with a working car.",
+    "1. Choose a starting tile (Parking Lot or Runway to Ruin) as the rear of the road. Shuffle the other road tiles, then draw one for the middle and one for the front. Keep the finish line nearby.\n2. Shuffle the hazard tokens face down. Put one on each hazard space of the three tiles. On the starting tile, use only the spaces marked for your number of players.\n3. Shuffle the damage tokens face down.\n4. Each player takes a command board, 3 dashboards, 3 cars, a chopper and 4 movement dice in their colour. Cars wait off the board, behind the rear tile.\n5. Everyone rolls their 4 dice and keeps the result for round 1. The lowest total goes first. If there's a tie for lowest, everybody rerolls.\n6. The first player rolls the road die and leaves it where all can see.",
+    "In each round, everyone rolls their 4 dice (round 1 uses the setup roll), then players take **three turns each,** one at a time clockwise. The leader also rolls the road die.\n\n**1. Assign a die** to one of your working cars that hasn't moved this round. If they have all moved, a moved car can **coast** instead: it moves exactly 1 space. A car can coast at most twice a round.\n\n**2. Use a command (optional).** Once a round, on a turn when you aren't coasting, assign a second die:\n\n| Command | Die | Effect |\n|---|---|---|\n| Airstrike | Any | Place your chopper on an empty space, facing forward. It may shoot, except in round 1 |\n| Nitro | 1 to 3 | Add this die to the car's move |\n| Drift | 3 to 5 | Drive through the first space holding another vehicle without a slam, unless you stop there |\n| Repair | 6 | Remove one damage token from any of your cars |\n\n**3. Move** the full number on the die, always into one of the three spaces in front. On its first move a car enters along the back edge of the rear tile.\n\n- **Road and off-road** cost 1. **Mud** costs 2, or your last 1. **Impassable** spaces eliminate the car.\n- **Road bonus:** if the car started on road and used only road, it may also move the full number on the road die. A coasting car can't.\n- **Hazards:** flip a token when you enter its space. A mine damages you. A wreck causes a slam. Oil slides you 1 space in a random direction. Mud and road change the space.\n\n**4. Shoot (not in round 1).** The car you moved, or the chopper you just placed, may shoot one vehicle in the three spaces in front. Roll the shooting die: if it shows the target's size, you hit.\n\n**Slams.** Entering a space with another vehicle ends your move. Roll the slam die, which says whether the top or bottom vehicle moves, and the direction die, which says where. Move that vehicle 1 space, and repeat if that causes another slam. If one vehicle is larger, its owner may have both dice rolled again once.\n\n**Damage.** The owner draws a token, does what it says and puts it face down on the car's dashboard. A moving car that is damaged stops. With **2 tokens** a car is **inoperable**: it can't be given dice, shoot or take more damage, but it can still be slammed.\n\n**A car is eliminated** if it enters an impassable space, ends a turn in a space with a chopper (even its own), leaves the board at the side or back, or is on the rear tile when that goes.\n\n**Driving off the front.** When a car leaves the front tile and there's no finish line yet:\n\n1. Remove the rear tile. Cars on it are eliminated, and choppers go back to their owners.\n2. Slide the other two tiles back and add a new one at the front, with a face-down token on each hazard space.\n3. The car carries on with any moves it has left.\n\nAt the end of the round, pass the road die to the left. That player leads the next round.",
+    "There are no points. You win at once if:\n\n- one of your cars drives off the final tile onto the **finish line,** or\n- you are the only player who still has a working car.\n\n**Player elimination:** if all your cars are inoperable or eliminated, you are out. Remove your chopper, but leave inoperable cars on the board.",
+    "The finish line appears at the front of the final tile. Which tile is final depends on the players:\n\n- **2 players:** the fifth tile. Knocking the other player out wins the game before that.\n- **3 or 4 players:** when the first player is knocked out, the tile now at the front is final. If a car is driving off the front at that moment, the new tile is.\n\nThe game stops as soon as a car crosses the line or only one player has working cars."
+   ],
+   "quick": "- Turn: assign a die, maybe one command a round, move, shoot.\n- Three turns each, then roll again.\n- Two damage = inoperable. A 6 repairs one damage.\n- No shooting in round 1.\n- Never end a turn on a chopper.",
+   "check": "- The online rulebook's picture of the slam die doesn't come through as text, so follow the picture on the die or the printed rulebook.\n- The rules don't say what happens if the last working cars are all lost at the same moment.",
+   "h": "0d920162"
+  },
+  "357873": {
+   "title": "The Old King's Crown",
+   "edition": "Eerie Idol Games, 2025. Standard game",
+   "basis": "copy",
+   "src": [
+    [
+     "The Old King's Crown rules on RulesPal",
+     "https://rulespal.com/the-old-kings-crown/rulebook"
+    ]
+   ],
+   "s": [
+    "The king is dead, and up to four factions fight for the crown. Each round is a year. You secretly place cards at three regions, bluff, and add up strength to see who wins each one. It is competitive, for 1 to 4 players. The most **Influence** after five years wins. This covers 2 to 4 players.",
+    "**Shared**\n\n1. Put out the board, with the Councils above it. Shuffle the Kingdom cards and turn up 4 on the **Great Road.**\n2. Put the Kingdom's Favour disc on the Harvest Field. Put the Influence and Lore tokens in reserve.\n3. Put the season marker on Spring and the round marker on 1. Use 5 rounds (4 for a short game, 6 for a long one).\n4. Put the order markers on the order track, oldest player first.\n\n**Each player**\n\n1. Choose a faction. Take its board, 1 Herald, 5 Supporters, 4 Tactic tiles and 10 faction markers.\n2. Put the 5 advanced and headquarters cards face up on your **Site of Power.**\n3. Take the **Heir** card into your hand. Shuffle the other cards, and draw until you have 6 in all.",
+    "Each round goes through the seasons. Where order matters, use the order track. Many cards have extra actions: use them in the action steps.\n\n**Start of the year** (not in round 1)\n\n1. Everyone draws up to their hand size. If your deck runs out, shuffle your discards into a new one and reduce your hand size by 1.\n2. Rearrange the order track, with the most Influence first.\n\n**Spring: bid and prepare**\n\n1. Everyone bids 1 card face down, then all reveal. From strongest to weakest, choose one:\n   - Take a card from the Great Road, and put your bid card under it to hold it.\n   - Steal a Kingdom card from a player who is holding it with a weaker card.\n   - Take your bid card back.\n2. Refill the Great Road.\n3. In order, each player puts their Herald at one of the 6 **locations.** There are 2 in each region.\n4. Everyone puts 1 card face down at each of the 3 **regions.**\n5. In order, players may put any number of Supporters in regions and use actions.\n\n**Summer: clash**\n\nThe last player in order decides which region is settled first, second and third. For each one:\n\n1. Reveal the cards there.\n2. In order, use actions.\n3. All the \"night\" effects happen at once.\n4. Add up your strength: your cards there, plus 1 for each Supporter there.\n5. The highest wins. If tied, the tied players may each add another card from their hand and compare again. If they all pass, nobody wins.\n6. The winner chooses **one** of the two locations and gains the Influence and effect printed there. If their Herald is on it, they also gain 1 Influence, and steal 1 from each rival whose Herald is there.\n\n**Autumn: govern and journey**\n\nIn order, each player may do each of these once, and use actions:\n\n- **Govern:** put a card with votes from your hand into a Council.\n- **Journey:** put a card with Lore symbols from your hand in your Lost Pile, and gain that much **Lore.** When you gain Lore, you can spend it on cards from your Site of Power.\n\n| Council | What votes there do |\n|---|---|\n| Relics | Give up cards there for extra Influence when you claim your Herald's reward |\n| Secrets | Put faction markers on locations. 4 of yours on one gives you its reward |\n| Oaths | Get Supporters back |\n\n**Winter: clean up**\n\n1. Do any winter effects.\n2. Take your Herald back. Supporters on the map go to your Lost Pile.\n3. Discard your played cards. A card with Influence on it loses 1 and stays instead.\n4. Move the round marker on.",
+    "**During the game,** you gain Influence mainly from winning regions, from your Herald and from card effects. It can be stolen from you.\n\n**At the end,** if your Site of Power is empty, add 1 Influence for every 2 Lore you have left.\n\nMost Influence wins. If tied, the tied player with the Kingdom's Favour wins. If none of them has it, the one highest on the order track wins.",
+    "The game ends after winter in the last round: round 5 in a standard game. There's no way to end it early, and nobody is knocked out."
+   ],
+   "quick": "- Spring: bid, Herald, 3 cards down, Supporters.\n- Summer: reveal, actions, night effects, add up, winner picks a location.\n- Autumn: govern once, journey once.\n- Winter: tidy up.\n- Empty deck = hand size down by 1.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened.\n- Each location, faction and Kingdom card has its own text, which isn't covered here.",
+   "h": "467624cc"
+  },
+  "359871": {
+   "title": "Arcs",
+   "edition": "Leder Games, 2024. Base game without leaders and lore",
+   "basis": "copy",
+   "src": [
+    [
+     "Arcs rules on RulesPal",
+     "https://rulespal.com/arcs/rulebook"
+    ]
+   ],
+   "s": [
+    "A space conquest game for 2 to 4 players. You command ships and cities in a dying empire. What you can do each turn depends on the action cards played, as in a trick-taking card game. Points, called **Power,** come from **ambitions** that the players themselves choose during the game. The most Power wins. This doesn't cover the leaders and lore cards or the Blighted Reach campaign.",
+    "1. Put out the map and court board. Choose at random who takes the **initiative** marker.\n2. Shuffle the action cards numbered 2 to 6. With 4 players, add the 1s and 7s.\n3. Put the 3 ambition markers on their spaces, blue side up.\n4. Shuffle the court deck. Turn up 3 cards for 2 players, or 4 for 3 or 4 players.\n5. Draw a setup card for your number of players. Block off the clusters it shows: 2 with 2 or 3 players, 1 with 4.\n6. Each player takes a board and pieces, and puts out what the card shows:\n   - **A:** 1 city and 3 ships\n   - **B:** 1 starport and 3 ships\n   - **C:** 2 ships in each system marked C.\n7. Take 1 resource matching your planet at A and 1 matching your planet at B.\n8. Deal 6 action cards to each player. With 2 players, whoever doesn't have the initiative may swap their whole hand once.",
+    "The game is played in up to 5 **chapters.** Each chapter is a series of rounds, until the hands run out. In a round, the player with the initiative leads a card, then the others play one each, clockwise.\n\n**1. Play a card**\n\nThe leader plays any card face up and can use all its **pips** (action points). The others choose one:\n\n| Play | How | Actions you get |\n|---|---|---|\n| Surpass | Same suit, higher number | All the pips on your card |\n| Pivot | A different suit, face up | 1 action from **your** card's suit |\n| Copy | Any card, face down | 1 action from the **lead** card's suit |\n\n**Declaring an ambition.** After leading, you may choose the ambition matching your card's number. Put the most valuable ambition marker left on it, and put the zero marker on your card, so that it counts as 0 and is easy to beat. A 7 can declare any ambition. A 1 can't declare any.\n\n**Seizing the initiative.** When you follow, you may play a second card face down to take the initiative, if nobody has yet this round. Surpassing with a 7 also lets you take it, with no extra card. If nobody does, whoever surpassed with the highest card takes it. Otherwise it stays where it is.\n\n**2. Prelude (optional).** Before your actions, spend resources, each for one extra:\n\n| Resource | Gives |\n|---|---|\n| Material | Build or Repair |\n| Fuel | Move |\n| Weapon | You can use this card's pips for Battle |\n| Relic | Secure |\n| Psionic | An action from the lead card's suit |\n\n**3. Take actions,** one for each pip.\n\n| Suit | Actions |\n|---|---|\n| Administration | Tax, Repair, Influence |\n| Aggression | Battle, Move, Secure |\n| Construction | Build, Repair |\n| Mobilization | Move, Influence |\n\n- **Tax:** take 1 resource of the planet's type from one of your cities, or from a rival's city in a system you control. Each city once a turn. Taxing a rival's city also captures one of their agents.\n- **Build:** a city or starport in an empty slot where you have a piece, or a ship at your starport. Each starport builds 1 ship a turn. Anything built where a rival is in control starts damaged.\n- **Move:** any of your ships from one system to the next. From your own starport they can keep going, until they reach a planet or a gate that a rival controls.\n- **Repair:** 1 damaged ship or building.\n- **Influence:** put 1 agent on a court card.\n- **Secure:** take a court card where you have more agents than anyone else. Capture the rivals' agents on it. Turn up a new card.\n- **Battle:** see below.\n\nYou **control** a system if you have more undamaged ships there than any other player. If tied, nobody does.\n\n**Battle.** Choose one rival in a system with your ships. Roll up to 1 die for each of your ships there, in any mix, with at most 6 of one kind:\n\n- **Skirmish** (safest), **Assault** (stronger, but can hurt you) and **Raid** (steals, but only if the rival has buildings there or has none anywhere).\n\nApply the results in this order: hits on your own ships, the rival's interception (1 hit for each of their undamaged ships there), hits on their ships and then buildings, hits straight on buildings, and keys to steal resources and court cards. The first hit damages a piece and the second destroys it. Pieces you destroy are your **Trophies.**\n\nDestroying a **city** makes that planet type outraged: you discard your resources and guild cards of that type, and can't spend that resource in a Prelude for the rest of the game. But you also take every court card where that rival has agents, and those agents become Trophies.",
+    "Ambitions score at the **end of each chapter,** but only those that were declared.\n\n| Ambition | Number | Who has the most |\n|---|---|---|\n| Tycoon | 2 | Material and Fuel |\n| Tyrant | 3 | Captives |\n| Warlord | 4 | Trophies |\n| Keeper | 5 | Relics |\n| Empath | 6 | Psionics |\n\n- First place scores the higher number on each marker there, and second place scores the lower.\n- Tied for first: all of them score as second. Tied for second: nothing.\n- You need at least 1 to score.\n- **City bonus:** building cities uncovers a +2 and then a +3 on your board. Add them each time you win an ambition outright.\n\nWhen the game ends, the most Power wins. If tied, the tied player earliest in turn order wins.",
+    "**A chapter ends** when all the cards have been played, or when everyone who still has cards passes in turn. Score, then:\n\n1. Return Trophies if Warlord was scored, and Captives if Tyrant was scored.\n2. Take back the ambition markers, and turn the least valuable one to its higher side.\n3. Shuffle all the action cards and deal 6 each. Whoever has the initiative leads.\n\n**The game ends** after scoring a chapter if somebody has enough Power, or after chapter 5:\n\n| Players | Power needed |\n|---|---|\n| 2 | 33 |\n| 3 | 30 |\n| 4 | 27 |"
+   ],
+   "quick": "- Lead: all pips. Surpass: all pips. Pivot or Copy: 1 action.\n- Play, Prelude, actions.\n- Only declared ambitions score.\n- Resources are spent before actions.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened. Check the ambition numbers against the board.\n- Court cards often change these rules. Follow the card.",
+   "h": "e6869f43"
+  },
+  "366013": {
+   "title": "Heat: Pedal to the Metal",
+   "edition": "Days of Wonder rules v1.1, 2022-2023",
+   "basis": "official",
+   "src": [
+    [
+     "Days of Wonder rulebook (PDF)",
+     "https://cdn.svc.asmodee.net/staging-daysofwonder/uploads/2024/07/9101-HT-Rules-EN.pdf"
+    ]
+   ],
+   "s": [
+    "A motor race for 1 to 6 players. You play cards from your own deck to set your speed, and take corners as fast as you dare. Going too fast costs **Heat,** cards that leave your engine and later clog your hand. First over the line after the final lap wins. This covers the basic race, without the Garage, Championship, Weather or Legends modules.",
+    "1. Choose a track. The rulebook suggests one lap of the USA track for a first game. Otherwise use the laps printed on the board.\n2. Each player takes a car, player mat, gear pawn, their 12 Basic cards and 3 Starting Upgrades.\n3. Check the board for how much Heat and Stress each player gets, usually 6 Heat and 3 Stress.\n4. Put your Heat cards face up on the **Engine** spot of your mat.\n5. Shuffle your Basic, Starting Upgrade and Stress cards together as your draw deck.\n6. Put your gear pawn in 1st gear.\n7. Place the cars on the starting grid in a random order, filling the front spots first.\n8. Everyone draws 7 cards.",
+    "**Everyone together**\n\n**1. Shift gears.** Stay in gear, or move up or down one gear. Moving two gears costs 1 Heat.\n\n**2. Play cards.** Choose as many cards as your gear number (1st gear 1 card, up to 4th gear 4 cards) and put them face down. Heat cards can't be played.\n\n**Then one car at a time,** starting with the car in front, do all of steps 3 to 9:\n\n**3. Reveal and move.** Add up your cards. That is your **Speed,** and you move that many spaces. You can drive through other cars, but if your final space is full, stop in the first space behind with room. For each **Stress** card, flip cards from your deck until a Basic card appears, use its value and discard the others.\n\n**4. Adrenaline.** If you are the last car to move, you may add 1 to your Speed and move 1 extra space, and you may take 1 extra Cooldown. With 5 or more cars, the last two cars get this.\n\n**5. React.** Do any of these, in any order:\n\n- **Cooldown:** move Heat from your **hand** back to your Engine. 1st gear allows 3 cards, 2nd gear allows 1, and 3rd and 4th allow none.\n- **Boost:** once a turn in any gear, pay 1 Heat. Flip cards until a Basic card appears, add its value to your Speed and move that far.\n\n**6. Slipstream (optional).** If you're now beside or directly behind another car, move 2 more spaces. This doesn't raise your Speed. You can't use it to cross the finish line.\n\n**7. Check corners.** For each corner line you crossed, compare your Speed with the limit printed there. If you were faster, pay 1 Heat for every point over.\n\n**8. Discard (optional).** Discard any cards from your hand except Stress and Heat.\n\n**9. Replenish.** Discard the cards you played and draw back up to 7.\n\n**Paying Heat** means moving cards from your Engine to your discard pile. They will come back into your hand later.\n\n**Spinning out.** If you can't pay all the Heat for a corner, pay what you have. Move back to the first free space before that corner, and go down to 1st gear. Take 1 Stress card into your hand if you were in 1st or 2nd gear, or 2 if you were in 3rd or 4th.\n\n**Cluttered hand.** If you don't have enough playable cards for your gear, play what you can and fill up with Heat. Your car doesn't move. Drop to 1st gear and go straight to step 9.\n\nIf your deck runs out, shuffle your discard pile to make a new one.",
+    "There are no points in a single race. Your place is the order you finish. If several cars cross the line in the same round, the one furthest past it is ahead. If two are side by side, the one closer to the Race Line (the marked racing side of the track) is ahead.",
+    "A car finishes when it crosses the line at the end of its last lap. Speed limits beyond the line don't matter. At the end of that round, take finished cars off the track and record their places. The others keep racing until every car has finished, but the winner is already decided."
+   ],
+   "quick": "- Shift, play cards, move, adrenaline, react, slipstream, corners, discard, draw to 7.\n- Cards played = gear.\n- One gear is free, two gears cost 1 Heat.\n- Cooldown: 1st gear 3, 2nd gear 1.\n- Over the limit: 1 Heat for each point over.\n- Slipstream doesn't count towards Speed.",
+   "h": "afa875d1"
+  },
+  "367771": {
+   "title": "Stomp the Plank",
+   "edition": "2022 edition",
+   "basis": "copy",
+   "src": [
+    [
+     "Stomp the Plank rules on RulesPal",
+     "https://rulespal.com/stomp-the-plank/rulebook"
+    ],
+    [
+     "How to play, Happy Piranha",
+     "https://happypiranha.com/blogs/board-game-rules/how-to-play-stomp-the-plank-board-game-rules-instructions"
+    ]
+   ],
+   "s": [
+    "A push-your-luck game for 2 to 4 players. Everybody is an elephant pirate standing on a real, wobbling plank. Keep turning over treasure cards without finding a pair, and pile crates on the other players' planks until somebody tips into the sea.",
+    "1. Put the pirate ship box in the middle, deck side up, and slot the planks into it.\n2. Each player chooses an elephant and stands it in the start zone of a plank.\n3. Put the pontoon board (the row of card spaces) beside the ship.\n4. Shuffle the 49 treasure cards face down beside it. There are 7 each of 7 treasures.\n5. Put the 60 crates where everyone can reach them, and choose who goes first.",
+    "1. Turn over the top card and put it on the **first empty space** of the pontoon.\n2. Now choose:\n   - **Stop.** Every **other** player adds crates to the end of their own plank. The number is shown above the last card you placed, so the further you got, the more crates they take.\n   - **Draw another card** and put it on the next space.\n     - If it's different from all the others, choose again.\n     - If it matches one already there, you've been **caught by the Captain.** Your turn ends, nobody else takes crates, and you move your elephant **one space along your plank,** towards the sea.\n3. Discard all the cards on the pontoon. The player to your left goes next.\n\nIf the cards run out, shuffle the discards to make a new pile.",
+    "There are no points. You can win in two ways:\n\n- **The crown:** put a card on the last space of the pontoon without finding a pair, and you win at once.\n- **Staying dry:** when an elephant falls into the water, that player loses, and everyone else has beaten them.",
+    "The game ends as soon as either:\n\n- someone covers the last space of the pontoon, or\n- a plank tips and an elephant falls in the water."
+   ],
+   "quick": "- Turn over a card, then stop or carry on.\n- Stop: the others take crates.\n- A pair: you step towards the sea.\n- Last space: you win.",
+   "check": "- Written from two copies of the rules on other websites, because the publisher's rulebook isn't online.\n- Neither copy says how many crates each space is worth. The number is printed on the pontoon board.",
+   "h": "a25a0c36"
+  },
+  "384213": {
+   "title": "Fromage",
+   "edition": "R2i Games, 2024",
+   "basis": "official",
+   "src": [
+    [
+     "R2i Games rulebook (read from a copy, PDF)",
+     "https://how-to-play.s3.us-east-2.amazonaws.com/384213/rules/384213_rules.pdf"
+    ]
+   ],
+   "s": [
+    "You run a small French creamery in the early 1900s. Everyone plays at the same time, placing workers on the quarter of a round board that faces them to make cheese or collect resources. The board then turns. Stronger actions keep your worker away for longer. The most Prestige points at the end wins. This summary covers 2 to 4 players.",
+    "1. Find the 4 inserts for your player count, side I up for a first game, and slot one into each matching board quadrant.\n2. Join the quadrants in any order. Put the Resource Tile in the middle, turned at random. One quadrant faces each player. With 2 players, sit opposite each other.\n3. Put a random Customer Token on each marked space in Villes.\n4. Shuffle the Order Cards. Split the cards and resource tokens between the two trays.\n5. Each player takes 15 Cheese Tokens and 3 workers in their colour, one each on a Soft, Hard and Bleu base, and a random Player Board.\n6. Look at the Resource Tile. Take 2 of the resource shown in the quadrant to your left, and 1 of the resource opposite you.\n\nLeave the separate Structure Tiles in the box for a first game. They are the advanced mode.",
+    "Everyone takes each turn at the same time.\n\n**1. Retrieve workers.** Take back any of your workers that are pointing at you. Cheese Tokens stay on the board.\n\n**2. Act in the quadrant facing you.** You may do each of these once, in either order:\n\n- **Make cheese.** Put a Cheese Token on an empty cheese space, then a worker of the **same type** (Soft, Hard or Bleu) on top. A space with a fruit or jam symbol also costs 1 Fruit.\n- **Gather resources.** Put any worker on the 1, 2 or 3 space of the Resource Tile facing you. Take that many of the resource shown. You can use them straight away.\n\n**3. Rotate.** When all are ready, turn the board 90 degrees clockwise.\n\n**How long a worker is away:** a bronze cheese or the 1 space takes 1 turn, silver or 2 takes 2 turns, and gold or 3 takes 3 turns.\n\n**Resources**\n\n| Resource | What it does |\n|---|---|\n| Fruit | Pays for spaces with a fruit or jam symbol. Move the token to the matching area of your board |\n| Livestock | Move the number shown to a Milking Parlour to place a bonus cheese of that type and age in your current quadrant, with no worker. Each parlour works once |\n| Structures | Fill all the empty spaces of one ability on your board to unlock it for the rest of the game |\n| Orders | When you place a cheese of the type and age shown, complete the card. One Order per cheese, and never for cheese placed earlier |\n\nLivestock and Structures can be used at any time, and a bonus cheese doesn't count as your Make Cheese action.",
+    "**During play** you score nothing, but some shelves in the Fromagerie give you resources when you place there.\n\n**At the end,** add up:\n\n- **Festival:** each group of your cheeses next to each other (not diagonally) scores by size, as printed on the board. Free Sample spaces count as everybody's.\n- **Bistro:** two of your cheeses at one table make a pairing. The more pairings you have, the more each of your plates is worth, as printed.\n- **Fromagerie:** score for the number of different shelves you are on, plus any point bonus for each cheese on a shelf that shows one.\n- **Villes:** bronze, silver and gold cheeses touch 1, 2 or 3 regions. The player with most influence in a region takes its Customer Token. With 3 or more players, ties score the smaller number shown. With 2, ties score 0.\n- **Orders:** by the number completed, as printed on your board.\n- **Fruit:** fruit used for fruited cheese multiplied by fruit used for jam.\n- **Structures:** any scoring ability you unlocked.\n- **Unused resources:** 1 point for every 2.\n\nMost points wins. If tied, the player who made more cheese wins. If still tied, share the victory.",
+    "When a player places their last Cheese Token, they say so. Everyone finishes the current turn and the game ends. Every cheese on the board counts, however recently it was placed."
+   ],
+   "quick": "- Take back workers, make 1 cheese and gather once, rotate.\n- Cheese type must match the worker. Any worker can gather.\n- Bronze 1 turn, silver 2, gold 3.\n- Ends when someone places their 15th cheese.",
+   "h": "265df30b"
+  },
+  "390092": {
+   "title": "Ticket to Ride Legacy: Legends of the West",
+   "edition": "Days of Wonder, 2023. Rules for the first game only",
+   "basis": "copy",
+   "src": [
+    [
+     "Ticket to Ride Legacy rules on RulesPal",
+     "https://rulespal.com/ticket-to-ride-legacy-legends-of-the-west/rulebook"
+    ]
+   ],
+   "s": [
+    "A campaign of 12 games of Ticket to Ride, for 2 to 5 players. You collect coloured train cards and use them to claim railway routes that join the towns on your tickets. After each game, the board and rules change for good. It is competitive, and the most money at the end of the campaign wins. This covers the **first game** and gives nothing away about later ones.",
+    "1. Read the start of the rulebook and open only what it tells you to.\n2. Put out the board. Each player takes a company, its trains, and 5 dollars. In the first game you use **20 trains.**\n3. Shuffle the train cards with the newspaper cards: 6 newspapers for 2 players, 4 for 3, and 3 for 4 or 5.\n4. Deal 4 train cards to each player. Turn up 5 beside the deck. If 3 or more are locomotives, discard all 5 and turn up new ones.\n5. Shuffle the tickets and deal 4 to each player. Keep at least 2, and put the others under the deck.\n6. The player with the caboose goes first.",
+    "Play goes clockwise. Do **one** of these:\n\n**Draw 2 train cards,** face up or from the deck. A face-up locomotive uses your whole turn. Replace face-up cards straight away.\n\n**Claim a route.** Discard cards of the route's colour, one for each space, and put your trains on it.\n\n- Grey routes can be any one colour. **Locomotives** are wild.\n- When you connect a route to a **large city,** draw the top train card as a bonus.\n- Where two lines run side by side, one player can't claim both. With 2 or 3 players, only one of them can be used.\n- Some routes have extra effects, such as money. Do what's printed.\n\n**Draw tickets.** Take 3 and keep at least 1. Put the others under the deck.\n\n**Newspapers:** when one turns up, stop and do what it says. Then replace it.\n\nTickets stay secret. To complete one, you need an unbroken line of your own trains between its two towns.",
+    "Your score is **money.** Claiming a route doesn't score by its length.\n\n**During the game:** take coins when a route, card or event gives them.\n\n**At the end of each game**\n\n1. Add the value of tickets you completed.\n2. Take away the value of tickets you didn't.\n3. Add a bonus for the trains you have left:\n\n| Trains left | Bonus |\n|---|---|\n| 0 | 16 |\n| 1 | 12 |\n| 2 | 9 |\n| 3 | 7 |\n| 4 | 6 |\n| 5 to 7 | 4 |\n| 8 to 10 | 2 |\n\nYour total can't go below 0. The most money wins that game. If tied, the player with the most completed tickets wins, and then the one later in turn order.\n\nRecord your money as the rulebook says. It carries on to the end of the campaign.",
+    "When a player has 2 trains or fewer at the end of their turn, everybody has one more turn, **including** that player. Then score.\n\nAfter that, follow the rulebook's end-of-game steps, which change the board for next time. The campaign ends after 12 games."
+   ],
+   "quick": "- 2 cards, or 1 route, or 3 tickets.\n- Face-up locomotive = whole turn.\n- Large city = draw 1 bonus card.\n- 2 or fewer trains: one more turn each.",
+   "check": "- **Later games change these rules.** Always follow the rulebook and stickers as they stand in your campaign.\n- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened.",
+   "h": "1f97b9c7"
+  },
+  "397598": {
+   "title": "Dune: Imperium – Uprising",
+   "edition": "Dire Wolf, 2023",
+   "basis": "official",
+   "src": [
+    [
+     "Dire Wolf main rulebook (PDF)",
+     "https://www.direwolfdigital.com/assets/dune/DUNE_IMPERIUM_UPRISING_Main_Rulebook_23-10-12.pdf"
+    ],
+    [
+     "Dire Wolf rules supplements, with the Board Space Guide (PDF)",
+     "https://direwolfdigital.com/assets/dune/DUNE_IMPERIUM_UPRISING_Rules_Supplements_23-10-12.pdf"
+    ]
+   ],
+   "s": [
+    "Rival leaders compete for control of Arrakis. You play cards to send **Agents** to spaces on the board, build up a better deck, win favour with four Factions and fight a battle each round. The aim is to have the most Victory Points (VP) once someone reaches 10. This covers 3 or 4 players without the CHOAM module. Solo, 2 and 6 player games have extra rules in the supplement.",
+    "1. Place the board, with the Shield Wall below Spice Refinery and an Alliance token by each Faction track.\n2. Build the Conflict deck face down: 4 Conflict III cards at the bottom, 5 random Conflict II cards on them, and 1 random Conflict I card on top.\n3. Shuffle the Intrigue deck and the Imperium deck. Lay out 5 Imperium cards as the **Imperium Row.** Put the two Reserve piles, Prepare the Way and The Spice Must Flow, beside it.\n4. Each player takes a Leader and their 10-card starting deck, shuffled, plus:\n   - 2 Agents on the Leader. The third stays beside the board.\n   - 3 troops in the garrison nearest them, and 9 in their supply.\n   - 1 cube at the bottom of each of the four Influence tracks.\n   - 3 Spies, 3 Control markers and 1 water. You start with no spice or Solari (money).\n5. Put score markers on 1 VP with 4 players, or 0 with 3. Combat markers go on 0.\n6. Shuffle the Objective cards for your player count and deal 1 each, face up. The one showing the First Player marker decides who starts.",
+    "Each round has five phases.\n\n**1. Round start.** Reveal the top Conflict card, which shows what this round's battle is for. Everyone draws 5 cards.\n\n**2. Player turns.** Going clockwise, take one turn at a time until everyone has revealed.\n\n**Agent turn:**\n\n1. Play one card from your hand and send an Agent to an empty space that matches an icon on the card. Pay any cost, and meet any Influence requirement.\n2. Gain the space's effect and the effect in the card's Agent box, in any order. On a Faction space you also gain 1 Influence with that Faction.\n3. On a **combat space** (crossed swords), you may send troops to the Conflict: any you recruited this turn, plus up to 2 more from your garrison.\n\n**Reveal turn,** when you have no Agents left or don't want to use them. This is your last turn of the round:\n\n1. Turn up the rest of your hand and gain the Reveal boxes.\n2. Spend **Persuasion** to buy cards from the Imperium Row or Reserve. They go to your discard pile. Refill the Row at once. Unspent Persuasion is lost.\n3. If you have units in the Conflict, set your strength: **2 for each troop, 3 for each sandworm, 1 for each sword** revealed.\n4. Discard all the cards you played and revealed.\n\n**3. Combat.** Starting with the first player, those with units in the Conflict may play Combat Intrigue cards until all pass in a row. The highest strength wins the first reward and the card, the next takes the second reward. The third is for 4 players only. Strength 0 wins nothing. All troops in the Conflict then return to their supplies.\n\n**4. Makers.** Add 1 spice to each of Deep Desert, Hagga Basin and Imperial Basin if no Agent is there.\n\n**5. Recall.** Take back your Agents, and pass the First Player marker clockwise.\n\n**Spaces**\n\n| Space | Cost | You get |\n|---|---|---|\n| Arrakeen (combat) | none | 1 troop, 1 card |\n| Research Station (combat) | 2 water | 2 troops, 2 cards |\n| Spice Refinery (combat) | 0 or 1 spice | 2 Solari, or 4 if you paid |\n| Sietch Tabr (combat) | needs 2 Fremen Influence | Maker Hooks, 1 troop and 1 water. Or 1 water and you may remove the Shield Wall |\n| Imperial Basin (combat) | none | 1 spice, plus spice there |\n| Hagga Basin (combat) | 1 water | Spice there, plus 2 spice or 1 sandworm |\n| Deep Desert (combat) | 3 water | Spice there, plus 4 spice or 2 sandworms |\n| Shipping | 3 spice, needs 2 Guild Influence | 5 Solari, 1 Influence of your choice |\n| Accept Contract | none | 1 card, 2 Solari |\n| Assembly Hall | none | 1 Intrigue, and 1 Persuasion when you reveal |\n| Gather Support | 0 or 2 Solari | 2 troops, and 1 water if you paid |\n| High Council | 5 Solari | 2 Persuasion at every reveal from now on. Later visits: 2 spice, 1 Intrigue, 3 troops |\n| Swordmaster | 8 Solari, or 6 once anyone has one | Your third Agent, for good |\n| Imperial Privilege | 3 Solari, needs 2 Emperor Influence | You may swap an Intrigue card, then recall another Agent and draw 1 card |\n\n**Faction spaces** (each also gives 1 Influence)\n\n| Space | Cost | You get |\n|---|---|---|\n| Sardaukar (Emperor) | 4 spice | 4 troops, 1 Intrigue |\n| Dutiful Service (Emperor) | none | 2 Solari |\n| Heighliner (Guild, combat) | 5 spice | 5 troops |\n| Deliver Supplies (Guild) | none | 1 water |\n| Espionage (Bene Gesserit) | 1 spice | 1 card, 1 Spy |\n| Secrets (Bene Gesserit) | none | 1 Intrigue. Each opponent with 4 or more gives you one at random |\n| Desert Tactics (Fremen, combat) | 1 water | 1 troop, and trash (remove) a card |\n| Fremkit (Fremen, combat) | none | 1 card |\n\n**Special rules**\n\n- **Spies** sit on observation posts linked to spaces. Recall one when you send an Agent to a linked space either to enter it although an opponent is there, or to draw a card.\n- **Sandworms** need a Maker Hooks token. They go straight into the Conflict and double your reward. They can't join a Conflict at Arrakeen, Spice Refinery or Imperial Basin while the Shield Wall stands.\n- **Control:** some Conflicts let you put your marker on Arrakeen, Spice Refinery or Imperial Basin. You then gain 1 Solari, or 1 spice at the Basin, whenever anyone goes there.\n- **Plot Intrigue** cards can be played at any time in your own Agent or Reveal turn.",
+    "**During the game,** VP go up, and sometimes down, on the score track:\n\n- **2 Influence** with a Faction: 1 VP, lost if you drop below 2.\n- **4 Influence** with a Faction: the bonus on the track. The first player there also takes the Alliance token and its VP, until someone passes them.\n- **Battle icons:** when you win a Conflict card that matches another face-up Conflict or Objective card of yours, turn both face down for 1 VP.\n- Some Conflict rewards and cards, such as The Spice Must Flow.\n\n**Tied battles:** players tied for first each take the second reward and nobody wins the card. With 4 players, if exactly two tie for first, the others compete for the third reward. Players tied for second each take the third reward. Players tied for third get nothing.\n\n**At the end,** play any Endgame Intrigue cards. Most VP wins. Break ties by most spice, then Solari, then water, then troops in the garrison.",
+    "Check at the end of each round. The game ends if a player has 10 or more VP, or if the Conflict deck is empty."
+   ],
+   "quick": "- Draw 5, Agent turns, Reveal, Combat, Makers, Recall.\n- Agent turn: 1 card, 1 Agent, pay, gain.\n- Deploy new troops + 2 from the garrison on combat spaces.\n- Troop 2, sandworm 3, sword 1.\n- 10 VP at the end of a round ends the game.",
+   "check": "- Some spaces do a little more with the CHOAM contracts module, which isn't covered here.",
+   "h": "f5c4cbd6"
+  },
+  "402679": {
+   "title": "Rock Hard: 1977",
+   "edition": "Devir, 2024",
+   "basis": "copy",
+   "src": [
+    [
+     "Rock Hard: 1977 rules on RulesPal",
+     "https://rulespal.com/rock-hard-1977/rulebook"
+    ]
+   ],
+   "s": [
+    "It's 1977 and you're a musician trying to become famous before the year is out. By day you rehearse and make deals, by night you play gigs, and after hours you go where the right people are. It is competitive, for 2 to 5 players, and the most Fame wins. This covers 3 to 5 players. A 2-player game adds a dummy rival called the Rising Star.",
+    "1. Put out the board and the decks. Put the round marker on April.\n2. Deal each player 2 characters. Keep 1.\n3. Each player takes a player board, 1 dollar, 1 Candy and a Manager. Put Fame on 1, and **Chops** (skill), **Reputation** and **Songs** all on 2. Add anything your character gives.\n4. Deal each player 2 day jobs and keep 1. Deal 3 Personal Goals and keep 2, in secret.\n5. Choose 3 end-of-game bonuses at random and put them where everyone can see them.\n6. Choose a first player.",
+    "Each round is one month, with five parts.\n\n**1. Prep.** Turn up an event and new gig cards, and roll the die that says which part of the day jobs are in this month.\n\n**2. Day, 3. Night, 4. After Hours.** In each, going round in order, every player puts their token on **one** space and does what it says.\n\n| Part | What you can do |\n|---|---|\n| Day | Rehearse (1 dollar for 1 Chops, or 2 dollars for 2). Appear on radio for 1 Reputation. Hire a publicist, or crew (up to 3). Do promotions. Sign or improve a record deal |\n| Night | Play a gig, if you meet its needs. Some small venues only need 3 Chops or 3 Reputation. Bigger ones need better stats, songs and crew. One gig a month |\n| After Hours | Go to a place and take a **Hang Out** card. Record a demo for 3 dollars. Or go to bed early, to choose first next month |\n\n**Day job:** in the part shown by the die, you can work instead of acting, to earn your wage. If you miss work three times, you're fired.\n\n**Extra things you can do**\n\n- **Candy:** once in each part, eat 1 for a **sugar rush.** Draw a card, which usually gives a second action. Your Craving then goes up by 1 and you roll the die. If you roll below your Craving, you get **Low Sugar.**\n- **Write a song:** raise Songs by 1, as the board allows.\n- Buy or sell Candy at the prices shown, or give blood for 1 dollar.\n\n**5. Clean-up.** Collect royalties and Fame from your record deal. Take your token back. Pay your Manager 1 dollar in June and 3 dollars in September.\n\n**Record deals** (you also need a demo for your first one)\n\n| Level | Needs (Chops / Reputation / Songs) | Each month |\n|---|---|---|\n| 1 | 3 / 3 / 3 | 2 dollars |\n| 2 | 5 / 5 / 5 | 3 dollars, 1 Fame |\n| 3 | 8 / 8 / 8 | 5 dollars, 2 Fame |",
+    "**During the game,** Fame comes from gigs, record deals, events and sets of 4 Hang Out cards, all the same type or all different (5 Fame).\n\n**At the end of the game**\n\n- **Bonuses:** for each of the 3, the leaders score 8, 5 and 3 Fame with 4 or 5 players. With fewer, only the first scores, for 5 Fame, and a tie scores nothing.\n- **Personal Goals:** score those you've met.\n- **Stats:** 2 Fame for each of Chops, Reputation and Songs that has reached 11, the maximum, and 2 more if all three have.\n- **Money:** pay your Manager 5 dollars, then 1 Fame for every 3 dollars.\n- **Low Sugar:** lose 5 Fame if you still have it.\n\nMost Fame wins. If tied, compare Reputation, then cash, then record deal level. If still tied, share the victory.",
+    "The game ends at the end of a round in which either:\n\n- a player has 50 Fame or more, or\n- it's December, the ninth round."
+   ],
+   "quick": "- One action each in Day, Night and After Hours.\n- One gig a month.\n- Don't miss work three times.\n- 50 Fame or December ends it.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened. Costs and needs are printed on the board, so follow that if anything differs.",
+   "h": "c08a3ed3"
+  },
+  "404883": {
+   "title": "Lairs",
+   "edition": "Kids Table Board Gaming (KTBG), base game",
+   "basis": "copy",
+   "src": [
+    [
+     "Lairs rules on RulesPal",
+     "https://rulespal.com/lairs/rulebook"
+    ]
+   ],
+   "s": [
+    "A game for 2 players. Each secretly builds a maze full of traps and monsters, then you explore each other's at the same time, one turn each. Your opponent tells you what you bump into. Open chests, beat hazards and get out. The most points wins, not simply the first one out.",
+    "1. Each player takes a board and sits behind a screen.\n2. Build your lair in secret. Walls go on the lines between spaces, and each space holds one feature at most. Use:\n   - 20 walls (you can leave out up to 3)\n   - 3 traps, 3 chests and 3 monsters (Hungry Blobs)\n   - 1 Start and 1 Exit.\n3. Check that your lair is allowed:\n   - Every space can be reached from the Start.\n   - The Exit and each chest have at least one route that doesn't go through two traps or two monsters.\n4. Each player takes their starting action cubes: 4 white (basic), 1 yellow (Quickness) and 1 green (Perception).\n5. Shuffle the treasures and turn up 3.\n6. Tell each other where your Start is. Use your second board to map what you find.",
+    "**1. Refresh.** Move your **spent** cubes back to **fresh,** and your **fatigued** cubes to spent. Fatigued cubes therefore take an extra turn to come back.\n\n**2. Take actions,** as many as you have fresh cubes for. A cube you use becomes spent.\n\n| Action | Cost | What it does |\n|---|---|---|\n| Creep | Any 1 cube | Move 1 space |\n| Hustle | Any 2 cubes, or 1 Quickness | Move up to 3 spaces, choosing one at a time. Stop when you enter a space with something in it |\n| Peer | Any 2 cubes, or 1 Perception | Learn what's in a space next to you, then move in free if you like |\n| Backtrack | See the reference card | Move through empty spaces you already know |\n| Conserve | Free | Save 1 to 3 fresh cubes for later. This **ends your turn** |\n\nYour opponent tells you when you hit a wall, or what's in the space you enter. Mark it on your map.\n\n**Hazards**\n\n- If you walk into a monster or trap you **didn't know** was there, it strikes at once. A strike usually tires out (fatigues) your cubes.\n- If you knew about it, you can deal with it before it strikes.\n- To **fight** a monster or **disarm** a trap, spend cubes and roll 1 die for each. You need to reach the number on it. You can roll in batches.\n- **Monster:** if you fail, it strikes again, but the number you need goes down by what you rolled. If you succeed, keep it.\n- **Trap:** if you fail, it strikes and is then gone. If you succeed, keep it.\n\n**Chests:** when you reach one, take 2 treasures: one unseen from the deck, then one of the 3 face up. Refill the face-up row.\n\n**Leaving:** you can use the Exit once you have one of:\n\n- 3 chests opened\n- 3 monsters beaten\n- 2 chests and 2 monsters.",
+    "Everything is scored at the end:\n\n- **Treasures:** choose your best 4 and score what they say. Any others are worth 1 point each.\n- **Monsters beaten:** 0 points for one, 2 for two, 6 for three.\n- **Exit:** 4 points for getting out first, 2 for second.\n\nMost points wins. If tied, the player who got out first wins.",
+    "Leaving through the Exit ends your turn. When the first player gets out, the other player has one last turn. Then score."
+   ],
+   "quick": "- Refresh, act, save what you can.\n- Creep 1, Hustle 2, Peer 2.\n- Unknown hazard = strike.\n- 3 chests, 3 monsters, or 2 + 2 to leave.\n- First out: 4 points, and one last turn for the other player.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened.\n- The copy gives two different counts for the starting cubes and doesn't make the cost of Backtrack clear. Check both on your reference card.",
+   "h": "7909ed7f"
+  },
+  "410291": {
+   "title": "Heat: Heavy Rain",
+   "edition": "Expansion, Days of Wonder rules",
+   "basis": "official",
+   "src": [
+    [
+     "Days of Wonder expansion rules (PDF)",
+     "https://cdn.svc.asmodee.net/production-daysofwonder/uploads/2025/03/HTEX1-Rules-EN-FC.pdf"
+    ]
+   ],
+   "s": [
+    "This is an **expansion** for Heat: Pedal to the Metal, and you need the base game. It adds two tracks, Japan and Mexico, one more car with its own player set, and new upgrade, sponsorship and event cards. The aim is the same: finish the race first. This summary covers only what changes, so read the base game's summary first.",
+    "1. Set up as for a normal race, choosing the Japan or Mexico side of the new board.\n2. The new player set works like the others: a car, mat, gear pawn, 12 Basic cards and 3 Starting Upgrades. The extra Stress and Heat cards are for that player.\n3. If you use the **Garage** module or play a **Championship,** shuffle the new upgrade and sponsorship cards into those decks. Otherwise leave them out.\n4. If you use the **Weather** module, draw only one Road Condition token for each chicane. If it shows the sector symbol, it affects the sector after the chicane. If not, it affects both of the chicane's corner lines.",
+    "Rounds work as in the base game, with these additions.\n\n- **Flooded spaces (Japan):** if you start the round on a flooded space, shifting down costs 1 extra Heat. So one gear down costs 1 Heat, and two gears down costs 2.\n- **Chicanes (both tracks):** two corner lines close together with the same speed limit, marked by blue kerbs. Treat them as two ordinary corners and check your Speed at each one you cross.\n- **Super Cool:** a new symbol on some upgrades, used in the React step. Look through your **discard pile** and return up to the number of Heat cards shown to your Engine. If there are none there, it's wasted.\n\n**Aggressive Legends** (only if you use the Legends module): a Legend that starts its turn on a space with a chevron above the diamond can cross one extra corner line that round.",
+    "Unchanged. The first car to finish wins the race.\n\nIn a Championship, you gain 2 Sponsorship cards instead of 1 in a Press Corner on an event that says so. If the Press Corner is a chicane, it's always the last of the two lines.",
+    "Unchanged. Race the number of laps printed on the board. The race is over when every car has finished."
+   ],
+   "quick": "- Flooded space at the start of the round: +1 Heat to shift down.\n- Chicane = two corners, checked separately.\n- Super Cool takes Heat out of your discard pile.",
+   "h": "2279bd06"
+  },
+  "414317": {
+   "title": "Harmonies",
+   "edition": "Libellud, 2024",
+   "basis": "official",
+   "src": [
+    [
+     "Libellud rulebook (PDF)",
+     "https://cdn.svc.asmodee.net/production-libellud/uploads/2024/12/HARMONIES_Rules_EN.pdf"
+    ]
+   ],
+   "s": [
+    "Players each build a landscape by placing coloured tokens on their own board, stacking some to make trees, mountains and buildings. Matching the patterns on Animal cards lets you settle animals there. You compete to have the most points from your landscapes and animals. This summary covers 2 to 4 players.",
+    "1. Place the Central board with its 2 to 4 player side up.\n2. Put all 120 tokens in the pouch, then draw 3 at random onto each of the 5 spaces of the Central board.\n3. Shuffle the Animal cards. Lay 5 face up in a row and keep the rest as a face-down deck. Put the animal cubes within reach.\n4. Everyone takes a Personal board and all use the same side. Side A is best for first games. Take the matching Reminder card.\n5. Leave the Nature's Spirit cards and cubes in the box for your first few games.\n6. The player who last saw a magnificent landscape goes first.",
+    "Play goes clockwise. On your turn you must take tokens. The other two actions are optional, and you can do them at any point, even between placing two tokens.\n\n**1. Take and place tokens (must do, once).** Take all 3 tokens from one space of the Central board and place them all on your board. A token goes on an empty space, or on top of others only as shown here:\n\n| Token | Can go on |\n|---|---|\n| Blue (water) or yellow (field) | An empty space only |\n| Grey (mountain) | Empty, or on 1 or 2 greys. Maximum height 3 |\n| Brown (trunk) | Empty, or on 1 brown |\n| Green (treetop) | Empty, or on 1 or 2 browns |\n| Red (building) | Empty, or on 1 brown, grey or red. Maximum height 2 |\n\nYou can never slide a token underneath another, or place one on a space with an animal cube.\n\n**2. Take an Animal card (optional, once).** Choose one of the 5 face-up cards and place it above your board. Put an animal cube on each of its spaces. You can have at most 4 unfinished cards at a time.\n\n**3. Place animal cubes (optional, as often as you can).** If the pattern on one of your cards exists on your board:\n\n- Take the lowest cube from the card and put it on the token the card shows.\n- The pattern can be turned in any direction, but trees and mountains must be exactly the height shown. A building can have any colour underneath.\n- Only one cube per space. One token can be part of several patterns.\n- A cube stays for good, even if the pattern is later changed.\n- When a card's last cube is placed, move the card aside. It no longer counts towards your 4.\n\n**End of your turn:** refill the empty Central board space with 3 tokens from the pouch, and refill the Animal cards to 5.",
+    "Nothing is scored during play. At the end, add up:\n\n| Landscape | Points |\n|---|---|\n| Tree (a green on top) | 1, 3 or 7 for height 1, 2 or 3. Brown with no green scores 0 |\n| Mountain | 1, 3 or 7 for height 1, 2 or 3, but 0 if it isn't next to another mountain |\n| Field | 5 for each separate group of 2 or more yellows, whatever its size |\n| Building | 5 for each red on top of another token, if the spaces around it show at least 3 different colours on top |\n| Water, side A | Your longest river only: 0, 2, 5, 8, 11 or 15 for 1 to 6 tokens, then 4 for each extra. Count the shortest path from one end to the other |\n| Water, side B | 5 for each island (a group of spaces cut off from the others by blue). You always have at least 1 |\n\n**Animal cards:** each card scores the number in its highest space with no cube on it. A card with all its cubes left scores 0. There's no penalty for unfinished cards.\n\nMost points wins. If tied, the player who placed more animal cubes wins. If still tied, share the victory.",
+    "The end is triggered when either:\n\n- the pouch is empty when you need to refill the Central board, or\n- a player finishes their turn with 2 or fewer empty spaces on their board.\n\nFinish the round so that everyone has had the same number of turns, then score."
+   ],
+   "quick": "- Take 3 tokens and place all 3. Maybe take 1 card. Place any cubes you can.\n- At most 4 unfinished cards.\n- Refill tokens and cards at the end of your turn.\n- Ends when the pouch runs out or a board has 2 or fewer empty spaces.",
+   "h": "6f69d963"
+  },
+  "420087": {
+   "title": "Flip 7",
+   "edition": "Ruleset edition 3.1, The Op, 2025",
+   "basis": "official",
+   "src": [
+    [
+     "The Op rulebook (PDF)",
+     "https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf"
+    ]
+   ],
+   "s": [
+    "A push-your-luck card game for 3 or more players, all competing. Each round you build a line of face-up Number cards and try not to be dealt the same number twice. You score the value of your cards if you stop in time, and nothing if you bust. The aim is to have the most points once somebody reaches 200.\n\nThe deck is unusual: there are twelve 12s, eleven 11s, ten 10s and so on down to one 1, plus one 0. High cards score more but are more likely to come up twice.",
+    "1. Shuffle all 94 cards well. With more than 18 players, use two decks.\n2. Choose a Dealer, and have pen and paper ready for scores.\n3. The Dealer deals one card face up to each player in turn, including themselves.\n4. If an Action card comes up, stop and resolve it straight away, then carry on dealing. Some players may end up with no Number card, or with several cards. That is normal.",
+    "The Dealer goes round the table offering each active player a choice. You are **active** until you bust, stay or are frozen.\n\n- **Hit:** take one more card, face up.\n- **Stay:** leave the round and bank your points. You need at least one card in front of you to stay. Turn your cards face down to show you are out.\n\nKeep going round until the round ends.\n\n**What the card you are dealt does**\n\n| Card | What happens |\n|---|---|\n| Number you don't have | Add it to your line |\n| Number you already have | You **bust**: you are out and score nothing this round |\n| +2, +4, +6, +8, +10 or x2 | Place it above your line. It can't bust you and doesn't count towards the seven cards |\n| Action card | Give it to any active player, including yourself. If you are the only active player, you must take it |\n\n**Action cards**\n\n- **Freeze:** the player who receives it banks their points and is out of the round.\n- **Flip Three:** the player who receives it must take the next three cards, one at a time. Stop early if they bust or reach seven different numbers. A Second Chance that turns up can be kept and used. Another Freeze or Flip Three waits until all three cards are drawn, and only happens if they haven't bust.\n- **Second Chance:** keep it. If you are dealt a duplicate number, discard both the duplicate and this card and stay in. You can hold only one. If you are dealt another, give it to an active player who has none, or discard it if nobody can take it.",
+    "Score at the end of each round. If you bust, you score 0.\n\n1. Add up your Number cards. The 0 is worth nothing, but counts towards seven cards.\n2. If you have the x2 card, double that total.\n3. Add any +2 to +10 cards.\n4. Add 15 if you have seven different Number cards (a **Flip 7**).\n\nModifier cards still score if you have no Number cards, but x2 on its own is worth nothing. Whoever has the most points when the game ends wins.",
+    "**A round ends** as soon as either:\n\n- nobody is active any more, or\n- someone has seven different Number cards. The round stops at once for everybody.\n\nDiscard all Second Chance cards, put the round's cards aside without shuffling them back in, and pass the deck to the left. That player is the new Dealer. When the deck runs out, shuffle the discards to make a new one. If that happens mid-round, leave the cards in front of players where they are.\n\n**The game ends** at the end of any round in which at least one player has 200 points or more."
+   ],
+   "quick": "- Hit or stay, in turn, until everyone is out or someone gets seven different numbers.\n- Same number twice = bust = 0 points.\n- Numbers, then x2, then + cards, then 15 for a Flip 7.\n- The game ends after the round in which someone reaches 200.",
+   "check": "- The rulebook doesn't say how to break a tie for the most points. Agree one before you start, such as playing another round.",
+   "h": "233cbeae"
+  },
+  "425549": {
+   "title": "Moon Colony Bloodbath",
+   "edition": "Rio Grande Games, 2025",
+   "basis": "copy",
+   "src": [
+    [
+     "Moon Colony Bloodbath rules on RulesPal",
+     "https://rulespal.com/moon-colony-bloodbath/rulebook"
+    ],
+    [
+     "Moon Colony Bloodbath on Official Game Rules",
+     "https://officialgamerules.org/game-rules/moon-colony-bloodbath/"
+    ]
+   ],
+   "s": [
+    "Everybody runs a colony on the Moon, and every colony is going to collapse. You build it up with buildings, food and money while a shared deck fills with disasters that kill your people. It is competitive, for 1 to 5 players. When the first colony falls, whoever has the most people alive wins. This covers 2 or more players.",
+    "1. Each player takes a playmat and puts these on it:\n   - 30 people, 4 money and 4 food\n   - 4 action chits\n   - 4 building cards as a hand\n   - 5 random perk cards.\n2. Shuffle the 4 Work cards with 2 random Trouble cards and 2 random Twist cards. This is the **progress deck.**\n3. Put the event cards in a face-up pile, in their numbered order.\n4. Shuffle the other buildings as a draw pile, and put the robots, money, food and boxes within reach.",
+    "There are no separate turns. Turn over the top card of the progress deck, and **everybody** does what it says. Then turn over the next.\n\n**Work.** Each player puts one chit on any of these actions and does it:\n\n| Action | You get |\n|---|---|\n| Mine | 4 money |\n| Farm | 4 food |\n| Research | 2 building cards |\n| Build | Pay for a building from your hand and put it in your colony |\n| Restock | 2 boxes, put on buildings that use them |\n\nYour buildings can make these actions better, and some have effects you use up by spending boxes.\n\n**Trouble.** Put the next event from the event pile on **top** of the progress deck, so it's the next card to happen. It then stays in the deck and comes up again every time through.\n\n**Events** make you lose people, food, cards or buildings. The main ones:\n\n- **Hunger:** pay 1 food for each building you have. You lose 1 person for each food you're short. If you lose nobody, you gain 2 people.\n- **Paperwork:** draw 1 card, then discard 2.\n- **Glitch:** add a robot to the progress deck.\n- **Leaks, accidents, quakes and others:** lose what the card says.\n\n**Twists** affect everyone, in ways that change from game to game. **Perks** are your own bonus cards. When something tells you to add a perk, put one of yours in the progress deck, and you get its bonus whenever it comes up.\n\n**Robots.** When a robot card comes up, do what it says. Robots usually kill people.\n\n**Losing people**\n\n1. Take them from your playmat first.\n2. If you don't have enough there, you must destroy a building. Its people move to your playmat, where you can lose them. Any boxes on it are gone.\n\n**When the progress deck runs out,** take back all your action chits, shuffle the whole deck, including everything that was added, and start again.",
+    "There are no points. When the game ends, count your people: those on your playmat plus those in your buildings. The most people wins.",
+    "The game ends when either:\n\n- a player has no people left, or\n- the **Instruction Manual** event, the last in the pile, comes up.\n\nFinish the current card for everybody, then count."
+   ],
+   "quick": "- Turn over a card and everyone does it.\n- Lose people from the playmat first, then buildings.\n- New trouble stays in the deck for good.",
+   "check": "- Written from two copies of the rules on other websites, because the publisher's own file couldn't be opened. Follow the wording on the cards.\n- I couldn't find a tie-breaker.",
+   "h": "6e9161e4"
+  },
+  "437705": {
+   "title": "Horrified: Dungeons & Dragons",
+   "edition": "Ravensburger, 2025",
+   "basis": "copy",
+   "src": [
+    [
+     "Horrified: Dungeons & Dragons rules on RulesPal",
+     "https://rulespal.com/horrified-dungeons-dragons/rulebook"
+    ]
+   ],
+   "s": [
+    "A **cooperative** game for 1 to 5 players. You are heroes in a town under attack by famous monsters. Collect items, protect the citizens and work out how to beat each monster before terror takes over. You all win or lose together.",
+    "1. Choose the monsters. For a first game use the Displacer Beast and the Beholder. Use more, or harder ones, for a tougher game.\n2. Put out the board. Put the **Terror** marker on 0 (3 if you play alone).\n3. Put each monster's mat out in order of its Frenzy number and set it up as the mat says. Put the Frenzy marker on the lowest.\n4. Put the 4 Lair tokens face down on their marked places.\n5. Shuffle the 30 Monster cards face down. Shuffle the Perk cards. Keep the 10 citizens by the board.\n6. Each player takes a hero, puts it on its starting place and draws 1 Perk card.\n7. Put all 60 items in the bag. Draw 12 and put each on the place named on it.\n8. Roll the 20-sided die (d20) to see who goes first.",
+    "Play goes clockwise. Each turn has two phases.\n\n**1. Hero phase.** Take up to the number of actions shown on your hero. You can repeat them.\n\n| Action | What it does |\n|---|---|\n| Move | Go to a joined place. You can take citizens on your space with you. Teleportation circles are all joined to each other |\n| Guide | Move a citizen 1 place, to you or away from you |\n| Pick up | Take any number of items from your place |\n| Share | Swap any items with heroes in the same place |\n| Advance | Use items to make progress against a monster |\n| Defeat | Once you've done enough, use items to finish it off |\n| Special | Roll the d20 and use your hero's own power |\n\nOn the d20, a 20 in the hero phase gives you a Perk card, and a 1 fails. Any player can play **Perk cards** during any hero phase, without using an action.\n\n**2. Monster phase.** Draw a Monster card and do it from top to bottom.\n\n1. Put out the number of new items shown.\n2. Do the event. Ignore it if it's about a monster you aren't using.\n3. Each monster listed moves towards the nearest person, then rolls its dice if it's on the same space as somebody. The Frenzy symbol means whichever monster has the Frenzy marker.\n\n**When a monster attacks**\n\n- **Its symbol:** use the power on its mat first.\n- **A hit on a hero:** discard 1 item for each hit, or be defeated. A defeated hero keeps everything and comes back at the Taproom, but Terror goes up by 1.\n- **A hit on a citizen:** they are lost, and Terror goes up by 1. Items can't save them.\n\n**Citizens** appear during the game and want to reach a safe place. When one gets there, take them off the board. The player whose turn it is draws a Perk card.\n\n**Beating the monsters**\n\n| Monster | Advance | Then defeat |\n|---|---|---|\n| Displacer Beast | Put items on its mat to cover numbers, at least 5 | Discard an item and roll the d20. A covered number wins |\n| Beholder | Discard an item and roll the d20 to damage its 10 eyestalks | Discard items worth 6 or more in its place |\n| Mimic | Every hero must have an item of the right colour to make it appear | Discard items worth 6 or more in its place |\n| Red Dragon | Follow the four steps on its two mats | Roll the d20 and add your placed items. 20 or more wins |\n\nTerror goes down by 1 when you defeat a monster.",
+    "There are no points. You all win if you defeat **every** monster you chose.",
+    "The game ends at once when one of these happens:\n\n- **You win:** the last monster is defeated.\n- **You lose:** the Terror marker reaches the end of its track.\n- **You lose:** you need to draw a Monster card and there are none left.\n\nNobody is knocked out: defeated heroes come back."
+   ],
+   "quick": "- Hero actions, then 1 Monster card.\n- Items block hits, 1 for each.\n- Hero defeated or citizen lost = Terror +1.\n- Citizen safe = a Perk.\n- 30 Monster cards is your time limit.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's own file couldn't be opened.\n- The highest Terror level is printed on the board. The copy doesn't give the number.",
+   "h": "2e6caaf2"
+  },
+  "446497": {
+   "title": "Hot Streak",
+   "edition": "CMYK, 2025",
+   "basis": "copy",
+   "src": [
+    [
+     "Hot Streak rulebook, copy on RulesPal (PDF)",
+     "https://www.rulespal.com/rulebooks/hot-streak.pdf"
+    ],
+    [
+     "Hot Streak rules on RulesPal",
+     "https://rulespal.com/hot-streak/rulebook"
+    ]
+   ],
+   "s": [
+    "Four sports mascots stumble down a track and you bet on them. Nobody controls a mascot. A deck of cards moves them, but each player secretly adds a card before every race. After three races, the player with the most money wins. This covers 3 to 8 players.",
+    "1. Choose a **Bookie** (money and tickets), a **Dealer** (cards) and a **Handler** (mascots). They all play as well.\n2. Unroll the track. Stand the four mascots at the start, facing the finish.\n3. Sort the tickets into 6 stacks, safe side up, with the most valuable on top: one for each mascot, plus YES and NO. Give everyone **$10.**\n4. Turn up a side bet card and put it between the YES and NO tickets.\n5. Make the racing deck: the 4 starting cards plus random cards.\n\n| Players | 3 | 4 | 5 | 6 | 7 | 8 |\n|---|---|---|---|---|---|---|\n| Random cards | 11 | 10 | 9 | 8 | 7 | 6 |\n\n6. Lay the racing deck face up for all to see until the first race.\n7. Deal 3 more cards face down to each player as a hand. Put the rest back in the box.\n8. The unluckiest player goes first.",
+    "Each of the three races has three parts.\n\n**1. Bet**\n\n- Starting with the first player, each takes the top ticket from any stack. After the last player, go back in the opposite order, so everyone has **2 tickets.**\n- Choose the **safe** or **risky** side of each ticket. Risky pays more, but can lose you money.\n- In the **third race,** choose one of your two tickets to count double, including any loss.\n\n**2. Race**\n\n1. Everyone secretly adds 1 card from their hand to the racing deck, which makes 18 cards.\n2. The Dealer shuffles, puts 3 cards aside face down, then turns over the rest one at a time. The Handler moves the mascots.\n\n| Card | What the mascot does |\n|---|---|\n| Number | Moves that many spaces the way it's facing. A minus number goes backwards |\n| Star | Moves to the next star in front of it |\n| Fall Down | Lies down. All its moves are now just 1 space |\n| Turn Around | Faces the other way |\n| Swerve | Moves one lane to its left or right |\n| Recover | Stands up, faces forward, or both. Do this before any move on the card |\n| Green cards | Move all the mascots. They don't bump into each other and can't cross the line |\n\n- **Bumping:** a mascot that moves into or through another knocks it down, and isn't affected itself.\n- **Out of the race:** a mascot that is already down and is bumped or falls again, or that leaves the side or back of the track.\n- **If the deck runs out:** fold the end of the track to the next solid line, which makes it shorter. Any mascot under the fold is out. Shuffle all the cards, put 3 aside again and carry on.\n\n**3. Pay out,** then get ready for the next race: put all the tickets back, turn up a new side bet, and deal each player 1 card from the racing deck. The next player clockwise goes first.",
+    "Money is your score.\n\n- A mascot that crosses the line takes the best place left. One that goes out takes the worst place left.\n- **Mascot tickets** pay the amount printed for 1st, 2nd or 3rd. 4th pays nothing.\n- **YES and NO tickets** pay only if you were right about the side bet.\n- If you owe more than you have, pay what you can and go down to $0.\n- If two mascots go out at the same moment, they share the two lowest places. Bets on either are paid at the lower one.\n\nAfter three races, the most money wins.",
+    "**A race ends** when three mascots have finished or gone out. The fourth takes the place that's left.\n\n**The game ends** after the third race has been paid out."
+   ],
+   "quick": "- 2 tickets each, safe or risky. 1 secret card each.\n- Put 3 cards aside, then flip.\n- Down + bumped or fallen again = out.\n- Three races. Double one ticket in the third.",
+   "check": "- The rules I could read don't say how to break a tie for the most money.\n- With 2 players, or 9 or more, the setup and betting are different. See the rulebook.",
+   "h": "50ac0a89"
+  },
+  "454103": {
+   "title": "Magical Athlete",
+   "edition": "2025 edition (CMYK)",
+   "basis": "copy",
+   "src": [
+    [
+     "Magical Athlete rules on RulesPal",
+     "https://rulespal.com/magical-athlete/rulebook"
+    ]
+   ],
+   "s": [
+    "A silly racing game for 2 to 6 players. You draft a team of four racers, each with a power that breaks the rules, and enter one in each of four races. Moving is just a roll of a die, and the powers do the rest. The most points after four races wins. This covers 3 to 6 players.",
+    "1. Put the racetrack out with the **Mild** side up.\n2. Stack the gold (1st place) and silver (2nd place) chips, with the most valuable at the bottom. Keep the bronze 1-point chips to hand.\n3. Give each player a die.\n4. **Draft racers.** Shuffle the racer cards and turn up twice as many as there are players.\n   - Everybody rolls, and the highest picks first.\n   - Pick 1 card each, clockwise. The last player picks again, then go back the other way, so everyone has 2.\n   - Turn up the same number of new cards and draft again, starting with the player to the left of the first starter. Everyone now has 4 racers.",
+    "**Before each race,** everyone secretly picks a racer they haven't used, then all reveal. Put the racers on Start. For the first race, roll to see who goes first.\n\n**On your turn,** roll your die and move your racer that many spaces. This is your **main move.** Then the player to your left goes.\n\n**Powers** can work on your turn or on others', as the card says. If a card says \"can\", it's your choice. If not, you must do it. If several things happen at once, do the track space first, then the current player's power, then the others' going clockwise.\n\n**Words on the cards**\n\n- **Ahead / behind:** closer to the finish, or to the start. Racers on the same space are neither.\n- **Passing:** starting a move behind a racer and ending it ahead of them.\n- **Sharing a space:** both have stopped there. Any number can.\n- **Tripped:** lay the racer down. It misses its next main move, then stands up. Powers still work.\n- **Warp:** go straight to a space. This doesn't count as moving.\n\n**Spaces on the Wild side,** when you stop on them:\n\n- **Arrow:** move the number of spaces shown.\n- **Rock:** you trip.\n- **Star:** take a bronze chip worth 1 point.",
+    "**In each race,** the first racer to finish takes the top gold chip and the second takes the top silver chip. The number on the chip is its points, and later races are worth more. Some powers and the star spaces also give bronze chips worth 1 point each.\n\nAfter four races, add up your chips. The most points wins. If tied, share the victory.",
+    "**A race ends** at once when the **second** racer crosses the line. Take that race's racers out of the game, and turn the track over: the races go Mild, Wild, Mild, Wild. The player whose racer was furthest behind, or was knocked out first, goes first in the next race.\n\n**The game ends** after the fourth race."
+   ],
+   "quick": "- Pick a racer, roll, move, use powers.\n- Track space, then your power, then everyone else's.\n- Second across the line ends the race.\n- Four races: Mild, Wild, Mild, Wild.",
+   "check": "- Written from a copy of the rules on another website, because the publisher's PDF couldn't be read.\n- With 2 players, each drafts 8 racers and enters 2 in every race. See the rulebook for how those turns work.",
+   "h": "51ed5e1f"
+  },
+  "463317": {
+   "title": "Cyberpunk Trading Card Game",
+   "edition": "Official online gameplay guide",
+   "basis": "official",
+   "src": [
+    [
+     "Official gameplay guide",
+     "https://cyberpunktcg.com/gameplay-guide"
+    ]
+   ],
+   "s": [
+    "A trading card game for 2 players set in the world of Cyberpunk. You build a crew, equip it and fight for **Gigs,** which are dice. The aim is to start your turn with 7 or more Gigs, by taking your own each turn and stealing your rival's.",
+    "1. Each player brings a deck of 40 to 50 cards and 3 different **Legends** (leader cards). You can have up to 3 copies of a card. Your Legends' colours and RAM limit what your deck can include.\n2. Shuffle your 3 Legends and lay them in a row, face down.\n3. Put your 6 Gig dice (d4, d6, d8, d10, d12 and d20) in your **Fixer Area.**\n4. Each player rolls a d20. The winner goes first.\n5. The first player turns their two leftmost Legends sideways (**spent**), so they have less to use on turn 1.\n6. Shuffle your deck and draw 6 cards. You may swap your whole hand once.",
+    "**1. Start**\n\n1. Turn your spent cards upright (**ready**).\n2. Draw 1 card.\n3. **Take a Gig:** choose a die from your Fixer Area, roll it and put it in your Gig Area. You must leave the d20 until last.\n\n**2. Main.** Do any of these, in any order:\n\n- **Sell a card** (once a turn): put a card from your hand face down as an **Eddie.** Eddies are your money. Spend them to pay costs, and they become ready again next turn. Only cards marked for selling can be sold.\n- **Play cards** by paying their cost: **Units** (your crew), **Gear** (attached to a Unit) and **Programs** (one-off effects).\n- **Call a Legend** (once a turn): pay 1 Eddie to turn over one of your face-down Legends. Any ready Legend can also be spent as 1 Eddie.\n- **Attack** with ready Units. A Unit can't attack in the turn you play it unless it says so.\n\n**Attacking.** Spend the Unit, and choose one:\n\n- **Fight a Unit** that's spent. The higher power wins and the loser is defeated. If equal, both are.\n- **Go for the Gigs.** If nobody blocks, steal 1 of your rival's Gigs, plus 1 more for every full 10 power. A Unit with 0 power steals nothing. Keep each die on the number it's showing.\n\n**The defender can respond** by calling a Legend, playing a card marked Quick, or using a ready Unit marked **Blocker** to take the attack instead.\n\n**3. End.** Your turn is over when you say so. Then your rival goes.",
+    "There are no points. You win if:\n\n- you have **7 or more Gigs** at the start of your turn, or\n- your rival has to draw a card and their deck is empty.\n\nThe total shown on your Gig dice is your **Street Cred.** Some cards need a certain amount, but it doesn't win the game.",
+    "The game ends as soon as someone wins.\n\n**Overtime:** each player has only 6 Gigs to take, so it starts once the second player has finished their seventh turn. From then on, the first player to have a **majority** of the Gig dice wins at once."
+   ],
+   "quick": "- Ready, draw, take a Gig, main, end.\n- Sell 1 card and call 1 Legend each turn.\n- Attack spent Units, or steal Gigs.\n- 7 Gigs at the start of your turn wins.",
+   "check": "- This is a new game, and the guide is a beginner's version. Check the official site for the latest full rules, and follow the cards.",
+   "h": "10b96ed4"
+  },
+  "473508": {
+   "title": "Wingspan Pocket",
+   "edition": "Stonemaier Games, 2026",
+   "basis": "official",
+   "src": [
+    [
+     "Stonemaier rulebook on Tabletopia (PDF)",
+     "https://c.tabletopia.com/games/wingspan-pocket/rules/ws-pocket-rulebook-r14-low/en"
+    ]
+   ],
+   "s": [
+    "A small card version of Wingspan. Each player builds a **Flock,** a row of birds whose powers work every turn. Every card is a bird on one side and food on the other. It is competitive, and the most points from birds, eggs and tucked cards wins.",
+    "1. Shuffle all the bird/food cards with the food side up. Deal 6 to each player.\n2. Split the rest into 4 roughly equal **food decks,** food side up. Turn the top card of each over to its bird side and lay it beside its deck. These 4 birds and 4 decks are the **Supply.**\n3. Leave room for a discard pile and put the eggs within reach.\n4. Each player takes a Nest card, a player token and 1 egg, placed on the Nest.\n5. Turn the top 2 of your 6 cards to the bird side. Leave the other 4 as food. This is your **Reserve.**\n6. Choose a first player at random.",
+    "Play goes clockwise. Each turn has three steps.\n\n**1. Take one Nest action:**\n\n- **Play a bird.** Pay its cost from your Reserve and add it to the right-hand end of your Flock.\n  - Food: discard matching food cards. Any 2 food cards can stand in for 1 food.\n  - Eggs: discard eggs from your Nest or your birds. Food can't replace eggs.\n- **Draw 2 cards.** Take 2 face-up birds, 2 food from the tops of the decks, or 1 of each. A card always stays on the side you took it.\n- **Lay up to 3 eggs.** Put each egg on a **different** card: a bird with room, or your Nest, which holds up to 3.\n\n**2. Use your brown powers.** Move your token along your Flock from left to right. You may use the brown power of each bird as you reach it. These let you draw cards, lay eggs, tuck cards or hunt.\n\n- **Tuck:** slide a card from your Reserve under the bird.\n- **Hunt:** look at the top card of any food deck. If that bird's wingspan is under the number shown, tuck it. If not, discard it.\n\n**3. Refill** any empty bird spaces in the Supply by turning over the top card of the deck beside them.\n\n**Other rules**\n\n- **Green powers** work all the time, from the moment you play the bird.\n- While you're drawing, if 3 or more matching food cards are showing in the Supply, you may discard them all at once.\n- There's no limit to the size of your Reserve. Eggs can't be moved once laid, only spent.\n- If a food deck runs out, shuffle roughly the bottom half of the discard pile to make a new one.",
+    "Nothing is scored during play. At the end, add up:\n\n- the points printed on the birds in your Flock\n- 1 point for each egg on your birds and Nest\n- 1 point for each tucked card\n\nMost points wins. If tied, the player with the most cards left in their Reserve wins. If still tied, share the victory.\n\n**With goals (advanced game):** two goal cards are chosen at setup. Each scores 1 point for every egg on birds that match it.",
+    "The end is triggered when a player has **6 birds** in their Flock. Keep playing until everyone has had the same number of turns.\n\nRarely, the cards may run out first. If a food deck is empty, there are no discards and the other decks have only 1 or 2 cards each, the game ends after the current turn."
+   ],
+   "quick": "- Play a bird, draw 2, or lay 3 eggs on different cards.\n- Then brown powers, left to right. Then refill.\n- 2 food = 1 of any food. Never for eggs.\n- 6 birds triggers the end.",
+   "check": "- The rulebook text doesn't state how many players the game takes. Check the box.",
+   "h": "a1875e30"
+  }
+ }
+}
