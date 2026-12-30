@@ -26,7 +26,7 @@ const out={updated:now.toISOString(),source:'Data Thistle',cinemas:{}};
 for(const[k,c]of want){try{const p=await findPlace(c);if(!p){console.log('No Data Thistle place for',c.name);out.cinemas[k]={name:c.name,missing:true};continue}
     const pid=p.place_id||p.id;const evs=await all(`/events?place_id=${encodeURIComponent(pid)}&min_date=${now.toISOString()}&max_date=${max.toISOString()}&limit=20`);
     const films=[];for(const e of evs){const times=[];for(const s of e.schedules||[]){if((s.place_id||s.place?.place_id)&&String(s.place_id||s.place?.place_id)!==String(pid))continue;
-        for(const pf of s.performances||[]){if(!pf.ts)continue;const book=(pf.links||[]).find(l=>l.type==='booking')||(s.links||[]).find(l=>l.type==='booking');times.push({ts:pf.ts,url:book?.url||'',dur:pf.duration||null})}}
+        for(const pf of s.performances||[]){if(!pf.ts)continue;if(!globalThis.pfLogged){globalThis.pfLogged=1;console.log('Data Thistle performance fields:',Object.keys(pf).join(','),'| schedule fields:',Object.keys(s).join(','))}const book=(pf.links||[]).find(l=>l.type==='booking')||(s.links||[]).find(l=>l.type==='booking');times.push({ts:pf.ts,url:book?.url||'',dur:pf.duration||null})}}
       times.sort((a,b)=>a.ts.localeCompare(b.ts));const dur=times.map(t=>t.dur).find(Boolean)||null;if(times.length)films.push({name:e.name,id:e.event_id,dur,tags:e.tags||[],times:times.map(({ts,url})=>({ts,url}))})}
     films.sort((a,b)=>b.times.length-a.times.length);
     out.cinemas[k]={name:p.name,place_id:pid,address:[p.address,p.town,p.postal_code].filter(x=>typeof x==='string').join(', '),films};console.log(p.name,'→',films.length,'films,',films.reduce((n,f)=>n+f.times.length,0),'showings')}
@@ -48,14 +48,16 @@ if(SAPI_TOK){out.sapi={ok:true,used:[]};if(spent>170){console.log('Showtimes API
       const per={};for(const f of films)for(const t of f.times)if(new Date(t.ts)>now){const d=dayOf(t.ts);per[d]=(per[d]||0)+1}
       const big=Math.max(0,...Object.values(per));const full=Object.keys(per).filter(d=>per[d]>=big/4).sort();
       const lastFull=full.length?full[full.length-1]:null;const fullDays=full.length;
-      if(fullDays>=BACKUP_DAYS&&!have.missing&&!have.error){console.log(c.name,': Data Thistle has',fullDays,'days, backup not needed');continue}
+      // once a day (morning run), ask for every day so we get screen numbers too; other runs only fill gaps
+      const fullRun=now.getUTCHours()<9||!JSON.stringify(prev.cinemas?.[k]||{}).includes('"scr"');
+      if(!fullRun&&fullDays>=BACKUP_DAYS&&!have.missing&&!have.error){console.log(c.name,': Data Thistle has',fullDays,'days, backup not needed');continue}
       let sid=prev.cinemas?.[k]?.sapi_id;
       if(!sid){const q=[c.name,c.town].filter(Boolean).join(' ');const cs=(await sapi('/cinemas?country=GB&per_page=10&search_query='+encodeURIComponent(q))).data||[];
         const brand=norm(c.name).split(' ')[0],n=norm(c.name);const open=cs.filter(x=>!x.closed);
         const pick=open.find(x=>norm(x.chain+' '+x.name)===n)||open.find(x=>norm(x.chain)===brand&&n.includes(norm(x.name)))||open.find(x=>norm(x.chain)===brand)||open[0];
         if(!pick){console.log('Showtimes API: no cinema for',q);continue}sid=pick.id;console.log('Showtimes API cinema for',c.name,'→',pick.chain,pick.name,'#'+sid)}
       // ask only for the days after Data Thistle's last full day
-      const from=lastFull&&!have.missing&&!have.error?new Date(new Date(lastFull+'T12:00:00Z').getTime()+12*36e5):now;
+      const from=!fullRun&&lastFull&&!have.missing&&!have.error?new Date(new Date(lastFull+'T12:00:00Z').getTime()+12*36e5):now;
       if(from>=max){continue}
       const st=await sapiAll(`/showtimes?country=GB&cinema_id=${sid}&from=${iso(from)}&to=${iso(max)}&per_page=50`);
       const fl=await sapiAll(`/films?country=GB&cinema_id=${sid}&per_page=50`,4);const fm=new Map(fl.map(f=>[String(f.id),f]));
@@ -64,7 +66,10 @@ if(SAPI_TOK){out.sapi={ok:true,used:[]};if(spent>170){console.log('Showtimes API
         let e=merged.find(x=>(f?.tmdb_id&&x.tmdb===f.tmdb_id)||norm(x.name)===norm(name));
         if(!e){e={name,id:'s'+fid,dur:f?.runtime||null,tags:[],times:[]};merged.push(e)}
         if(f?.tmdb_id&&!e.tmdb)e.tmdb=f.tmdb_id;if(!e.dur&&f?.runtime)e.dur=f.runtime;
-        const ts=iso(s.starts_at);if(e.times.some(t=>iso(t.ts)===ts))continue;e.times.push({ts,url:s.booking_link||s.listing_page_link||'',src:'sapi'});added++}
+        const ts=iso(s.starts_at);const a=s.auditorium;const scr=String((a&&typeof a==='object'?(a.name??a.number??''):(a??''))).replace(/^\s*screen\s*/i,'').trim();
+        if(!globalThis.auLogged&&a!=null){globalThis.auLogged=1;console.log('Showtimes API auditorium sample:',JSON.stringify(a))}
+        const ex=e.times.find(t=>iso(t.ts)===ts);if(ex){if(scr&&!ex.scr)ex.scr=scr;if(!ex.url&&s.booking_link)ex.url=s.booking_link;continue}
+        e.times.push({ts,url:s.booking_link||s.listing_page_link||'',src:'sapi',...(scr?{scr}:{})});added++}
       for(const e of merged)e.times.sort((a,b)=>iso(a.ts).localeCompare(iso(b.ts)));merged.sort((a,b)=>b.times.length-a.times.length);
       const base=have.missing||have.error?{name:c.name}:have;out.cinemas[k]={...base,films:merged,sapi_id:sid};
       out.sapi.used.push({cinema:c.name,from:iso(from),added});console.log('Showtimes API added',added,'showings for',c.name,'from',iso(from))}
