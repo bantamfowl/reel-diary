@@ -1,6 +1,6 @@
 # Junkie Monkey
 
-A personal tracker for films, TV, books, games, music, board games and tabletop RPGs (originally "Reel Diary").
+A personal tracker for films, TV, books, games, music, board games, and tabletop RPGs, card games and miniatures games with deck and army lists (originally "Reel Diary").
 
 ## Get started (about 5 minutes)
 
