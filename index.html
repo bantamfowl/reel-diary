@@ -3078,7 +3078,8 @@ function todoHTML(){const it=[
   [!!(S.services||[]).length,'Your streaming services','Tick the ones you pay for below, so films and shows on them are highlighted.'],
   [!!(S.plats||[]).length,'Your game platforms','Tick the consoles you play on below, so game lists and the calendar only show those.'],
   [!!S.myUrl,'Your local cinema page','Add your Odeon’s web address below for a one-tap “Times at…” link.','https://www.odeon.co.uk/cinemas/'],
-  ...(isAdmin()?[[!!S.dtKey,'Real Odeon Guildford showtimes','Sign up for a free Data Thistle API account on a computer (the reCAPTCHA wouldn’t load on iPhone), then send the key to Claude in the chat.','https://www.datathistle.com/']]:[]),
+  ...(isAdmin()?[[!!STD?.sapi,'Backup showtimes source','For when Data Thistle is slow to add new times. Sign up free at showtimes-api.com (free personal plan, no card), copy your API token, then on GitHub open the reel-diary repo › Settings › Secrets and variables › Actions › New repository secret, name it SHOWTIMES_API_TOKEN and paste the token. Then tell Claude.','https://showtimes-api.com/signup']]:[]),
+  ...(isAdmin()?[[!!(S.dtKey||STD?.updated),'Real Odeon Guildford showtimes','Sign up for a free Data Thistle API account on a computer (the reCAPTCHA wouldn’t load on iPhone), then send the key to Claude in the chat.','https://www.datathistle.com/']]:[]),
   [CANSAVE,'Saving works on this device','If this isn’t ticked, your browser is blocking storage, and your lists won’t be kept. Turn off private browsing for this site.'],
   [!!S.lastBackup&&(pd(TODAY)-pd(S.lastBackup))/864e5<30,'Back up your lists','Tap “Back up my list” at the bottom of this page about once a month.'+(S.lastBackup?' Last backup: '+fmt(S.lastBackup)+'.':'')]];
   const left=it.filter(x=>!x[0]).length;
