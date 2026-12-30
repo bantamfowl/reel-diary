@@ -49,7 +49,7 @@ if(SAPI_TOK){out.sapi={ok:true,used:[]};if(spent>170){console.log('Showtimes API
       const big=Math.max(0,...Object.values(per));const full=Object.keys(per).filter(d=>per[d]>=big/4).sort();
       const lastFull=full.length?full[full.length-1]:null;const fullDays=full.length;
       // once a day (morning run), ask for every day so we get screen numbers too; other runs only fill gaps
-      const fullRun=now.getUTCHours()<9||!JSON.stringify(prev.cinemas?.[k]||{}).includes('"scr"');
+      const fullRun=process.env.FULL==='true'||now.getUTCHours()<9||!JSON.stringify(prev.cinemas?.[k]||{}).includes('"scr"');
       if(!fullRun&&fullDays>=BACKUP_DAYS&&!have.missing&&!have.error){console.log(c.name,': Data Thistle has',fullDays,'days, backup not needed');continue}
       let sid=prev.cinemas?.[k]?.sapi_id;
       if(!sid){const q=[c.name,c.town].filter(Boolean).join(' ');const cs=(await sapi('/cinemas?country=GB&per_page=10&search_query='+encodeURIComponent(q))).data||[];
@@ -78,4 +78,7 @@ if(SAPI_TOK){out.sapi={ok:true,used:[]};if(spent>170){console.log('Showtimes API
   out.sapi.requests=sapiN;out.sapi.log=sapiN?[...log,[now.toISOString(),sapiN]]:log;console.log('Showtimes API requests this run:',sapiN)}
 else console.log('No SHOWTIMES_API_TOKEN secret; backup off.');
 for(const c of Object.values(out.cinemas))for(const f of c.films||[])for(const t of f.times)t.ts=iso(t.ts);
+// keep screen numbers from earlier runs for showings that this run only got from Data Thistle
+for(const[k,c]of Object.entries(out.cinemas)){const pm=new Map();for(const f of prev.cinemas?.[k]?.films||[])for(const t of f.times)if(t.scr)pm.set(norm(f.name)+'|'+iso(t.ts),t);
+  let kept=0;for(const f of c.films||[])for(const t of f.times)if(!t.scr){const o=pm.get(norm(f.name)+'|'+t.ts);if(o){t.scr=o.scr;if(o.fmt)t.fmt=o.fmt;kept++}}if(kept)console.log('Kept',kept,'screen numbers from the last run for',c.name)}
 fs.writeFileSync('showtimes/data.json',JSON.stringify(out));
