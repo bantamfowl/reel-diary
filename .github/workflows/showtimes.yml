@@ -1,7 +1,7 @@
 name: showtimes
 on:
   schedule:
-    - cron: '0 5 * * *'
+    - cron: '0 5,11,17 * * *'
   workflow_dispatch:
   push:
     paths: ['showtimes/fetch.mjs', '.github/workflows/showtimes.yml']
