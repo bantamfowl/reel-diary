@@ -68,8 +68,9 @@ if(SAPI_TOK){out.sapi={ok:true,used:[]};if(spent>170){console.log('Showtimes API
         if(f?.tmdb_id&&!e.tmdb)e.tmdb=f.tmdb_id;if(!e.dur&&f?.runtime)e.dur=f.runtime;
         const ts=iso(s.starts_at);const a=s.auditorium;const scr=String((a&&typeof a==='object'?(a.name??a.number??''):(a??''))).replace(/^\s*screen\s*/i,'').trim();
         if(!globalThis.auLogged&&a!=null){globalThis.auLogged=1;console.log('Showtimes API auditorium sample:',JSON.stringify(a))}
-        const ex=e.times.find(t=>iso(t.ts)===ts);if(ex){if(scr&&!ex.scr)ex.scr=scr;if(!ex.url&&s.booking_link)ex.url=s.booking_link;continue}
-        e.times.push({ts,url:s.booking_link||s.listing_page_link||'',src:'sapi',...(scr?{scr}:{})});added++}
+        const ex=e.times.find(t=>iso(t.ts)===ts);if(ex){if(scr&&!ex.scr)ex.scr=scr;if(s.attribute_codes?.length&&!ex.fmt)ex.fmt=s.attribute_codes;if(!ex.url&&s.booking_link)ex.url=s.booking_link;continue}
+        e.times.push({ts,url:s.booking_link||s.listing_page_link||'',src:'sapi',...(scr?{scr}:{}),...(s.attribute_codes?.length?{fmt:s.attribute_codes}:{})});added++}
+      console.log('Showtimes API attribute codes seen:',[...new Set(st.flatMap(s=>s.attribute_codes||[]))].join(', '),'| premium:',st.filter(s=>s.premium).length)
       for(const e of merged)e.times.sort((a,b)=>iso(a.ts).localeCompare(iso(b.ts)));merged.sort((a,b)=>b.times.length-a.times.length);
       const base=have.missing||have.error?{name:c.name}:have;out.cinemas[k]={...base,films:merged,sapi_id:sid};
       out.sapi.used.push({cinema:c.name,from:iso(from),added});console.log('Showtimes API added',added,'showings for',c.name,'from',iso(from))}
