@@ -20,6 +20,7 @@ jobs:
           DATATHISTLE_TOKEN: ${{ secrets.DATATHISTLE_TOKEN }}
           SUPABASE_URL: https://wxsjirqlrvkyuyumcflh.supabase.co
           SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
+          SHOWTIMES_API_TOKEN: ${{ secrets.SHOWTIMES_API_TOKEN }}
       - name: Save showtimes
         run: |
           [ -f showtimes/data.json ] || exit 0
