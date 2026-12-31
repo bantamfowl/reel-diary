@@ -1,6 +1,6 @@
 # Keyword explanations for the crib sheet
 
-Read by the crib sheet (Tavern > Lists > a list > Crib sheet, and Playing today). Edit `src/`, then run `node keywords/build.mjs`, which checks everything and writes `keywords/<game>.json`. Change `DATE` in `build.mjs` when the words change, so phones that saved a crib sheet make it again.
+Read by the crib sheet (Hobby > Lists > a list > Crib sheet, and Playing today). Edit `src/`, then run `node keywords/build.mjs`, which checks everything and writes `keywords/<game>.json`. Change `DATE` in `build.mjs` when the words change, so phones that saved a crib sheet make it again.
 
 **Write in our own words.** Never paste card or rulebook text. One or two short sentences, saying what happens at the table.
 

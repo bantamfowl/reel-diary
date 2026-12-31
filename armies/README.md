@@ -1,6 +1,6 @@
 # Points and box contents for miniatures games
 
-Read by "Build from my kits" in Tavern > Lists. Only facts are kept here: names, ranks, points, threat, upgrade slots, affiliations and what's in each box. **Never add card or rules text or pictures**, they're copyrighted.
+Read by "Build from my kits" in Hobby > Lists. Only facts are kept here: names, ranks, points, threat, upgrade slots, affiliations and what's in each box. **Never add card or rules text or pictures**, they're copyrighted.
 
 Points are as of 1 December 2026. When the publisher updates them, change the numbers and the `date` at the top of the file. Nothing refreshes them automatically.
 
