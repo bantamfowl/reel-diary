@@ -38,3 +38,14 @@ People's own edits live in their lists (`rd.sums`), so changing a file here neve
 - Prefer `cdn.svc.asmodee.net` when the game is there, because it is the only site known to let the app fetch the PDF in one tap. Asmodee publishes or distributes for many studios.
 - Open every link before adding it and check the game, edition, language and that it is the whole rulebook. Files at `how-to-play.s3...` are often fan summaries, variants or another language.
 - No links to pirated paid books. If a publisher only sells the rules, leave the game out.
+
+## Ready-made answers (answers/)
+
+`answers/<BoardGameGeek number>.md` holds about 20 answers to questions people ask at the table. `node rules/build.mjs` checks them and builds `answers.json`, which the question box reads. Peter asked for these on 31 Dec 2026.
+
+- Each one is a line `? Question | another way to ask it | ...`, then the answer on the next line, then a blank line. The first wording is shown as the heading.
+- Give 2 to 4 other wordings, short and the way someone would say them. The app compares the words that matter, so use the different words people might choose (hand, reserve, hold).
+- Answer first, then the reason or exception. One to four short sentences, plain English, 600 characters at most. No bold, links or lists.
+- Cover: what each special card, term or symbol does, limits, "can I...", who goes first, what happens when something runs out, scoring, the end, and ties. Include common mix-ups with similar games.
+- The same rules as summaries: read the rulebook for that exact edition, use your own words, never guess, and check each answer against the source afterwards. If the rulebook doesn't say, say so.
+- The game needs a summary first.

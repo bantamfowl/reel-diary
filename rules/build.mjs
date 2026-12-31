@@ -23,6 +23,17 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.md')).sort((a,b)=>pars
   if(/<\/?[a-z]|https?:|\]\(/i.test(text.slice(cut)))err('no HTML or links in the text');
   const w=g.s.join(' ').split(/\s+/).length;if(w<250||w>1500)err(`${w} words in the five sections (300 to 1,500 expected)`);
   g.h=crypto.createHash('sha1').update(text).digest('hex').slice(0,8);games[id]=g;console.log(String(w).padStart(5),id.padStart(7),g.title)}
+// Ready-made answers: rules/answers/<number>.md -> rules/answers.json. Each is "? Question | another way to ask it | ..." with the answer on the lines under it.
+const ans={},adir=path.join(dir,'answers');
+for(const f of fs.existsSync(adir)?fs.readdirSync(adir).filter(f=>f.endsWith('.md')).sort((a,b)=>parseInt(a)-parseInt(b)):[]){
+  const id=f.slice(0,-3),err=m=>bad.push(`answers/${f}: ${m}`),L=[],seen=new Set();let q=null;
+  if(!games[id])err('there is no summary with that number');
+  for(const l of fs.readFileSync(path.join(adir,f),'utf8').replace(/\r/g,'').split('\n')){
+    if(l.startsWith('? ')){q={q:l.slice(2).split('|').map(x=>x.trim()).filter(Boolean),a:''};L.push(q);for(const x of q.q){const k=x.toLowerCase().replace(/\W+/g,' ').trim();if(seen.has(k))err('asked twice: '+x);seen.add(k)}}
+    else if(l.trim()){if(!q)err('text before the first question');else q.a+=(q.a?' ':'')+l.trim()}}
+  for(const x of L){if(!x.a)err('no answer to: '+x.q[0]);if(x.a.length>600)err('too long: '+x.q[0]);if(/<\/?[a-z]|https?:|\]\(|\*\*/i.test(x.a))err('no HTML, links or bold: '+x.q[0])}
+  if(L.length<8||L.length>40)err(`${L.length} answers (8 to 40 expected)`);ans[id]=L.map(x=>[x.q,x.a]);console.log(String(L.length).padStart(5),id.padStart(7),'answers')}
 if(bad.length){console.error('\nNot built:\n'+bad.join('\n'));process.exit(1)}
 if(!process.argv.includes('--check'))fs.writeFileSync(path.join(dir,'summaries.json'),JSON.stringify({v:1,games},null,1)+'\n');
+if(!process.argv.includes('--check'))fs.writeFileSync(path.join(dir,'answers.json'),JSON.stringify({v:1,games:ans},null,0).replace(/\]\],"/g,']],\n"')+'\n');
 console.log(Object.keys(games).length+' summaries OK');
