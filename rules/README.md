@@ -27,3 +27,14 @@ Peter's rules for the text (29 Dec 2026):
 The text can use paragraphs, `1.` and `-` lists (one level of nesting), tables, `**bold**` and `*italic*`. No HTML or links.
 
 People's own edits live in their lists (`rd.sums`), so changing a file here never overwrites them.
+
+## Rulebook links (books.json)
+
+`books.json` says where each game's rulebook can be downloaded, so the app can add it or open it. It holds links only. Never commit a rulebook.
+
+- The key is `b<BoardGameGeek number>`, the same as summaries, or the game's own id for RPGs.
+- Each entry is `["name", "https link", size in MB]`. Put `"web"` instead of the size when the link is a page to read online, not a PDF. Leave it out if you don't know.
+- Put the best one first: the publisher's current English rulebook for that exact edition. Then a complete copy elsewhere. Then a page to read online.
+- Prefer `cdn.svc.asmodee.net` when the game is there, because it is the only site known to let the app fetch the PDF in one tap. Asmodee publishes or distributes for many studios.
+- Open every link before adding it and check the game, edition, language and that it is the whole rulebook. Files at `how-to-play.s3...` are often fan summaries, variants or another language.
+- No links to pirated paid books. If a publisher only sells the rules, leave the game out.
