@@ -1,0 +1,2 @@
+- `enc.onnx`, `dec.onnx`, `words.txt`: Whisper tiny.en, © OpenAI, Apache License 2.0 as listed at huggingface.co/openai/whisper-tiny.en (https://www.apache.org/licenses/LICENSE-2.0). The ONNX files are `encoder_model_uint8.onnx` and `decoder_model_merged_uint8.onnx` from huggingface.co/onnx-community/whisper-tiny.en, unchanged; `words.txt` is the word list from its tokenizer.json, one per line.
+- `listen.js`, `worker.mjs`: written for Junkie Monkey. They use ONNX Runtime Web from ../ppocr-6.
