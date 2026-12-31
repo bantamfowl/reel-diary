@@ -2356,16 +2356,19 @@ function fabSync(){if(!FAB_ON)return;let b=$('#fab');if(!b){b=document.createEle
   b.innerHTML=`<span class="fplus">+</span>${sec==='all'?'':secIc(sec)}`;b.setAttribute('aria-label',sec==='all'?'Add something':'Add a '+(QSEC[sec]||'thing').toLowerCase());b.dataset.qadd=sec}
 const SPH={screen:'Search films',page:'Search books',tv:'Search TV shows',music:'Search albums or artists',game:'Search games',table:'Search board games',rpg:'Search Tavern games'};
 // the header search box works in every section: it opens that section's search with the words already in, and runs it
-function secSearch(sec,q){if(!q)return;if(sec==='page'){BADD=true;BQ=q}else if(sec==='tv'){TST.add=true;TST.q=q}else if(sec==='music'){MST.add=true;MST.q=q}else if(sec==='game'){GST.add=true;GST.q=q}else if(sec==='table'||sec==='rpg'){CST[sec].add=true;CST[sec].q=q}
-  goSub(sec==='page'?'#books/series':sec==='tv'?location.hash.startsWith('#tv')?location.hash:'#tv':sec==='music'?location.hash.startsWith('#music')?location.hash:'#music':sec==='game'?'#gamelist':sec==='table'?(location.hash.startsWith('#tabletop')?location.hash:'#tabletop'):(location.hash.startsWith('#rpg')?location.hash:'#rpg'),sec,true)}
-function goSub(hash,sec,run){if(location.hash===hash||(curSec()===sec&&(hash==='#tv'||hash==='#music')))render();else location.hash=hash;let n=0;const t=setInterval(()=>{const s=document.querySelector('#main .badd');if(s||++n>20){clearInterval(t);if(s){s.scrollIntoView({behavior:'smooth',block:'start'});const f=s.querySelector('form');if(run&&f?.requestSubmit)f.requestSubmit();else s.querySelector('input')?.focus()}}},150)}
+/* pages that can show the search panel themselves. From any other page (Lists, Rules, Rankings, Upcoming, Videos…) the search opens the section's Now page, or it would do nothing */
+const SRCHIN=/^#((tabletop|rpg)(\/(library|cal|played|new|leaderboard))?|music(\/(library|new|artists))?|tv(\/library)?)$/;
+const srchAt=home=>SRCHIN.test(location.hash)&&location.hash.split('/')[0]===home?location.hash:home;
+function secSearch(sec,q){if(!q)return;if(sec==='rpg')CST.rpg.g='all';/* a kind picked in an earlier search shouldn't hide results */if(sec==='page'){BADD=true;BQ=q}else if(sec==='tv'){TST.add=true;TST.q=q}else if(sec==='music'){MST.add=true;MST.q=q}else if(sec==='game'){GST.add=true;GST.q=q}else if(sec==='table'||sec==='rpg'){CST[sec].add=true;CST[sec].q=q}
+  goSub(sec==='page'?'#books/series':sec==='game'?'#gamelist':srchAt(sec==='table'?'#tabletop':'#'+sec),sec,true)}
+function goSub(hash,sec,run){if(location.hash===hash)render();else location.hash=hash;let n=0;const t=setInterval(()=>{const s=document.querySelector('#main .badd');if(s||++n>20){clearInterval(t);if(s){s.scrollIntoView({behavior:'smooth',block:'start'});const f=s.querySelector('form');if(run&&f?.requestSubmit)f.requestSubmit();else s.querySelector('input')?.focus()}}},150)}
 function qadd(sec){
   if(sec==='all'){modal(`<section class="qpick"><h2>Add something</h2><div class="qgrid">${Object.entries(QSEC).map(([s,l])=>`<button class="qbtn" data-qadd="${s}">${secIc(s)}<span>${l}</span></button>`).join('')}</div></section>`);return}
   if($('.qpick'))close();
   if(sec==='screen'){if(curSec()!=='screen')location.hash='#trailers';setTimeout(()=>{scrollTo({top:0,behavior:'smooth'});$('#q')?.focus()},250);return}
   if(sec==='page'){BADD=true;goSub('#books/series','page');return}
-  if(sec==='tv'){TST.add=true;goSub('#tv','tv');return}
-  if(sec==='music'){MST.add=true;goSub('#music','music');return}
+  if(sec==='tv'){TST.add=true;goSub(srchAt('#tv'),'tv');return}
+  if(sec==='music'){MST.add=true;goSub(srchAt('#music'),'music');return}
   if(sec==='game'){GST.add=true;goSub('#gamelist','game');return}
   if(sec==='table'||sec==='rpg'){CST[sec].add=true;goSub(sec==='table'?'#tabletop':'#rpg',sec);return}}
 
