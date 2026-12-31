@@ -19,3 +19,11 @@ Points are as of 1 December 2026. When the publisher updates them, change the nu
 - Sources: Atomic Mass Games' August 2026 stat cards (threat is on the card) and the affiliation list effective 1 December 2026. Newer characters come from published previews.
 - `units`: `w` alter ego (one of each per team), `p` threat. `aff`: `l` leaders, `m` members. A team is affiliated when more than half of it belongs; a leader isn't required.
 - Left out (threat not known yet): America, Kate Bishop, Patriot, Hulkling, Speed, Wiccan, Prime Sentinel.
+
+## Cards that go with a list (added 31 December 2026)
+
+Names and what each card needs, never what it does.
+
+- `mcp.json`: `tac` Team Tactics cards (`a` affiliation, `c` one character from each group, `x` none of these characters, `na` not with this affiliation, `res` restricted, 2 per roster), `sec` and `ext` crisis cards with their threat `t`. Legal cards and the restricted list come from the publisher's Formats document (1 December 2026); needs from its card PDFs, newrecruit.eu and a published card translation (bg2049.blogspot.com). **About 175 of the 371 legal tactics cards are missing** because what they need couldn't be confirmed, mostly ones from newer boxes, so nine affiliations have no card of their own here. Crisis cards are the 25 in the publisher's free PDFs.
+- `legion.json`: `cmd` command cards (`p` pips it counts as in a hand, `for` one of these units, `wi` and one of these to be worth taking, `f` faction, `q` units it works with) from the December 2026 "Unit & Command Card Packs", and `bat` battle cards (`recon` is the fixed set for Recon games). Battle Force cards are left out, as are characters whose cards aren't in those PDFs: the app says so.
+- Kits with an empty `has` and a `note` are card packs (CA10, CA09): they add no models.
