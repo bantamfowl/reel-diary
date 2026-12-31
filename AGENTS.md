@@ -49,6 +49,7 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 
 ## Log (newest first)
 
+- 2026-12-31, Claude: **bottom bar drifting up on iPhone Air** (Peter's screenshot: header gone, bar mid-screen, both shifted by about the same amount). Matches a known iOS 26 WebKit bug where fixed/sticky items stay shifted after the keyboard closes; not reproducible in Chromium. In the iPhone home-screen app only (`html.app`, from `navigator.standalone`), `<body>` is now the scroller and the document never moves; if iOS leaves the window shifted it's put back. **Use `scrY()`, `scrollTo()`, `scrollBy()`, never `window.scrollY` / `window.scrollTo`**, and give page-level IntersectionObservers `root:APP?document.body:null`. Tapping the lit tab or sub-tab goes to the top.
 Add one line per working session: date, who, what changed.
 
 - 2026-12-31, Claude: **game companion** (Peter: something to keep open while playing; board games too). `#play/<table|rpg>/<game id>` (`vPlay`), opened from Playing today, with the rules question box (`askBox`) always in reach, and tabs for the crib sheet, how to play and scores. Tabs all stay in the page so places are kept; `rd.comp` (device) restores tab, open units and scroll after a reload, and `cpStart` reopens a game in progress within 4 hours if the phone closed the app (leaving on purpose doesn't). Screen Wake Lock while it's open (`cpWake`, off switch `rd.awake`). The score pad draws inside it through `scShow`. `liCur` now also means the companion's list.
