@@ -2046,7 +2046,7 @@ let FN=LS.get('rd.frs',null),FNOFF=!FN,FNB=false,FNR=false,FNW=null,FNL='',FNM='
 const FNERR={signin:'Sign in first.',name:'Type the name your friends will see.',gone:'That invite has already been used or is more than 7 days old. Ask your friend for a new one.',self:'That’s your own invite. Send it to a friend.',toomany:'That’s too many for now. Try again next week.',day:'Your phone’s date looks wrong, so the game wasn’t shared.'};
 async function fnRpc(f,b={}){const tok=await idTok();let r;try{r=await fetch(SB.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(b)})}catch(e){throw new Error('Couldn’t reach your friends list. Check your connection.')}
   const j=r.status===204?null:await r.json().catch(()=>null);if(!r.ok){const e=new Error(FNERR[j?.message]||'Something went wrong with friends ('+r.status+'). Try again in a moment.');e.off=j?.code==='PGRST202';throw e}return j}
-const fnMe=()=>AUTH()?.uid,fnOn=()=>signedIn()&&!FNOFF,fnPals=()=>fnOn()&&FN?.friends||[],fnBtn=()=>fnOn()?'<button class="btn sm ghost" type="button" data-fngo>Friends</button>':'';
+const fnMe=()=>AUTH()?.uid,fnOn=()=>signedIn()&&!FNOFF,fnPals=()=>fnOn()&&FN?.friends||[],fnBtn=()=>fnOn()?'<button class="btn sm ghost" type="button" style="flex:none" data-fngo>Friends</button>':'';
 const fnSame=(g,e)=>e.nowBy===g.id||g.q===e.q||normT(g.title)===normT(ct(e.title));
 const fnOf=e=>(FN?.games||[]).filter(g=>g.day===e.now&&!g.off&&fnSame(g,e)),fnMine=e=>fnOf(e).find(g=>g.owner===fnMe());
 /* Players and friends are one list: a player with fid is that friend (an account); one without is just a name kept here.
@@ -3499,8 +3499,8 @@ const tdId=c=>'td-'+(c==='film'?'stream':c);
 async function vToday(el,ok){if(!S.key&&!R.length&&!G.length&&!TV.length&&!COLL.table.length&&!COLL.rpg.length&&!Object.keys(W).length){el.innerHTML=setupHTML();return}const ord=tdOrder(),top0=el.querySelector('#'+tdId(ord[0])),was=top0?.getBoundingClientRect().top;const SH=shelfHTML(true),pl=G.filter(e=>e.status==='playing'),sc={};el.querySelectorAll('[data-tdst]').forEach(x=>{sc[x.dataset.tdst]=x.scrollLeft});
   const wait='<div class="load"><i></i></div>',sec=(id,h,href,body)=>`<section id="td-${id}"><h2 class="month tdh"><span>${h}</span><a href="#${href}">${id==='stream'?'Your queue':'See all'}</a></h2><div class="tdb">${body}</div></section>`;
   const cin=()=>esc(STD?.cinemas?.[stKey()]?.name||S.myName||'your cinema');
-  const tn=nowGames(),tbl=sec('tab','On the table','tabletop',tn.length?tn.map(nowRow).join('')+`<div class="tdm">${nowAdd('Add another')} ${fnBtn()}</div>`:`<div class="empty">Playing something at the table today? ${nowAdd('Pick a game')} ${fnBtn()}</div>`);
-  el.innerHTML=`<div class="head"><div><h1>${esc(fmt(TODAY,{weekday:'long',day:'numeric',month:'long'}))}</h1></div></div>`
+  const tn=nowGames(),tbl=sec('tab','On the table','tabletop',tn.length?tn.map(nowRow).join('')+`<div class="tdm">${nowAdd('Add another')}</div>`:`<div class="empty">Playing something at the table today? ${nowAdd('Pick a game')}</div>`);
+  el.innerHTML=`<div class="head" style="flex-wrap:nowrap;align-items:center"><div><h1>${esc(fmt(TODAY,{weekday:'long',day:'numeric',month:'long'}))}</h1></div>${fnBtn()}</div>`
     +ord.map(c=>({tab:()=>tn.length||COLL.table.length||COLL.rpg.length?tbl:'',
       read:()=>sec('read','Reading','books/now',SH.curH||`<div class="empty">Not reading anything right now. <a href="#books/now">Pick a book</a></div>`),
       play:()=>sec('play','Playing','gamelist',pl.length?pl.map(gRow).join('')+gAttr():`<div class="empty">Not playing anything right now. <a href="#gamelist">Pick a game</a></div>`),
