@@ -2371,6 +2371,26 @@ const gThumb=e=>e.cover?`<img loading="lazy" src="${esc(e.cover)}" alt="">`:e.im
 let GCOV=false;async function gCovers(){if(GCOV||!signedIn())return false;GCOV=true;const need=G.filter(e=>gSrcOf(e.id)==='igdb'&&!e.cover&&!e.nocov);if(!need.length)return false;
   try{if(await gSource()!=='igdb')return false;let ch=false;for(let i=0;i<need.length;i+=100){const part=need.slice(i,i+100);const r=await igdb('games',`fields cover.image_id; where id = (${part.map(e=>e.id.slice(1)).join(',')}); limit 100;`);const by=new Map(r.map(x=>['i'+x.id,x]));
     for(const e of part){const c=by.get(e.id)?.cover?.image_id;if(c){e.cover=IGIMG(c,'t_cover_big');ch=true}else e.nocov=1}}saveG();return ch}catch(e){console.warn(e);return false}}
+/* Critic scores IGDB hasn't got: Wikidata carries OpenCritic's average (and some Metacritic ones), free, matched by IGDB's own page name.
+   Fills metacritic/crit on the released games in the list that have none, and returns how many it filled. */
+async function gCrit(list){const L=list.filter(g=>!g.metacritic&&!g.tba&&g.released&&g.released<=TODAY&&(gSrcOf(g.id)==='wd'||(gSrcOf(g.id)==='igdb'&&/^[\w-]+$/.test(g.slug||''))));let n=0;
+  for(const wd of [false,true]){const part=L.filter(g=>(gSrcOf(g.id)==='wd')===wd),key=g=>wd?g.id:g.slug;
+    for(let i=0;i<part.length;i+=80){const P=part.slice(i,i+80);const R=await sparql(`SELECT ?k ?v ?by WHERE { ${wd?`VALUES ?k { ${P.map(g=>'wd:'+g.id).join(' ')} } ?k p:P444 ?st.`:`VALUES ?k { ${P.map(g=>`"${g.slug}"`).join(' ')} } ?g wdt:P5794 ?k; p:P444 ?st.`} ?st ps:P444 ?v; pq:P447 ?by. FILTER(?by IN (wd:Q21039459,wd:Q150248)) }`);
+      const by={};for(const x of R){const m=/^(\d{1,3})\s*\/\s*100$/.exec(x.v.trim());if(!m||+m[1]>100||!+m[1])continue;const o=by[wd?qid(x.k):x.k]=by[wd?qid(x.k):x.k]||{oc:[],mc:[]};o[qid(x.by)==='Q21039459'?'oc':'mc'].push(+m[1])}
+      const av=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+      for(const g of P){const o=by[key(g)];if(!o)continue;g.metacritic=av(o.oc.length?o.oc:o.mc);g.crit=o.oc.length?'OpenCritic':'Metacritic';n++}}}
+  return n}
+/* for pages: never hold a list up for long, or break it, over scores */
+const gCritQ=async L=>{await Promise.race([gCrit(L).catch(e=>console.warn(e)),new Promise(r=>setTimeout(r,2500))]);return L};
+/* saved games keep the score from when they were added: once a day, look again at those with none and those out in the last four months */
+let GSCR=false;async function gScores(){if(GSCR||LS.get('rd.gscr','')===TODAY)return false;GSCR=true;const near4=ymd(new Date(Date.now()-120*864e5));
+  const need=G.filter(e=>gSrcOf(e.id)!=='rawg'&&e.released&&e.released<=TODAY&&(!e.metacritic||e.released>=near4));if(!need.length)return false;
+  try{const N=new Map(need.map(e=>[e.id,{id:e.id,slug:e.slug,released:e.released}]));const ig=need.filter(e=>gSrcOf(e.id)==='igdb');
+    if(ig.length&&signedIn()&&(await gSource())==='igdb')for(let i=0;i<ig.length;i+=100){const r=await igdb('games',`fields slug,aggregated_rating,aggregated_rating_count; where id = (${ig.slice(i,i+100).map(e=>e.id.slice(1)).join(',')}); limit 100;`);
+      for(const x of r){const o=N.get('i'+x.id);if(!o)continue;o.slug=x.slug||o.slug;const v=igCrit(x);if(v){o.metacritic=v;o.crit='Critic score'}}}
+    await gCrit([...N.values()]);let ch=false;
+    for(const e of G){const o=N.get(e.id);if(o?.metacritic&&(o.metacritic!==e.metacritic||o.crit!==e.crit)){e.metacritic=o.metacritic;e.crit=o.crit;ch=true}}
+    if(ch)saveG();LS.set('rd.gscr',TODAY);return ch}catch(e){console.warn(e);return false}}
 const gEntry=(g,status)=>({id:g.id,src:g.src||gSrcOf(g.id),due:g.due||'',crit:g.crit||'',slug:g.slug,name:g.name,img:g.background_image||null,cover:g.cover||null,released:g.released||null,tba:!!g.tba,parent_platforms:g.parent_platforms||[],metacritic:g.metacritic||null,playtime:g.playtime||0,status,added:TODAY});
 function gBadge(){const n=G.filter(e=>e.status==='want'&&e.released&&e.released<=TODAY&&e.released>=ymd(new Date(Date.now()-7*864e5))).length;const el=document.getElementById('gbdg');if(el)el.textContent=n?String(n):''}
 /* Game data sources, best first: IGDB (through our Supabase function, holds the Twitch secret) → RAWG (if a key is set) → Wikidata (no key).
@@ -2404,6 +2424,8 @@ const IGFD=IGF+',genres.name,involved_companies.company.name,involved_companies.
 const sDay=s=>new Date(s*1000).toISOString().slice(0,10);
 const fullDay=r=>r.date&&(!r.human||/[A-Za-z]{3}\.? \d{1,2}, \d{4}|\d{4}-\d\d-\d\d|^\d{1,2} [A-Za-z]{3}/.test(r.human));
 const STORES=[[/store\.steampowered\.com/,'Steam'],[/epicgames\.com/,'Epic Games'],[/gog\.com/,'GOG'],[/apps\.apple\.com|itunes\.apple\.com/,'App Store'],[/play\.google\.com/,'Google Play'],[/itch\.io/,'itch.io'],[/nintendo\.(com|co\.uk)/,'Nintendo eShop'],[/store\.playstation\.com|playstation\.com\/.*games/,'PlayStation Store'],[/xbox\.com/,'Xbox Store']];
+/* IGDB's critic average, once at least 3 reviews are in */
+const igCrit=g=>(g.aggregated_rating_count||0)>=3?Math.round(g.aggregated_rating):null;
 function nIG(g){const rds=(g.release_dates||[]).filter(fullDay);const eu=rds.filter(r=>[1,8].includes(+r.release_region));const pick=(eu.length?eu:rds).map(r=>r.date).sort((a,b)=>a-b)[0];
   const released=pick?sDay(pick):null,fy=g.first_release_date?sDay(g.first_release_date).slice(0,4):'';
   const due=released?'':((g.release_dates||[]).map(r=>r.human).find(h=>h&&!/TBD/i.test(h))||fy||'');
@@ -2414,7 +2436,7 @@ function nIG(g){const rds=(g.release_dates||[]).filter(fullDay);const eu=rds.fil
   return {id:'i'+g.id,src:'igdb',slug:g.slug,name:g.name,background_image:img,cover:IGIMG(g.cover?.image_id,'t_cover_big'),released,tba:!released,due,
     parent_platforms:toPP((g.platforms||[]).map(p=>IGPF[p.id]||({1:2,2:3,5:7})[+p.platform_family]||plParent(p.name||''))),
     platforms:(g.platforms||[]).map(p=>({platform:{name:p.name,short:p.abbreviation||''}})),
-    metacritic:(g.aggregated_rating_count||0)>=3?Math.round(g.aggregated_rating):null,crit:'Critic score',
+    metacritic:igCrit(g),crit:'Critic score',
     rating:(g.rating_count||0)>=5?g.rating/20:0,rlab:'IGDB players /5',added:g.hypes||0,
     genres:(g.genres||[]).map(x=>({name:x.name})),developers:devs,description_raw:g.summary||'',
     vids:(g.videos||[]).map(v=>({name:v.name||'Trailer',yt:v.video_id})),stores,site:off?.url||'',page:g.url||(g.slug?'https://www.igdb.com/games/'+g.slug:'')}}
@@ -2438,7 +2460,7 @@ async function wdRange(gte,lte,limit){const ck='rd.wdg:'+gte+':'+lte;const c=LS.
   const v=nWD(rows).filter(g=>g.released&&g.released>=gte&&g.released<=lte).sort((a,b)=>b.added-a.added);try{localStorage.setItem(ck,JSON.stringify({t:TODAY,v}))}catch(e){}return v}
 /* --- one interface for the pages --- */
 async function gRange(gte,lte,kind){const src=await gSource();
-  if(src==='igdb'){const r=await igdb('games',`${IGF}; where ${igWhere()} & first_release_date >= ${igSec(gte)-86400*3} & first_release_date < ${igSec(lte)+86400*2}; sort hypes desc; limit ${kind==='cal'?150:60};`);return r.map(nIG).filter(g=>kind==='cal'?g.released&&g.released>=gte&&g.released<=lte:true)}
+  if(src==='igdb'){const r=await igdb('games',`${IGF}; where ${igWhere()} & first_release_date >= ${igSec(gte)-86400*3} & first_release_date < ${igSec(lte)+86400*2}; sort hypes desc; limit ${kind==='cal'?150:60};`);return gCritQ(r.map(nIG).filter(g=>kind==='cal'?g.released&&g.released>=gte&&g.released<=lte:true))}
   if(src==='rawg'){const plat=(S.plats||[]).length?{parent_platforms:S.plats.join(',')}:{};
     if(kind==='cal'){const P=await Promise.all([1,2].map(page=>rawg('/games',{dates:`${gte},${lte}`,ordering:'-added',page_size:40,page,...plat}).catch(()=>({results:[]}))));return P.flatMap(p=>p.results||[]).filter(g=>g.added>=15)}
     return (await rawg('/games',{dates:`${gte},${lte}`,ordering:'-added',page_size:40,...plat})).results||[]}
@@ -2453,7 +2475,7 @@ function gDedupe(L){const out=[];const yr=g=>+(gDate(g)||g.due||'').slice(0,4)||
   return out}
 /* IGDB filter: names holding every typed word's beginning */
 const igWords=q=>stems(q).slice(0,5).map(x=>`name ~ *"${x}"*`).join(' & ');
-async function gFind(q){return gDedupe(await gFind1(q))}
+async function gFind(q){return gCritQ(gDedupe(await gFind1(q)))}
 async function gFind1(q){const src=await gSource();
   const good=L=>L.some(g=>near(q,g.name)>=.85);
   const mix=(...Ls)=>{const all=uniqBy(Ls.flat(),g=>g.id),top=new Set((Ls[1]||[]).map(g=>g.id));return all.map((g,i)=>({g,i,s:Math.max(near(q,g.name),top.has(g.id)?.8:0)})).filter(o=>o.s>=.62).sort((a,b)=>(Math.round(b.s*20)-Math.round(a.s*20))||a.i-b.i).map(o=>o.g).slice(0,20)};
@@ -2471,13 +2493,13 @@ async function gFind1(q){const src=await gSource();
 const RAWGSN={1:'Steam',2:'Xbox Store',3:'PlayStation Store',4:'App Store',5:'GOG',6:'Nintendo eShop',7:'Xbox 360 Store',8:'Google Play',9:'itch.io',11:'Epic Games'};
 /* full details for one game, from the source its id belongs to */
 async function gGet(id){const src=gSrcOf(id);
-  if(src==='igdb'){const n=id.slice(1);const[r,tt]=await Promise.all([igdb('games',`${IGFD}; where id = ${n};`),igdb('game_time_to_beats',`fields game_id,normally,hastily,completely,count; where game_id = ${n};`).catch(()=>[])]);if(!r[0])throw new Error('IGDB doesn’t know this game any more.');const g=nIG(r[0]);const t=tt.find(x=>+x.game_id===+n);const h=t?Math.round((t.normally||t.hastily||t.completely||0)/3600):0;g.playtime=g.released&&g.released<=TODAY&&h>0&&h<500?h:0;return g}
+  if(src==='igdb'){const n=id.slice(1);const[r,tt]=await Promise.all([igdb('games',`${IGFD}; where id = ${n};`),igdb('game_time_to_beats',`fields game_id,normally,hastily,completely,count; where game_id = ${n};`).catch(()=>[])]);if(!r[0])throw new Error('IGDB doesn’t know this game any more.');const g=nIG(r[0]);const t=tt.find(x=>+x.game_id===+n);const h=t?Math.round((t.normally||t.hastily||t.completely||0)/3600):0;g.playtime=g.released&&g.released<=TODAY&&h>0&&h<500?h:0;return (await gCritQ([g]))[0]}
   if(src==='rawg'){if(!S.rawg)throw Object.assign(new Error('Needs RAWG'),{moved:true});const[g,st,mv]=await Promise.all([rawg('/games/'+id),rawg(`/games/${id}/stores`).catch(()=>({results:[]})),rawg(`/games/${id}/movies`).catch(()=>({results:[]}))]);
     return {...g,src:'rawg',crit:'Metacritic',rlab:'RAWG players /5',page:'https://rawg.io/games/'+g.slug,stores:(st.results||[]).filter(x=>RAWGSN[x.store_id]&&x.url).map(x=>({name:RAWGSN[x.store_id],url:x.url})),vids:(mv.results||[]).map(m=>({name:m.name||'Trailer',src:m.data?.max||m.data?.['480'],preview:m.preview}))}}
   const rows=await sparql(`SELECT ?g ?l ?d ?sl ?wp ?yt (GROUP_CONCAT(DISTINCT ?pl;separator="|") AS ?pls) (GROUP_CONCAT(DISTINCT ?gn;separator="|") AS ?gns) (GROUP_CONCAT(DISTINCT ?dv;separator="|") AS ?dvs) WHERE { VALUES ?g {wd:${id}} ?g wikibase:sitelinks ?sl. ?g rdfs:label ?l FILTER(lang(?l)="en") OPTIONAL{?g wdt:P577 ?d} OPTIONAL{?g wdt:P1651 ?yt} OPTIONAL{?g wdt:P400 ?p. ?p rdfs:label ?pl FILTER(lang(?pl)="en")} OPTIONAL{?g wdt:P136 ?gq. ?gq rdfs:label ?gn FILTER(lang(?gn)="en")} OPTIONAL{?g wdt:P178 ?dq. ?dq rdfs:label ?dv FILTER(lang(?dv)="en")} ${WDGQ} } GROUP BY ?g ?l ?d ?sl ?wp ?yt`);
   if(!rows.length)throw new Error('Wikidata doesn’t know this game.');const[g]=await wdArt(nWD(rows));const r0=rows[0];
   g.genres=(r0.gns||'').split('|').filter(Boolean).slice(0,3).map(name=>({name}));g.developers=(r0.dvs||'').split('|').filter(Boolean).map(name=>({name}));
-  g.vids=[...new Set(rows.map(r=>r.yt).filter(Boolean))].map(yt=>({name:'Trailer',yt}));g.description_raw=await cSummary(g.wp);return g}
+  g.vids=[...new Set(rows.map(r=>r.yt).filter(Boolean))].map(yt=>({name:'Trailer',yt}));g.description_raw=await cSummary(g.wp);return (await gCritQ([g]))[0]}
 /* a list item whose source isn't available here (e.g. saved from RAWG, no RAWG key): find it again by name and move it over */
 async function gResolve(id){const e=gOf(id);if(!e)throw new Error('Couldn’t load this game.');const L=await gFind(e.name);const n=normT(e.name),y=(e.released||'').slice(0,4);
   const hit=L.find(g=>normT(g.name)===n&&(!y||(g.released||g.due||'').startsWith(y)))||L.find(g=>normT(g.name)===n);if(!hit||gSrcOf(hit.id)===gSrcOf(id))throw new Error('Couldn’t find '+e.name+' in '+gSrcName(await gSource())+'.');
@@ -2507,7 +2529,7 @@ async function vGames(el,ok){
   el.innerHTML=head+`<section class="stage"><div class="screen">${h.background_image?`<img src="${esc(gimg(h.background_image,1280))}" alt="">`:'<div class="ph"></div>'}<button class="big" data-gplay="${h.id}" data-name="${esc(h.name)}" aria-label="Play trailer for ${esc(h.name)}"><span>${PLAY}</span></button><div class="cap"><div><h2>${esc(h.name)}</h2><div class="sub">${esc(gPlats(h).join(', '))}</div><div>${gTags(h)}</div></div><div class="tl">${gWant(h)}<button class="btn sm" data-vg="${h.id}">Details</button></div></div></div><div class="next"><h3>Up next</h3>${rest.slice(0,4).map(g=>`<button class="ni" data-vg="${g.id}">${g.background_image?`<img loading="lazy" src="${esc(gimg(g.background_image,420))}" alt="">`:'<div class="ph"></div>'}<span><b>${esc(g.name)}</b><span class="sub">${g.released?esc(g.released>TODAY?'Out '+fmt(g.released):fmt(g.released)):'Date TBA'}</span></span></button>`).join('')}</div></section><section class="grid">${rest.slice(4).map(gCard).join('')}</section>`+gAttr();
 }
 const gRow=e=>{const g={...e,background_image:e.img};return `<div class="row">${gThumb(e)}<div><button class="lk" data-vg="${e.id}">${esc(e.name)}</button> <span class="sub">${esc((e.on?.length?e.on:gPlats(g).slice(0,4)).join(', '))}</span>${e.status!=='done'?`<div class="sub">${esc(relLab(e.tba?'':e.released))}</div>`:''}<div>${e.status==='want'?priceTag(e):''}${gTags(g)}${e.playtime?`<span class="tag">~${e.playtime} h</span>`:''}${e.status==='done'&&e.rating?` ${starsHTML(e.rating)}`:''}</div></div><div class="acts">${gPlay(g)}<button class="btn sm ghost" data-vg="${e.id}">Details</button>${rqGame(e)}</div></div>`};
-async function vGList(el,ok){gCovers().then(ch=>{if(ch&&ok())render()});
+async function vGList(el,ok){gCovers().then(async a=>{const b=await gScores();if((a||b)&&ok())render()});
   await pdLoad();
   if(S.itad&&!el.dataset.pchk){el.dataset.pchk='1';pCheckDue().then(n=>{delete el.dataset.pchk;if(n&&ok())render()})}
   const want=G.filter(e=>e.status==='want'),playing=G.filter(e=>e.status==='playing'),done=G.filter(e=>e.status==='done');
@@ -2668,7 +2690,8 @@ async function openVG(id){
   const gv=(g.vids||[]).map((v,i)=>({...v,i})),gOff=v=>/trailer|teaser|reveal|announce|launch|cinematic/i.test(v.name||'')&&!/fan|review/i.test(v.name||'');
   const gvb=(v,cls)=>vBtn(`href="#" data-gvid="${esc(id)}|${v.i}"`,v.name||'Trailer',cls);
   const gOffL=gv.filter(gOff),gClips=gv.filter(v=>!gOff(v));
-  const e=gOf(id);if(e){Object.assign(e,{src:g.src,slug:g.slug||e.slug,released:g.released||null,tba:!!g.tba,due:g.due||'',crit:g.crit||'',parent_platforms:g.parent_platforms||e.parent_platforms,metacritic:g.metacritic||null,playtime:g.src==='igdb'?(g.playtime||0):(g.playtime||e.playtime||0),img:g.background_image||e.img});saveG()}
+  const e=gOf(id);if(e&&!g.metacritic&&e.metacritic){g.metacritic=e.metacritic;g.crit=e.crit}/* score look-up missed this time: keep the one we have */
+  if(e){Object.assign(e,{src:g.src,slug:g.slug||e.slug,released:g.released||null,tba:!!g.tba,due:g.due||'',crit:g.crit||'',parent_platforms:g.parent_platforms||e.parent_platforms,metacritic:g.metacritic||null,playtime:g.src==='igdb'?(g.playtime||0):(g.playtime||e.playtime||0),img:g.background_image||e.img});saveG()}
   const slug=g.slug||normT(g.name).replace(/ /g,'-'),q=encodeURIComponent(g.name);
   const hltb=wk.h?`https://howlongtobeat.com/game/${encodeURIComponent(wk.h)}`:`https://www.google.com/search?q=${encodeURIComponent('site:howlongtobeat.com '+g.name)}`;
   const oc=wk.o?`https://opencritic.com/game/${encodeURIComponent(wk.o)}/${encodeURIComponent(slug)}`:`https://www.google.com/search?q=${encodeURIComponent('site:opencritic.com '+g.name)}`;
@@ -3107,7 +3130,7 @@ async function openSettings(){
 <p>Where-to-watch data is provided by <a href="https://www.justwatch.com/uk" target="_blank" rel="noopener">JustWatch</a> via TMDB.</p><p>UK episode dates, where listed, come from <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA).</p>${S.sa?'<p>UK streaming dates are provided by the <a href="https://www.movieofthenight.com/" target="_blank" rel="noopener">Streaming Availability API</a> by Movie of the Night.</p>':''}
 <p>Rotten Tomatoes, IMDb and Metacritic scores via the <a href="https://www.omdbapi.com/" target="_blank" rel="noopener">OMDb API</a>.</p>
 <p>Cinema showtimes from <a href="https://www.datathistle.com/" target="_blank" rel="noopener">Data Thistle</a>, with <a href="https://showtimes-api.com/" target="_blank" rel="noopener">Showtimes API</a> filling in days Data Thistle hasn’t listed yet.</p>
-<p>Game data and images from <a href="https://www.igdb.com/" target="_blank" rel="noopener">IGDB</a> (by Twitch), with <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> and Wikipedia filling in when IGDB isn’t set up, and <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> when a RAWG key is added. Time to beat comes from IGDB; the HowLongToBeat and OpenCritic buttons link out. PC prices from <a href="https://isthereanydeal.com/" target="_blank" rel="noopener">IsThereAnyDeal</a>; console prices from the Nintendo, Steam and Xbox stores.</p>
+<p>Game data and images from <a href="https://www.igdb.com/" target="_blank" rel="noopener">IGDB</a> (by Twitch), with <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> and Wikipedia filling in when IGDB isn’t set up, and <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> when a RAWG key is added. Time to beat comes from IGDB. Critic scores come from IGDB, or from OpenCritic or Metacritic through Wikidata when IGDB has none; the HowLongToBeat and OpenCritic buttons link out. PC prices from <a href="https://isthereanydeal.com/" target="_blank" rel="noopener">IsThereAnyDeal</a>; console prices from the Nintendo, Steam and Xbox stores.</p>
 <p>Music data from <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a>, cover art from the <a href="https://coverartarchive.org/" target="_blank" rel="noopener">Cover Art Archive</a>, vinyl prices from <a href="https://www.discogs.com/" target="_blank" rel="noopener">Discogs</a>.</p>
 <p>Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a> and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>. Board game and RPG data from Wikidata and <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> (text and images under their own licences); box and cover art from <a href="https://boardgamegeek.com/" target="_blank" rel="noopener">BoardGameGeek</a> and RPGGeek.</p>
 <p>Trading card details and pictures from <a href="https://scryfall.com/" target="_blank" rel="noopener">Scryfall</a> (Magic: The Gathering), <a href="https://tcgdex.dev/" target="_blank" rel="noopener">TCGdex</a> (Pokémon), <a href="https://ygoprodeck.com/" target="_blank" rel="noopener">YGOPRODeck</a> (Yu-Gi-Oh!) and <a href="https://lorcast.com/" target="_blank" rel="noopener">Lorcast</a> (Disney Lorcana). Card names, words and art belong to their publishers. This app isn’t made or approved by them.</p><p>Credits-scene info from TMDB keywords.</p><p>Play times and critic scores for video games link out to HowLongToBeat and OpenCritic.</p>${howHTML()}</div></details>${LOCAL?`<p class="hint">You’ve opened this as a file, so trailers open on YouTube. To play them inside the app, open it through a local web address instead (see the readme).</p>`:''}</form>`);
