@@ -62,3 +62,5 @@ create or replace function public.shared_board(c text) returns text language sql
 revoke all on function public.shared_board(text) from public;
 grant execute on function public.shared_board(text) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- Friends and shared games are in friends.sql: run that as well.
