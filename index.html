@@ -1764,7 +1764,7 @@ const liState=l=>!l.items.length?'Empty':liCheck(l).length?'Not finished':'Ready
 /* ---- pages ---- */
 let LX={id:'',sec:'',q:'',res:null,err:'',tok:0};
 const liGame=l=>l.q?COLL.rpg.find(e=>e.q===l.q):null,liImg=l=>{const e=liGame(l);return e?nowImg(e):ph(l.title)};
-const liRow=l=>`<div class="row">${liImg(l)}<div><a class="lk" href="#rpg/lists/${l.id}">${esc(l.name)}</a><div class="sub">${[l.title,l.fac,Object.keys(liSys(l).f).length>1?liFmt(l).t:''].filter(Boolean).map(esc).join(' · ')}</div><div class="sub">${esc(liSize(l))} · ${liState(l)==='Ready to play'?'<b class="lirdy">Ready to play ✓</b>':liState(l)}</div></div><div class="acts"><a class="btn sm" href="#rpg/lists/${l.id}">Open</a></div></div>`;
+const liRow=l=>`<div class="row">${liImg(l)}<div><a class="lk" href="#rpg/lists/${l.id}">${esc(l.name)}</a><div class="sub">${[l.title,l.fac,Object.keys(liSys(l).f).length>1?liFmt(l).t:''].filter(Boolean).map(esc).join(' · ')}</div><div class="sub">${esc(liSize(l))} · ${liState(l)==='Ready to play'?'<b class="lirdy">Ready to play ✓</b>':liState(l)}</div></div><div class="acts"><a class="btn sm" href="#rpg/lists/${l.id}">Open</a><button class="btn sm ghost" data-lirm="${l.id}" aria-label="Delete ${esc(l.name)}">Delete</button></div></div>`;
 const liSort=()=>LI.slice().sort((a,b)=>(b.upd||0)-(a.upd||0));
 async function vLists(el,ok){const id=location.hash.split('/')[2]||'';if(/^kits(-|$)/.test(id))return vKits(decodeURIComponent(id),el,ok);if(id&&liOf(id)&&location.hash.split('/')[3]==='crib')return vCrib(liOf(id),el,ok);if(id&&liOf(id))return vList1(liOf(id),el,ok);
   const D=liSort().filter(l=>l.g==='tcg'),A=liSort().filter(l=>l.g==='mini');
@@ -1785,7 +1785,7 @@ const liResH=l=>LX.err?`<div class="err">${esc(LX.err)} <button class="btn sm gh
 async function vList1(l,el,ok){if(LX.id!==l.id)LX={id:l.id,sec:liMain(l),q:'',res:null,err:'',tok:0};if(!liFmt(l).secs.some(x=>x[0]===LX.sec))LX.sec=liMain(l);
   const src=liSrc(l),deck=l.g==='tcg',K=src?[]:await liKnown(l),docs=await liDocs(l),pk=!deck&&await klLoad(l);if(!ok())return;const multi=Object.keys(liSys(l).f).length>1,g=liGame(l);
   const hand=`<form id="lihf" class="lihf"><input id="lihn" list="lihk" placeholder="${deck?'Card name':'Name, e.g. Stormtroopers'}" aria-label="${deck?'Card name':'Unit name'}" autocomplete="off" required>${deck?'':`<input id="lihp" type="number" inputmode="numeric" min="0" placeholder="${esc(liSys(l).unit==='k gold'?'Gold (k)':liSys(l).unit.replace(/^./,c=>c.toUpperCase()))}" aria-label="${esc(liSys(l).unit)}">`}<input id="lihc" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="How many"><select id="lihs" aria-label="Goes in">${liOpts(l,LX.sec)}</select><button class="btn" type="submit">Add</button><datalist id="lihk">${K.slice(0,400).map(x=>`<option value="${esc(x.n)}">${x.p?esc(liUnit(l,x.p)):''}</option>`).join('')}</datalist></form>`;
-  el.innerHTML=`<p><a class="btn sm ghost" href="#rpg/lists">‹ All lists</a></p><div class="head"><div><h1 class="lin">${esc(l.name)}</h1><p class="lede">${g?`<button class="lk au" data-game="rpg|${esc(g.q)}">${esc(l.title)}</button>`:esc(l.title)}${multi?' · '+esc(liFmt(l).t):''}${l.fac?' · '+esc(l.fac):''}</p></div><div class="chips">${l.items.length?`<a class="btn sm" href="#rpg/lists/${l.id}/crib">Crib sheet</a>`:''}${cbPlay(l)}<button class="btn sm ghost" data-liset>Edit details</button><button class="btn sm ghost" data-licopy>Copy as text</button>${g?'<button class="btn sm ghost" data-lilog>Log a game with this</button>':''}</div></div>
+  el.innerHTML=`<p><a class="btn sm ghost" href="#rpg/lists">‹ All lists</a></p><div class="head"><div><h1 class="lin">${esc(l.name)}</h1><p class="lede">${g?`<button class="lk au" data-game="rpg|${esc(g.q)}">${esc(l.title)}</button>`:esc(l.title)}${multi?' · '+esc(liFmt(l).t):''}${l.fac?' · '+esc(l.fac):''}</p></div><div class="chips">${l.items.length?`<a class="btn sm" href="#rpg/lists/${l.id}/crib">Crib sheet</a>`:''}${cbPlay(l)}<button class="btn sm ghost" data-liset>Edit details</button><button class="btn sm ghost" data-licopy>Copy as text</button><button class="btn sm ghost" data-lirm="${l.id}">Delete</button>${g?'<button class="btn sm ghost" data-lilog>Log a game with this</button>':''}</div></div>
   <div class="mine" id="lisum">${liSum(l)}</div>${l.note?`<p>${esc(l.note)}</p>`:''}
   <section class="badd lib">${pk?`<div id="klbox">${klH(l)}</div><details class="sums" style="margin-top:14px"><summary><h2>Type or paste units instead</h2></summary><div class="sumb">`:''}${src&&!LX.hand?`<form id="lisf" class="sf2"><input id="liq" type="search" enterkeyhint="search" value="${esc(LX.q)}" placeholder="${esc(src.ph)}" aria-label="Find a card"><button class="btn" type="submit">Find</button></form>${liFmt(l).secs.length>1?`<div class="chips" role="group" aria-label="Add to">${liFmt(l).secs.map(([s,lab])=>`<button class="chip ${LX.sec===s?'on':''}" aria-pressed="${LX.sec===s}" data-lisec="${s}">${esc(lab)}</button>`).join('')}</div>`:''}<div id="lires" aria-live="polite">${liResH(l)}</div>`:hand}<div class="tl" style="margin-top:10px"><button class="btn sm ghost" data-lipaste>Paste a list</button>${src&&LX.hand?'<button class="btn sm ghost" data-libyhand>Back to card search</button>':''}</div>${pk?'</div></details>':''}</section>
   <div id="klbuilt" aria-live="polite" style="scroll-margin-top:190px">${klBuiltH(l)}</div><div id="libody">${liBody(l)}</div><div id="kbteams"></div>
@@ -1865,7 +1865,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest?.('button,a
   else if(ds.liurm){const it=LIT.it;it.u.splice(+ds.liurm,1);saveLI(l);$('#litu').innerHTML=liUps(l,it);$('#klup').innerHTML=klUpH(l,it);liRef(l)}
   else if(ds.liask){RU.id=ds.liask;await ruDoc(ds.liask);RU.card=LIT.text;ruAsk('card')}
   else if(ds.lidup!==undefined){const n=JSON.parse(JSON.stringify(l));n.id=liNewId();n.name=(l.name+' (copy)').slice(0,60);n.at=TODAY;LI.push(n);saveLI(n);close();location.hash='rpg/lists/'+n.id}
-  else if(ds.lidel!==undefined){if(!confirm(`Delete “${l.name}”? This can’t be undone.`))return;LI=LI.filter(x=>x!==l);saveLI();close();location.hash='rpg/lists'}});
+  else if(ds.lidel!==undefined){close();liDel(l)}});
+/* gone straight away, with Undo at the bottom of the screen */
+function liDel(l){const a=uSnap('li|'+l.id);LI=LI.filter(x=>x!==l);saveLI();if(location.hash==='#rpg/lists')render();else location.hash='rpg/lists';setTimeout(()=>uShow(a,'List deleted',l.name),60)}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-lirm]'),l=b&&liOf(b.dataset.lirm);if(l)liDel(l)});
 document.addEventListener('submit',async e=>{const f=e.target,id=f.id;if(!['linf','lief','lisf','lihf','lipf','lituf','lirf'].includes(id))return;e.preventDefault();
   if(id==='linf'){const p=liPick();if(!p.title){$('#lfe').textContent='Type the name of the game first.';return}const F=LSYS[liKey(p.title,p.g)].f,fk=$('#lff')?.value||Object.keys(F)[0],n=$('#lfn').value.trim()||`New ${p.title} list`.slice(0,60),l={id:liNewId(),...p,name:n,fmt:fk,fac:$('#lfc').value.trim(),at:TODAY,items:[]};if(p.g==='mini')l.max=+$('#lfm').value||0;LI.push(l);saveLI(l);close();location.hash='rpg/lists/'+l.id;return}
   const l=liCur();if(!l)return;
@@ -3461,7 +3464,8 @@ const USTO={film:{get:id=>W[id]?[[0,W[id]]]:[],put:(id,L)=>{if(L.length)W[id]=L[
   table:uArr(()=>COLL.table,a=>{COLL.table=a},()=>saveC('table'),x=>x.q),rpg:uArr(()=>COLL.rpg,a=>{COLL.rpg=a},()=>saveC('rpg'),x=>x.q),read:uArr(()=>R,a=>{R=a},()=>saveR(),x=>x.key),tbr:uArr(()=>TBR,a=>{TBR=a},()=>saveTBR(),x=>x.key),
   tick:{get:key=>B.flatMap(s=>(s.books||[]).filter(b=>b.key===key).map(b=>[s.id,!!b.read])),put:(key,L)=>{for(const[sid,v]of L){const b=B.find(s=>s.id===sid)?.books.find(x=>x.key===key);if(b)b.read=v}},save:()=>saveB()},
   ser:uArr(()=>B,a=>{B=a},()=>saveB(),x=>x.id),serno:{get:()=>[[0,S.serNo||[]]],put:(_,L)=>{S.serNo=L[0][1]},save:()=>LS.set('rd.settings',S)}};
-const UKD={f:['film'],t:['tv'],g:['game'],m:['alb'],c:['table','rpg'],book:['read','tbr','tick'],ser:['ser','serno']};
+USTO.list=uArr(()=>LI,a=>{LI=a},()=>saveLI(),x=>x.id);
+const UKD={li:['list'],f:['film'],t:['tv'],g:['game'],m:['alb'],c:['table','rpg'],book:['read','tbr','tick'],ser:['ser','serno']};
 function uSnap(key){let[kd,...r]=key.split('|');if(kd==='c'||kd==='bs'||kd==='br')r.shift();if(kd[0]==='b')kd='book';const id=r.join('|');return UKD[kd]?{kd,id,p:UKD[kd].map(n=>[n,JSON.stringify(USTO[n].get(id))])}:null}
 /* what changed between two copies, in words; '' = nothing worth undoing */
 function uMsg(a,b){const g=(s,n)=>JSON.parse(s.p.find(p=>p[0]===n)?.[1]||'[]').map(x=>x[1]),kd=a.kd;
@@ -4125,6 +4129,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()}
 try{navigator.storage?.persist?.()}catch(e){}
 warn();
 badge();
+/* a list opens at its top, so its name and buttons show */
+window.addEventListener('hashchange',()=>{if(/^#rpg\/lists\/./.test(location.hash))scrollTo(0,0)});
 window.addEventListener('hashchange',render);
 /* Opening the home-screen app always starts on Today, whatever page it was on when it was added. Reloads (updates, sync) stay where they are */
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!sessionStorage.getItem('rd.open'))history.replaceState(null,'','#today');
