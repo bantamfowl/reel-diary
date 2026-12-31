@@ -1,0 +1,24 @@
+# Yu-Gi-Oh! Name | group | what it does | what to look for on the card. Long-standing rules, written from general knowledge on 31 December 2026 and not checked against the current rulebook.
+Quick Effect | effect | Can be used in either player's turn, and in response to other cards. | \(Quick Effect\)
+Special Summon | summoning | An extra summon by a card's effect. You can do it as often as cards allow, on top of your one Normal Summon a turn. | \bSpecial Summon
+Tribute | summoning | Send your own monster to the Graveyard as a cost. A Normal Summon needs 1 for Level 5 or 6, and 2 for Level 7 or higher. | \bTribut(?:e|es|ed|ing)\b
+Fusion | summoning | Summoned from the Extra Deck by a card such as Polymerization, using the materials listed. | \bFusion (?:Effect )?(?:Tuner )?(?:Monster|Summon)
+Synchro | summoning | Summoned from the Extra Deck by sending a Tuner and other monsters whose Levels add up to its Level. | \bSynchro (?:Tuner |Pendulum )?(?:Effect )?(?:Monster|Summon)
+Tuner | summoning | The monster you need, with others, for a Synchro Summon. | \bTuner\b
+Xyz | summoning | Summoned from the Extra Deck by stacking monsters of the same Level. They become its materials. It has a Rank, not a Level. | \b(?:Xyz|XYZ) (?:Pendulum )?(?:Effect )?(?:Monster|Summon|Material)
+Detach | summoning | Send one of an Xyz monster's materials to the Graveyard to pay for its effect. | \bdetach
+Link | summoning | Summoned from the Extra Deck using as many materials as its Link Rating. It can't be put in Defence Position, and its arrows point to linked zones. | \bLink (?:Effect )?(?:Monster|Summon|Material)
+Ritual | summoning | Summoned from your hand with its Ritual Spell, by Tributing monsters that make up its Level. | \bRitual (?:Effect )?(?:Monster|Summon|Spell)
+Pendulum | summoning | Can go in a Pendulum Zone as a Spell. With two set, once a turn summon monsters with Levels between their Scales. | \bPendulum\b
+Flip | summoning | Its effect happens when it's turned face up, including when it's attacked. | \bFLIP:|\bFlip (?:Effect )?Monster
+Piercing | battle | When it attacks a monster in Defence Position, any extra damage goes through to the player. | \bpiercing\b
+Banish | effect | Put the card out of play, away from the Graveyard. | \bbanish
+Negate | effect | Stop the effect from doing anything. | \bnegat
+Target | effect | Choose the card when you activate this, not when it resolves. | \btarget
+Excavate | effect | Turn over cards from the top of the deck for everyone to see, then do what the card says with them. | \bexcavate
+Hard once per turn | effect | "You can only use this effect once per turn" covers every copy you have, not just this one. | \b(?:only )?use (?:this|each|1|either)[^.]{0,60}once per turn
+Quick-Play Spell | card | Can be played from your hand in your turn, or set and used in your opponent's turn from the next turn on. | \bQuick-Play\b
+Continuous card | card | Stays on the field and keeps working. | ^Continuous\b
+Field Spell | card | Goes in the Field Zone and stays. Each player can have one. | ^Field\b
+Equip Spell | card | Attached to a face-up monster. It's destroyed when that monster goes. | ^Equip\b
+Counter Trap | card | The fastest cards: only another Counter Trap can respond. | ^Counter\b

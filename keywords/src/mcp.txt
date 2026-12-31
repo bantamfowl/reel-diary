@@ -1,0 +1,27 @@
+# Marvel: Crisis Protocol. Name | group | what it does. X is swapped for the number on the card.
+# Checked against the Core Rulebook of August 2026.
+Bleed | condition | Suffers 1 damage at the end of each of its activations.
+Hex | condition | Criticals don't give it extra dice when it attacks, defends or dodges.
+Incinerate | condition | Rolls 1 fewer defence die.
+Judgment | condition | Gains no power when enemy attacks damage it.
+Poison | condition | Loses 1 power in the Power Phase.
+Root | condition | Must pay 1 extra power each time it uses an active or reactive superpower.
+Shock | condition | Rolls 1 fewer attack die.
+Slow | condition | Can only advance with the Short movement tool.
+Stagger | condition | Its first action when it activates has to be a Shake action, to get rid of this.
+Stun | condition | Whenever it would gain more than 1 power, it gains only 1.
+Flight | power | Counts as Size 5 when it advances, so it can go over almost any terrain.
+Wall Crawler | power | Counts as Size 5 when it advances, so it can go over almost any terrain.
+Stealth | power | Attacks can only target it from within range 3.
+Healing Factor X | power | Can remove X damage from itself at the end of each of its activations.
+Immunity | power | Can't be given the special conditions listed on its card. If it gains the immunity later, it loses the condition.
+Gem Bearer | power | Can carry one of the Infinity Gems named. The gem adds to its threat, and gives it 1 more power in each Power Phase.
+Grunts | power | Not picked for your roster: it comes into play with its parent character, and activates just before that character does. It has no power, can't use Team Tactics cards, and is KO'd the first time it runs out of stamina.
+Peerless | power | Can't be in the same squad as another Peerless character.
+Reserve | power | Can't be in your roster. It only comes into play when another card names it.
+Transform | power | Swaps to its other form: put that model within range 1. Damage, power and conditions stay on it.
+Area attack | attack | An A before the range (such as A2) means it attacks every enemy within that range, one at a time, instead of one target. You pay for it once.
+Beam attack | attack | A B before the range (such as B4) means it attacks every enemy the range tool touches, one at a time. You pay for it once.
+Throw | move | Moves something in a straight line. A character that hits something takes 1 damage. Whoever it hits rolls dice equal to its physical defence to dodge, and takes 3 damage, less 1 for each critical, wild or block.
+Push | move | Moves a character like a Throw, but it doesn't crash into anything.
+Place | move | Pick the model up and put it down anywhere within the range given, as long as it fits.

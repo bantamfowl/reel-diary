@@ -1,0 +1,276 @@
+# Which keywords each Star Wars: Legion unit and upgrade has: names and numbers only. unit id in armies/legion.json | keywords ... then "+ upgrade name | keywords".
+# From the December 2026 unit and upgrade card PDFs; a line ending in "| t" comes from legion.takras.net because there is no card PDF.
+st | Precise 1
+riot | Charge; Hold the Line; Suppressive
+sn | Steady
+sh | Coordinate: Emplacement Trooper; Prepared Position; Long Shot
+mud | Unhindered | t
+df | Detachment: Shoretroopers; Fire Support; Full Pivot; Prepared Position; Reposition; Sentinel; Fixed: Front; Critical 1; Cumbersome; Suppressive
+sc | Low Profile; Scout 3; Sharpshooter 1
+scs | Detachment: Scout Troopers; Heavy Weapon Team; Incognito; Low Profile; Prepared Position
+isf | Infiltrate; Marksman; Reliable 1
+inf | Equip: Del Meeko, Gideon Hask; Infiltrate; Marksman; Reliable 1; Retinue: Iden Versio
+dt | Disciplined 1; Precise 2; Ready 1
+probe | Observe 3; Self-Destruct 3; Detachment: Special Forces; Disengage; Infiltrate; Hover: Air 1 | t
+74z | Cover 1; Speeder 1; Fixed: Front; Impact 1
+eweb | Prepared Position; Reposition; Sentinel; Fixed: Front; Cumbersome; Impact 1
+dew | Armor 1; Relentless; Reposition; Spur; Unhindered; Critical 2; Suppressive
+range | Advanced Targeting 1: Trooper; Armor 1; Indomitable; Scale; Spur
+wet | Coordinate: Imperial Mudtroopers; Low Profile; Prepared Position; Unhindered; Assault 1 | t
+tx | Armor 5; Arsenal 2; Reposition; Transport; Weak Point 1: Sides; Fixed: Front; Suppressive; Impact 2
+atst | Armor 5; Arsenal 2; Weak Point 1: Rear; Fixed: Front; Impact 3
+laate | Armor 5; Arsenal 2; Cover 1; Hover: Air 2; Immune: Blast; Immune: Melee; Immune: Range 1 Weapons; Transport; Fixed: Front; Impact 1
+dark | Armor 3; Plodding; Unconcerned; Unstoppable
+veers | Guidance: Ground Vehicle; Spotter 2; Exemplar; Inspire 1; Sharpshooter 1
+kren | Spotter 1; Compel; Cunning; Entourage: Imperial Death Troopers; Exemplar
+vader | Compel: Trooper; Deflect; Immune: Pierce; Master of the Force 1; Relentless; Impact 3; Pierce 3
+vader2 | Deflect; Immune: Pierce; Jedi Hunter; Master of the Force 1; Relentless; Impact 3; Pierce 3; Blast; Scatter
+kallus | Observe 2; Bounty; Charge; Direct: Corps Trooper; Immune: Melee Pierce; Interrogate; Critical 1; Lethal 1; Long Shot
+iden | Quick Thinking; Infiltrate; Marksman; Nimble; High Velocity; Pierce 1; Critical 1; Impact 1
+gideon | Observe 1; Entourage: Imperial Dark Troopers; Ruthless; Sharpshooter 1; Tactical 1; Pierce 1
+7s | Jump 1; Associate: Fifth Brother; Block; Charge; Disciplined 1; Immune: Pierce; Interrogate; Impact 2; Pierce 1
+5b | Block; Dauntless; Enrage 2; Immune: Pierce; Impact 2; Pierce 1; Ram 2
+tagge | Calculate Odds; Equip: Logistical Prowess; Exemplar; Inspire 1 | t
+thrawn | One Step Ahead; Strategize 2; Duelist; Cunning; Exemplar; Direct; Tactical 1 | t
+tarkin | Pulling the Strings; Entourage: Darth Vader | t
+io | Equip: Doctrines; Inspire 1 | t
+ia | Equip: Doctrines; Relentless | t
+mk2 | Detachment: Rebel Veterans; Fire Support; Full Pivot; Prepared Position; Reposition; Sentinel; Fixed: Front; Cumbersome; Critical 2
+rt | Agile 1; Nimble
+ft | Charge
+vet | Coordinate: Emplacement Trooper; Low Profile; Prepared Position
+rc | Low Profile; Scout 2; Sharpshooter 1
+rcs | Detachment: Rebel Commandos; Heavy Weapon Team; Incognito; Low Profile; Prepared Position
+wff | Charge; Duelist; Indomitable; Scale
+wkr | Indomitable; Scale; Sharpshooter 1
+sleep | Nimble; Scout 2; Tactical 1; Impact 1; Suppressive
+guer | Flexible Response 2; Independent: Aim 1; Infiltrate; Overwhelm | t
+atrt | Armor 2; Climbing Vehicle; Expert Climber; Scout 1; Impact 1; Critical 1
+fd | Full Pivot; Prepared Position; Sentinel; Stationary; Fixed: Front; Impact 2
+taun | Agile 1; Relentless; Reposition; Sharpshooter 1; Unhindered; Ram 1
+t47 | Armor 3; Arsenal 2; Cover 1; Immune: Blast; Immune: Melee; Immune: Range 1 Weapons; Speeder 2; Fixed: Front; Impact 3
+x34 | Armor 2; Arsenal 3; Cover 1; Speeder 1
+aa5 | Armor 5; Hover: Ground; Reposition; Transport; Weak Point 2: Rear
+xw | Fixed: Front; Impact 3; Overwhelm; Strafe 3 | t
+leia | Take Cover 2; Exemplar; Inspire 2; Nimble; Sharpshooter 2
+luke1 | Jump 1; Block; Charge; Immune: Pierce; Inspire 2; Sharpshooter 1; Impact 2; Pierce 1; Long Shot
+luke2 | Jump 1; Charge; Deflect; Disengage; Immune: Pierce; Master of the Force 1; Impact 2; Pierce 2
+luke3 | Spotter 1; Take Cover 1; Immune: Pierce; Inspire 2; Relentless; Reposition; Spur; Unhindered; Long Shot; Impact 2; Lethal 1; Pierce 1; Ram 1 | t
+han1 | Gunslinger; Low Profile; Sharpshooter 1; Steady; Uncanny Luck 3; Pierce 2
+han2 | Arsenal 2; Charge; Independent: Aim 1, Dodge 1; Reposition; Spur; Uncanny Luck 3; Unhindered; Pierce 1; Versatile; Ram 1 | t
+jyn | Agile 1; Disengage; Independent: Move; Infiltrate; Nimble; Sharpshooter 1; Suppressive; Long Shot; Pierce 1
+cass | Danger Sense 3; Equip: A280-CFE; Field Commander; Infiltrate; Marksman; Tactical 1
+lando | Guidance: Corps Trooper; Allies of Convenience; One Step Ahead; Steady; Uncanny Luck 2; Long Shot
+chew1 | Enrage 4; Guardian 3; Scale; Teamwork: Han Solo; Overwhelm; Lethal 1; Impact 1; Pierce 1
+chew2 | Enrage 4; Guardian 2; Reliable 2; Scale; Overwhelm; Lethal 1; Critical 1; Impact 1; Pierce 1
+sab | Jump 2; Gunslinger; Impervious; Nimble; Pierce 1
+r2 | Repair 2: Capacity 2; Inconspicuous; Infiltrate; Secret Mission; Suppressive
+ful | Jump 2; Charge; Defend 1; Deflect; Immune: Pierce; Jar'Kai Mastery; Impact 2; Pierce 2
+k2 | Calculate Odds; Armor 1; Detachment: Cassian Andor; Incognito; Infiltrate; Teamwork: Cassian Andor
+ro | Equip: Doctrines; Inspire 1 | t
+ra | Equip: Doctrines; Independent: Dodge 1; Nimble | t
+c3 | Master Storyteller; Compel: Trooper; Divine Influence; Infiltrate
+inft | Reliable 1
+mar | Prepared Position; Marksman; Long Shot | t
+arc | Charge; Impervious; Scale; Scout 2; Sharpshooter 1; Tactical 1
+arcs | Defend 1; Detachment: ARC Troopers; Heavy Weapon Team; Impervious; Incognito; Prepared Position
+arf | Observe 2; Scout 1; Low Profile; Unhindered | t
+wkd | Indomitable; Scale; Sharpshooter 1
+wnf | Charge; Duelist; Indomitable; Scale
+barc | Arsenal 2; Cover 1; Speeder 1; Fixed: Front
+atrg | Armor 2; Climbing Vehicle; Expert Climber; Scout 1; Impact 1; Critical 1
+gnasp | Cover 2; Immune: Blast; Immune: Melee; Immune: Range 1 Weapons; Reposition; Speeder 2
+wchief | Agile 1; Charge; Duelist; Indomitable; Scale; Special Issue: Wookiee War Grove; Impact 2; Pierce 1
+ccom | Complete the Mission; Equip: Katarn Pattern Armor; Infiltrate; Recharge 1; Shielded 1; Target 1; Suppressive
+delta | Complete the Mission; Equip: Katarn Pattern Armor; Independent: Recover; Infiltrate; Recharge 1; Shielded 1; Target 2; Suppressive
+saber | Armor 5; Arsenal 2; Hover: Ground; Outmaneuver; Weak Point 1: Rear, Sides; Fixed: Front; Critical 1; Impact 1
+isp | Armor 3; Cover 1; Hover: Ground; Weak Point 1: Rear, Sides
+cc | Bolster 2; Direct: Corps Clone Trooper; Sharpshooter 1
+obi | Jump 1; Charge; Deflect; Guardian 3; Immune: Pierce; Master of the Force 1; Soresu Mastery; Critical 2; Impact 2; Pierce 2
+obim | Aid; Cover; Entourage; Immune: Pierce; Master of the Force; Speeder; Command Vehicle; Advanced Targeting; Fixed: Front; Critical 2; Impact 2; Overrun 1; Pierce 1; Scatter | t
+rex | Gunslinger; Scout 1; Scouting Party 2; Sharpshooter 1; Tactical 1
+ana | Jump 1; Charge; Deflect; Djem So Mastery; Immune: Pierce; Master of the Force 1; Tempted; Impact 3; Pierce 3
+anam | Cover 2; Independent: Aim 2 or Surge 2; Immune: Pierce; Reposition; Speeder 1; Fixed: Front; Lethal 1; Impact 2; Overrun 1; Pierce 2; Scatter | t
+yoda | Guidance: Trooper; Ataru Mastery; Deflect; Immune: Pierce; Master of the Force 2; Impact 2; Pierce 2; Blast; Suppressive
+cody | Observe 2; Jump 1; Take Cover 1; Direct: Vehicle; Target 1; Lethal 1; Impact 1
+padme | Bolster 2; Agile 1; Inspire 2; Nimble; Sharpshooter 2
+ahs | Jump 2; Associate: Anakin Skywalker; Deflect; Immune: Pierce; Independent: Recover; Scout 1; Shien Mastery; Impact 2; Pierce 1 | t
+jk | Deflect; Equip: Armament, Doctrines; Immune: Pierce | t
+jkg | Deflect; Equip: Armament, Doctrines; Immune: Pierce; Master of the Force 1 | t
+jkm | Aid: Clone Trooper; Command Vehicle 2; Cover 1; Defend 1; Immune: Pierce; Speeder 1; Fixed: Front; Lethal 1; Impact 2; Overrun 1; Pierce 1; Scatter | t
+mace | Jump 1; Charge; Compel: Corps Trooper; Deflect; Immune: Pierce; Master of the Force 1; Vaapad Mastery; Blast; Immobilize 1; Suppressive; Impact 2; Pierce 2 | t
+plo | Jump 1; Distract; Charge; Defend 1; Deflect; Direct: Clone Trooper Infantry; Immune: Pierce; Inspire 2; Shien Mastery; Impact 2; Pierce 2 | t
+bb | Equip: Crosshair, Echo, Hunter, Tech, Wrecker; Impervious; Scale; Sharpshooter 1; Steady; We're Not Regs
+bbm | Mercenary; Equip: Crosshair, Echo, Hunter, Tech, Wrecker; Impervious; Scale; Sharpshooter 1; Steady; We're Not Regs
+dka | AI: Attack; Generator 1; Reposition; Shielded 4; Unconcerned; Wheel Mode; Immune: Deflect; Suppressive
+drk | Observe 3; Detachment: Maul; Hover: Air 1; Incognito; Suppressive
+b1 | AI: Attack; Coordinate: Droid Trooper
+b2 | AI: Attack; Impact 1
+bx | Jump 1; AI: Dodge, Move; Impervious; Scale; Scout 3; Sharpshooter 1
+bxs | AI: Dodge; Detachment: BX-series Droid Commandos; Heavy Weapon Team; Impervious; Incognito; Prepared Position
+mg | AI: Dodge, Move; Charge; Guardian 2; Immune: Melee Pierce; Retinue: Commander; Unhindered
+stap | Agile 1; AI: Dodge; Coordinate: Droid Trooper or Vehicle; Cover 1; Speeder 1; Fixed: Front; Critical 1
+dsd | Self-Destruct 3; Armor 3; Climbing Vehicle; Expert Climber; Programmed
+aat | AI: Attack; Armor 5; Arsenal 2; Barrage; Hover: Ground; Weak Point 2: Rear; Fixed: Front; Critical 2; High Velocity; Impact 2
+pers | Armor 5; Arsenal 2; Programmed; Reposition; Transport; Weak Point 1: Sides; Fixed: Front; Critical 1; Impact 1; Ion 1
+geo | Jump 3; Death From Above; Scale; Weighed Down
+pog | Jump 2; Compel: Corps Trooper; Entourage: B2 Super Battle Droids; Override; Weighed Down
+sun | Cover 1; Death From Above; Direct: Geonosian Warriors; Retinue: Poggle the Lesser; Scale; Weighed Down; Pierce 1; Suppressive
+tser | Bolster 2; Direct: Corps Droid Trooper; Exemplar
+dooku | Cunning; Deflect; Direct: Trooper; Immune: Pierce; Makashi Mastery; Master of the Force 2; Impact 2; Pierce 2; Pierce 1; Scatter; Suppressive
+griev | Block; Entourage: IG-100 MagnaGuard; Immune: Pierce; Jedi Hunter; Relentless; Scale; Critical 1; Impact 2; Pierce 2; Pierce 1; Versatile
+grievw | Armor 1; Climbing Vehicle; Command Vehicle 2; Entourage: TSMEU-6 Wheel Bikes; Immune: Melee Pierce; Mobile; Fixed: Front; Impact 2; Pierce 1; Overrun 1; Ram 1; Scatter | t
+krak | Strategize 1; Charge; Exemplar; Override; Sharpshooter 1; Overwhelm; Lethal 1
+kal | Strategize 2; Direct: units with AI; Exemplar; Reinforcements; Sharpshooter 1; Lethal 1
+maul | Jump 1; Deflect; Immune: Pierce; Juyo Mastery; Impact 2; Pierce 2
+asajj | Jump 2; Deflect; Immune: Pierce; Independent: Dodge 1; Indomitable; Jar'Kai Mastery; Relentless; Impact 2; Pierce 2
+aqua | AI: Attack; Armor 2; Infiltrate; Reposition; Unconcerned; Impact 1 | t
+trench | Direct: Flying Vehicle; Entourage: Kraken; Equip: Caught in a Web; Override; Immune: Deflect; Impact 3 | t
+b2r | Jump 2; AI: Attack; Target 1; Overwhelm | t
+crab | Armor 2; Climbing Vehicle; Programmed; Reposition; Scale; Scout 1; Scouting Party 1; Impact 2; Pierce 1 | t
+sav | Jump 1; Demoralize 1; Enrage 2; Immune: Pierce; Retinue: Count Dooku; Poison 1; Scatter; Impact 2; Pierce 2; Ram 1 | t
+stc | Equip: Doctrines; Override | t
+stx | Aid; Equip: Doctrines; Override | t
+whe | AI: Dodge; Armor 1; Climbing Vehicle; Mobile; Fixed: Front; Impact 1; Overrun 2 | t
+bossk | Mercenary; Bounty; Equip: Cold Blooded; Relentless; Vicious 2; Pierce 1; Suppressive
+cad | Mercenary; Jump 1; Bounty; Disengage; Equip: I Make the Rules Now; Steady; Uncanny Luck 3; Immobilize 3; Suppressive; Pierce 1
+ig11 | Mercenary; Armor 1; Bounty; Equip: Mechanical Carnage; Gunslinger; Impervious; Sharpshooter 1; Steady; Pierce 1; Impact 1
+ig88 | Mercenary; Armor 1; Bounty; Equip: Focused on the Kill; Impervious; Relentless; Sharpshooter 1; Pierce 1
+boba1 | Jump 2; Mercenary; Arsenal 2; Bounty; Impervious; Independent: Aim 1 or Dodge 1; Sharpshooter 2; Impact 1; Versatile; Pierce 1
+boba2 | Jump 1; Mercenary; Arsenal 2; Impervious; Independent: Standby 1; Sentinel; Sharpshooter 1; Tactical 1; Pierce 1
+pyke | Mercenary; Danger Sense 2; Independent: Dodge 1; Outmaneuver; Self-Preservation
+capo | Mercenary; Aid; Danger Sense 2; Independent: Dodge 1
+bs | Mercenary; Dauntless; Independent: Aim 1; Precise 1; Self-Preservation
+vigo | Mercenary; Aid; Dauntless; Independent: Aim 1
+swoop | Mercenary; Cover 1; Independent: Aim 1 or Dodge 1; Reinforcements; Speeder 1; Overrun 2
+din | Mercenary; Arsenal 2; Bounty; Impervious; Independent: Aim 1 and Dodge 1; Tactical 1; Lethal 1; Long Shot; Versatile
+gro | Mercenary; Counterpart; Hunted; Latent Power; Small
+ursa | Mercenary; Bolster 2; Jump 2; Entourage: Clan Wren Veterans; Impervious; Inspire 1; Nimble; We Fight for Our Family
+cwv | Mercenary; Jump 2; Dauntless; Impervious; Nimble; We Fight for Our Family
+ckv | Mercenary; Jump 2; Impervious; Mandalorians Are Stronger Together; Tactical 1
+axe | Mercenary; Jump 2; Charge; Coordinate: Clan Kryze; Impervious; Mandalorians Are Stronger Together; Tactical 1; Lethal 1 | t
+hanch | Mercenary; Equip; Self-Preservation; Uncanny Luck 2; Eyes on the Prize: Steady | t
+ewsl | Mercenary; Independent: Surge 1; Low Profile; Target 1; Unhindered; Primitive
+ewsk | Mercenary; Low Profile; Unhindered
+wick | Mercenary; Independent: Dodge 1; Low Profile; Nimble; Relentless; Scout 1; Scouting Party 2; Unhindered; Pierce 1; Primitive
+bo | Mercenary; Jump 2; Death From Above; Impervious; Mandalorians Are Stronger Together; Tactical 1; High Velocity | t
+hondo | Mercenary; Arsenal; Uncanny Luck; Disengage; Independent: Dodge; My Mood is Based on My Profit; Nimble; Reliable; Versatile | t
+weeq | Mercenary; Charge; Independent: Aim 1; Self-Preservation; Swashbuckler; Versatile | t
+wlo | Mercenary; Armor 5; Arsenal 2; Hover: Ground; Transport; Weak Point 2: Rear; Impact 2; Fixed: Front | t
++ Clone Captain | Leader
++ Mag-Det Enforcer | Assault 1; Blast; Impact 3
++ Del Meeko | Repair 2: Capacity 1; High Velocity; Lethal 1
++ Gideon Hask | Coordinate: Trooper; Leader
++ Axe Ewok | Impact 1
++ Ewok Skirmisher Squad | Indomitable; Transport
++ Ewok Slinger Squad | Indomitable; Transport
++ Lead by Example | Inspire 2
++ Ascension Cables | Scale
++ Electrobinoculars | Spotter 1
++ Portable Scanner | Take Cover 1
++ Environmental Gear | Unhindered
++ Prepared Supplies | Cache: Dodge 1
++ Grappling Hooks | Expert Climber
++ Targeting Scopes | Precise 1
++ Offensive Push | Tactical 1
++ Overwatch | Sentinel
++ Situational Awareness | Outmaneuver
++ Attack Protocols | Precise 2
++ Onboard Comms Channel | Coordinate: Trooper
++ Linked Targeting Array | Target 1
++ Bunker Buster Shells | Cycle; Blast; Scatter
++ Fear | Demoralize 1
++ Defense Protocols | Nimble; Outmaneuver
++ Barrage Generator | Fixed; Suppressive
++ Overcharged Generator | Fixed; Impact 1
++ Armor-Piercing Shells | Cycle; Fixed: Front; Impact 3
++ High-Energy Shells | Cycle; Fixed: Front; Critical 1; High Velocity
++ Hope | Inspire 1
++ Impact Grenades | Impact 4
++ Concussion Grenades | Blast
++ EMP “Droid Poppers” | Ion 1
++ Sonic Imploders | Suppressive
++ DLT-19 Stormtrooper | Impact 1
++ Sonic Charge Saboteur | Assault 1; Blast; Impact 4; Suppressive
++ T-21 Stormtrooper | Critical 2
++ HH-12 Stormtrooper | Cumbersome; Impact 3
++ Flametrooper | Blast; Spray
++ T-7 Ion Rifle Trooper | Critical 1; Impact 1; Ion 1
++ KX-series Security Droid | Impact 1
++ T-21B Shoretrooper | Critical 1
++ T-21 Special Forces Trooper | Critical 2
++ SM-9 Frag Launcher Dark Trooper | Blast; Cycle; Impact 2
++ XS-IV Assault Cannon Dark Trooper | Critical 1
++ Mertalizer Dark Trooper | Suppressive
++ Astromech | Noncombatant; Repair 1: Capacity 1
++ Stormtrooper Squad | Indomitable; Transport
++ Stormtrooper Captain | Leader
++ Imperial Officer | Leader; Inspire 1
++ FX-9 Medical Droid | Noncombatant; Treat 1: Capacity 2
++ Snowtrooper Squad | Indomitable; Transport
++ Shoretrooper Squad | Indomitable; Transport
++ Mortar Launcher | Fixed: Front; Suppressive
++ CR-24 Flame Rifle | Blast; Spray
++ Clone Engineer | Repair 1: Capacity 1
++ DP-23 Clone Trooper | Pierce 1
++ RPS-6 Clone Trooper | Cumbersome; Impact 2
++ Mortar Clone Trooper | Critical 1; Cumbersome; Suppressive
++ Battle Shield Wookiee | Armor 1
++ Long Gun Wookiee | Suppressive
++ Bowcaster Wookiee | Impact 1; Pierce 1
++ Clone Commander | Leader; Inspire 1; Reliable 1
++ Clone Medic | Treat 1: Capacity 1
++ Clone Comms Technician | Fire Support
++ BARC Ion Gunner | Fixed: Front, Rear; Critical 1; Impact 1; Ion 1
++ BARC Twin Laser Gunner | Fixed: Front, Rear
++ BARC RPS-6 Gunner | Impact 2
++ AT-RT Laser Cannon | Fixed: Front; Impact 3
++ AT-RT Flamethrower | Fixed: Front; Blast; Spray
++ AT-RT Rotary Blaster | Fixed: Front
++ Twin Laser Turret | Critical 1
++ Twin Beam Cannons | Fixed: Front; Beam 2
++ Twin Blaster Cannons | Gunslinger; Fixed: Front; Critical 2
++ Twin Missile Pods | Gunslinger; Fixed: Front; Impact 2
++ Pyke Syndicate Foot Soldier | Cache: Aim 1
++ Pyke Syndicate Capo | Leader; Independent: Surge 1
++ Electro-Whip Soldier | Immobilize 1; Suppressive
++ P13-M Disruptor Soldier | Impact 1
++ Black Sun Vigo | Leader; Independent: Surge 1
++ Black Sun Enforcer | Cache: Dodge 1
++ Scatter Gun Enforcer | Pierce 1
++ DH-447 Sniper | Sniper Team
++ Proton Charge Saboteur | Assault 1; Blast; Impact 6
++ MPL-57 Ion Trooper | Critical 1; Impact 1; Ion 1
++ DLT-20A Trooper | Critical 1
++ SX-21 Trooper | Impact 1
++ MPL-57 Barrage Trooper | Cycle; Blast; Impact 2
++ Scatter Gun Trooper | Pierce 1
++ Rebel Trooper Squad | Indomitable; Transport
++ Rebel Officer | Leader; Inspire 1
++ Rebel Trooper Captain | Leader
++ 2-1B Medical Droid | Noncombatant; Treat 1: Capacity 2
++ Astromech Droid | Noncombatant; Repair 1: Capacity 2
++ Fleet Trooper Squad | Indomitable; Transport
++ Rebel Veteran Squad | Indomitable; Transport
++ Ax-108 Ground Buzzer | Fixed: Rear
++ M-45 Ion Blaster | Fixed: Front; Critical 1; Impact 1; Ion 1
++ Mark II Medium Blaster | Fixed: Front
++ BX-series Droid Sniper | Overwhelm; Sniper Team
++ E-60R Battle Droid | Cumbersome; Impact 2
++ Radiation Cannon Battle Droid | Poison 1
++ E-5s Battle Droid | Critical 1
++ Force Pike Warrior | Suppressive
++ Sonic Cannon Warrior | Impact 1; Scatter
++ Electro-Whip MagnaGuard | Immobilize 1; Versatile
++ RPS-6 MagnaGuard | Critical 1; Impact 2
++ B1 Battle Droid Squad | Indomitable; Transport
++ OOM-series Battle Droid | Leader; Coordinate
++ EV-series Medical Droid | Noncombatant; Treat 1: Capacity 2
++ PK-series Worker Droid | Noncombatant; Repair 1: Capacity 1
++ T-series Tactical Droid | Leader; Sidearm: Ranged; Reliable 1
++ Viper Recon Droid | Sidearm: Melee, Ranged; Observe 2
++ B2 Battle Droid Squad | Indomitable; Transport
++ Geonosian Warrior Squad | Indomitable; Transport
++ Vibroswords | Charge
++ Deflector Shields | Shielded 2; Recharge 2
++ Force Agility | Disengage

@@ -1,0 +1,223 @@
+# Which keywords each Marvel: Crisis Protocol character has: names and numbers only, from the stat cards. unit id in armies/mcp.json | keywords.
+abomination | Immunity [Poison]; Place; Poison; Push; Throw
+adamwarlock | Peerless; Place; Throw
+agentvenom | Beam attack; Bleed; Incinerate; Place; Throw
+amazingspiderman | Place; Slow; Throw
+ancientone | Place; Poison; Push; Stagger
+angel | Beam attack; Flight; Healing Factor 1; Place; Push; Stun; Throw
+angela | Flight; Place; Throw
+antman | Beam attack; Place; Poison; Stealth; Stun; Transform
+apocalypse | Bleed; Immunity [Bleed, Incinerate, Stun]; Incinerate; Peerless; Root; Shock; Slow; Throw
+archangel | Bleed; Flight; Place; Poison; Stagger
+arnimzola | Bleed; Immunity [Bleed, Poison]; Shock; Slow
+avalanche | Area attack; Beam attack; Push; Stun
+baronhelmutzemo | Slow; Stagger; Stun
+baronmordo | Flight; Hex; Incinerate; Poison; Push
+baronstrucker | Healing Factor 1; Incinerate; Poison
+baronzemo | Bleed
+beast | Bleed; Place; Push; Throw
+betaraybill | Bleed; Flight; Incinerate; Shock; Stun; Throw
+bishop | Area attack; Immunity [Incinerate, Poison, Stun]; Incinerate; Slow; Throw
+blackbolt | Beam attack; Peerless; Place; Stagger; Stun; Throw
+blackcat | Bleed; Place; Stagger; Stealth
+blackdwarf | Stagger; Throw
+blackpanther | Push; Throw
+blackpantherchosenofbast | Bleed; Stealth; Throw; Wall Crawler
+blackswan | Incinerate; Push; Throw
+blackwidow | Stagger; Stealth
+blackwidowagentofshield | Area attack; Poison; Push; Stealth
+blade | Bleed; Place
+bluemarvel | Area attack; Stun; Throw
+bobagentofhydra | Place; Throw
+bullseye | Bleed
+cable | Area attack; Immunity [Poison]; Incinerate; Place; Throw
+captainamericasteverogers | Push; Throw
+captainamericasamwilson | Flight; Place; Push; Throw
+captainamericafirstavenger | Push
+captainmarvel | Incinerate; Stagger; Throw
+captainmarvelcosmicavenger | Incinerate; Place; Poison; Stagger; Throw; Transform
+carnage | Area attack; Bleed
+cassandranova | Push; Root; Slow
+clea | Bleed; Immunity [Incinerate]; Judgment; Place; Slow; Stagger; Stun; Throw
+colossus | Immunity [Bleed]; Push; Stun; Throw
+corvusglaive | Place
+cosmicghostrider | Bleed; Hex; Incinerate; Peerless; Place; Push
+crimsondynamo | Beam attack; Flight; Place; Push; Shock
+crossbones | Throw
+crossbonesmercilessmerc | Beam attack; Throw
+crystal | Area attack; Beam attack; Incinerate; Push; Slow; Stun
+cyclops | Beam attack; Push
+daredevil | Area attack; Push; Stealth; Stun
+darkstar | Bleed; Place; Push
+deadpool | Bleed; Healing Factor 2; Place; Push; Slow
+dococksinisterscientist | Beam attack; Bleed; Incinerate; Poison; Shock; Slow; Throw
+doctoroctopus | Throw
+doctorstrange | Hex; Push; Stagger
+doctorstrangesorcerersupreme | Area attack; Flight; Place; Poison
+doctorvoodoo | Throw
+domino | Incinerate; Stun
+dormammu | Bleed; Hex; Incinerate; Peerless; Place; Push
+dracula | Bleed; Flight; Root; Slow; Throw
+draxthedestroyer | Bleed; Place; Push; Stun; Throw
+ebonymaw | Throw
+echo | Stealth; Wall Crawler
+electro | Shock
+elektra | Place; Stealth
+elsabloodstone | Incinerate; Root; Slow
+emmafrost | Area attack; Immunity [Bleed, Incinerate, Poison, Stun]; Push; Stun; Throw; Transform
+enchantress | Beam attack; Flight; Slow; Stagger; Stun; Throw
+exodus | Area attack; Immunity [Poison]; Incinerate; Place; Push; Throw
+frankensteinsmonster | Immunity [Shock]; Push; Stagger; Throw
+gambit | Beam attack; Push; Stun
+gamora | Bleed; Stealth; Throw
+ghostrider | Beam attack; Hex; Immunity [Bleed, Hex, Incinerate, Poison]; Incinerate
+ghostspider | Push; Throw
+gladiator | Beam attack; Flight; Incinerate; Stagger; Throw
+gorgon | Beam attack; Immunity [Poison]; Shock; Stagger; Stun; Throw
+greengoblin | Bleed; Flight; Incinerate; Poison; Throw
+groot | Root; Stagger; Throw
+gwenom | Throw
+gwenpool | Bleed; Incinerate; Place; Poison; Stun
+hawkeye | Bleed; Place; Poison; Shock
+heimdalltheallseeing | Place; Push
+helaqueenofhel | Bleed
+honeybadger | Bleed; Healing Factor 1; Slow
+hood | Bleed; Shock; Transform
+hulk | Beam attack; Immunity [Poison, Stun]; Peerless; Place; Push; Stagger; Throw
+hulkbuster | Place; Push; Throw
+iceman | Beam attack; Place; Slow; Stagger
+invincibleironman | Flight; Place; Push; Throw
+ironfist | Place; Stagger; Stun; Throw
+ironlad | Flight; Push; Slow; Throw
+ironman | Beam attack; Flight; Push
+ironmonger | Place; Throw
+jeangrey | Area attack; Beam attack; Flight; Incinerate; Peerless; Place; Poison; Push; Reserve; Stagger; Throw
+juggernaut | Immunity [Stun]; Push; Stagger; Throw
+kangtheconqueror | Area attack; Bleed; Hex; Incinerate; Place; Shock; Stun; Throw
+karnak | Place; Push
+killmonger | Place; Stagger
+killmongerusurper | Throw
+kingblackbolt | Beam attack; Peerless; Push; Throw
+kingtchalla | Peerless; Place; Push; Throw
+kingpin | Beam attack; Push; Stagger; Stun; Throw
+klaw | Beam attack; Immunity [Bleed, Incinerate, Poison, Shock]; Push; Stun
+kraventhehunter | Bleed; Wall Crawler
+ladymastermind | Area attack; Bleed; Poison; Shock
+ladysif | Push; Throw
+lizard | Bleed; Healing Factor 1; Push; Slow; Throw; Wall Crawler
+lockjaw | Bleed; Immunity [Poison]; Place; Throw
+loganthewolverine | Beam attack; Bleed; Healing Factor 2; Immunity [Stun]; Place; Push; Throw
+lokigodofmischief | Beam attack; Slow
+lokiprinceoflies | Area attack; Place; Root
+lukecage | Immunity [Bleed]; Slow; Stagger; Stun; Throw
+magik | Bleed; Hex; Immunity [Incinerate]; Incinerate; Place
+magneto | Peerless; Place; Push; Throw
+malekiththeaccursed | Beam attack; Bleed; Hex; Peerless; Place; Poison; Shock; Slow; Throw
+manthing | Healing Factor 2; Immunity [Hex, Stun]; Incinerate; Place; Poison; Push
+maverick | Bleed; Throw
+maximusthemad | Immunity [Poison]; Place; Stagger
+mbaku | Push; Throw
+medusa | Area attack; Bleed; Immunity [Poison]; Place; Push; Throw
+mephistolordoftemptation | Beam attack; Immunity [Incinerate, Poison]; Incinerate; Place
+mistersinister | Area attack; Beam attack; Flight; Root
+modok | Bleed; Throw
+modokscientistsupreme | Incinerate; Push; Stun; Throw
+moonknight | Place; Push; Stagger; Stealth; Wall Crawler
+moondragon | Hex; Push
+msmarvel | Immunity [Poison]; Push; Throw; Transform
+mysterio | Flight; Stagger; Throw
+mystique | Place; Stealth; Stun
+namorthesubmariner | Flight; Gem Bearer; Push; Stagger
+nebula | Immunity [Bleed, Poison, Stun]; Place; Shock; Stun
+nickfury | Bleed; Place
+nickfurysrthehowlingcommandos | Incinerate; Place; Stealth
+nightcrawler | Place; Stealth; Stun
+nkantuthelivingmummy | Hex; Immunity [Bleed, Hex, Poison]; Push
+nova | Beam attack; Flight; Judgment; Place; Push; Throw
+okoye | 
+omegared | Immunity [Poison]; Poison; Push
+professorx | Push; Root
+prowler | Stealth; Throw; Wall Crawler
+proximamidnight | Bleed; Place; Poison
+psylocke | Stealth; Stun
+punisher | Slow; Stun
+pyro | Beam attack; Incinerate; Root
+quasar | Beam attack; Incinerate; Poison
+quicksilver | 
+redguardian | Push; Throw
+redskull | Place; Push; Stun; Throw
+redskullmasteroftheworld | Place; Shock; Throw
+redskullmasterofhydra | Peerless; Place; Push; Stagger; Throw
+rescue | Beam attack; Flight; Place; Stun
+rhino | Place; Push; Throw
+rocketraccoon | Push
+rogue | Throw
+ronantheaccuser | Immunity [Poison]; Judgment; Push; Shock; Stun; Throw
+ronin | Beam attack; Bleed; Place; Stealth
+sabretooth | Bleed; Healing Factor 1
+sabretoothapexpredator | Bleed; Healing Factor 1; Place; Throw
+sandman | Beam attack; Place; Throw; Wall Crawler
+scarletspider | Place; Push; Throw
+scarletwitch | Bleed; Flight; Hex; Incinerate; Judgment; Poison; Throw
+sentinelmk4 | Bleed; Incinerate; Push; Shock
+sentinelprimemk4 | Bleed; Incinerate; Push; Shock
+shadowking | Place; Root
+shadowcat | Incinerate; Place; Push; Stealth; Throw
+shadowlanddaredevil | Area attack; Place; Stealth; Wall Crawler
+shangchi | Place; Push; Stagger; Throw
+shehulk | Immunity [Poison]; Slow; Stagger; Stun; Throw
+shocker | Immunity [Stun]; Stagger; Stun
+shuri | Push; Stagger; Stun
+silk | Area attack; Beam attack; Place; Push; Slow
+silversable | Push; Root; Stun
+sin | Push; Stealth
+skurgetheexecutioner | Bleed; Throw
+spectacularspiderman | Place; Push; Throw
+spectrum | Beam attack; Bleed; Incinerate; Place; Stun; Throw
+spiderham | Push; Shock; Slow; Stagger; Stun
+spidermanmilesmorales | Place; Stealth; Throw; Wall Crawler
+spidermanpeterparker | Push; Stun; Throw
+spiderman2099 | Healing Factor 1; Place; Poison; Push; Stealth; Stun; Throw; Wall Crawler
+spidermannoir | Beam attack; Shock; Slow; Throw
+spiderwoman | Immunity [Poison]; Place; Poison; Shock; Stealth; Wall Crawler
+squirrelgirl | Bleed; Place; Push; Stun
+starlord | Bleed; Shock; Slow
+steverogerscaptainamerica | Slow; Stun; Throw
+storm | Area attack; Beam attack; Flight; Place; Shock; Stun; Throw
+sunspot | Flight; Incinerate; Throw
+supergiant | Push; Stagger; Stun
+taskmaster | Bleed; Throw
+thanosthemadtitan | Immunity [Stun]; Peerless; Place; Push; Slow; Throw
+theblackwidow | Place; Shock; Stealth; Stun
+theblob | Place; Push; Throw
+theimmortalhulk | Immunity [Hex, Poison, Stun]; Peerless; Place; Throw
+themightythor | Flight; Shock; Throw
+theoriginalhumantorch | Beam attack; Incinerate; Throw
+thewreckingcrew | Beam attack; Push; Stagger; Stun; Throw
+thorheroofmidgard | Peerless; Place; Push; Throw
+thorprinceofasgard | Area attack; Shock; Stagger; Throw
+tigra | Hex; Place; Stagger; Stealth; Throw
+toad | Incinerate; Place; Poison
+ulik | Push; Stagger; Throw
+ultimatespiderman | Place; Push; Shock; Slow; Stealth; Stun; Wall Crawler
+ultron | Bleed; Incinerate; Throw
+ultronmetaltyrant | Bleed; Place; Poison; Push; Stagger; Throw
+ursamajor | Bleed; Stagger; Throw
+valkyrie | Bleed; Throw
+valkyrieandelendil | Flight; Place; Stagger
+venom | Bleed; Push; Throw
+viper | Place; Poison; Slow; Stealth; Stun
+vision | Beam attack; Push; Throw
+vulture | Bleed; Flight; Place; Throw
+warmachine | Beam attack; Bleed; Flight
+warlock | Bleed; Immunity [Bleed, Poison]; Poison; Shock; Throw
+warriorsthree | Bleed; Stagger; Stun
+wasp | Flight; Throw; Transform
+weaponx | Area attack; Healing Factor 3; Push; Throw
+werewolfbynight | Bleed; Healing Factor 2; Hex; Place; Slow; Throw
+wintersoldieroperative | Shock; Stealth; Stun
+wintersoldier | Bleed; Place; Push
+wolverine | Bleed; Healing Factor 2; Immunity [Stagger, Stun]; Place; Push; Throw
+wong | 
+x23 | Bleed; Healing Factor 2
+yondu | Slow

@@ -1,0 +1,199 @@
+# Star Wars: Legion. One keyword a line: Name | group | what it does. X is swapped for the number on the card.
+# Checked against the Core Rulebook of 7 December 2026.
+Advanced Targeting X | unit | Attacking the enemy unit type named, it gains X Aim tokens as you build the attack. It can then only make one Attack Pool, against one target.
+Agile X | unit | After it makes a Standard Move as part of an action, it gains X Dodge tokens.
+AI | unit | With no faceup Order token, it must use one of the actions named if any of these is true: it's Suppressed (but not Panicked), it has a Vehicle Damage token, it's a vehicle that has lost half its models, or it's a Flying Vehicle that started off the table. If it can't do any of them, it loses an action.
+Aid | unit | When it would gain Aim, Dodge or Surge tokens and isn't Suppressed, it can hand one to a friendly unit of the kind named, within range 2 and in sight. This unit then takes 1 Suppression.
+Allies of Convenience | unit | It can give Orders to friendly Mercenaries of any affiliation. When you build the army you can take 1 extra Mercenary unit.
+Armor X | unit | When it defends, cancel up to X hits. Criticals still get through.
+Arsenal X | unit | Each model can use X of its weapons when it attacks, and can split them between targets.
+Associate | unit | Army building: it doesn't use up a slot of its rank if the unit named is also in the army.
+Ataru Mastery | unit | It can attack twice in its activation. After it attacks it gains 1 Dodge token. After it defends it gains 1 Aim token.
+Attack Run | unit | At the start of its activation, raise or lower its speed by 1 until the activation ends.
+Barrage | unit | It can make 2 Attack actions in its activation, as long as it doesn't use Arsenal.
+Block | unit | If it spends any Dodge tokens while defending, its defence surges count as blocks for that attack.
+Bolster X | unit | Card action (or free Card action): up to X friendly units within range 2 each gain 1 Surge token.
+Bounty | unit | At setup, choose an enemy Commander or Operative to carry a Bounty token. If one of your Bounty units defeats it, you score 1 victory point.
+Cache | upgrade | The tokens named start on this card, and the unit can spend them at any time, even if the model that came with the card is gone.
+Calculate Odds | unit | Card action (or free Card action): a friendly trooper unit within range 2 and in sight gains 1 Aim, 1 Dodge and 1 Suppression token.
+Charge | unit | After a Move action that brings it into base contact to start a melee, it can make a free melee attack on that unit.
+Climbing Vehicle | unit | It can climb as if it were a trooper.
+Compel | unit | After a friendly non-droid trooper unit of the kind named, within range 2, rallies and is Suppressed but not Panicked, it can take 1 Suppression to make a free Move.
+Complete the Mission | unit | At setup, place a Priority Mission token in Contested Territory. Within range 1 of one, its defence surges are blocks. Attacking an enemy within range 1 of one, it gains Critical 2.
+Coordinate | unit | After it's given an Order, it can give an Order to a friendly unit of the kind named within range 1.
+Command Vehicle X | unit | Friendly units of its faction within range 3 can treat it as a Commander with courage X when they check for Panic.
+Counterpart | unit | This model always joins another unit. They act as one unit with the main unit's stats, but each model uses only its own weapons. Wounds can go on the Counterpart, which keeps its own wound limit.
+Cover X | unit | Against ranged attacks, its cover is X better.
+Cunning | unit | If there's a tie for priority, you can reroll the die that decides it (unless both players have an effect like this).
+Danger Sense X | unit | It can keep up to X Suppression tokens when it would remove them. It rolls 1 extra defence die for each Suppression token it has, up to X.
+Dauntless | unit | After it rallies, if it's Suppressed but not Panicked, it can take 1 Suppression to make a free Move. Compel doesn't work on it.
+Death From Above | unit | If its leader stands on higher terrain than the target's leader, the target can't use cover.
+Defend X | unit | After it's given an Order, it gains X Dodge tokens.
+Deflect | unit | Against ranged attacks (and while using Guardian), its defence surges are blocks. If at least one surge was turned into a block, the attacker suffers 1 wound afterwards. High Velocity weapons ignore this.
+Demoralize X | unit | After it rallies, hand out up to X Suppression tokens among enemy units within range 2.
+Detachment | unit | Army building: it doesn't use up a slot of its rank, but you need one of the units named for each one you take. If that unit has Infiltrate or Prepared Position, this unit gains it too.
+Direct | unit | In the Command Phase, it can give an Order to a friendly unit of the kind named within range 2.
+Disciplined X | unit | After it's given an Order, it can remove up to X Suppression tokens.
+Disengage | unit | It can move away as normal when it's in melee with just one enemy unit.
+Distract | unit | Free Card action: choose an enemy trooper unit within range 2 and in sight. Until the round ends, that unit has to attack this one if it can. This unit loses Inconspicuous for the round.
+Divine Influence | unit | Other friendly Bright Tree Village troopers within range 1 of C-3PO and in sight gain Guardian 2: C-3PO, and that Guardian can cancel criticals as well as hits.
+Djem So Mastery | unit | When it defends in melee, the attacker suffers 1 wound if the attack roll has any blanks.
+Duelist | unit | In melee: if it spends an Aim token when attacking, the attack gains Pierce 1. If it spends a Dodge token when defending, it's immune to Pierce.
+Elusive | unit | It gains 1 Dodge token when an enemy Flying Vehicle ends a move with this unit in its front arc, or when an enemy breaks off while this unit is off the table.
+Enrage X | unit | Once it has X or more wounds, it gains Charge and no longer has a courage value, so it can't be Suppressed or Panic.
+Entourage | unit | Army building: 1 of the units named doesn't use up a slot of its rank. In the game, this unit can give an Order to one of them within range 2, and they can give it Backup.
+Equip | unit | It must take the upgrades named.
+Exemplar | unit | Friendly units of its faction within range 2 and in sight can spend this unit's Aim, Dodge and Surge tokens as if they were their own.
+Expert Climber | unit | It can climb up to height 2.
+Eyes on the Prize | unit | It gains the keyword named while its leader is within half range of an objective token, or while it's holding one.
+Field Commander | unit | Your army doesn't need a Commander. If you have none left at the start of a Command Phase, this unit gets a Commander token and acts as one with courage 2 for friendly units of its faction within range 3.
+Fire Support | unit | After it's given an Order, it gains a Standby token.
+Flexible Response X | unit | It must take at least X heavy weapon upgrades.
+Full Pivot | unit | It can turn right round (360°) when it pivots.
+Generator X | unit | In the End Phase, turn up to X used Shield tokens back to active.
+Guardian X | unit | When a friendly trooper unit within range 1 and in sight is shot at, this unit can cancel up to X hits. It rolls a defence die for each one, takes 1 Suppression, and suffers a wound for each blank. It can't do this if its Suppression equals or beats its courage, or if the defender has Guardian too.
+Guidance | unit | Card action (or free Card action): a friendly unit of the kind named within range 2 makes a free action that isn't an attack.
+Gunslinger | unit | Once per attack, it can fire a ranged weapon it has already used at a second target too.
+Hard Break | unit | Card action (or free Card action): turn its base up to 90° left or right.
+Heavy Weapon Team | unit | It must take a heavy weapon upgrade, and that model becomes the unit leader.
+Hold the Line | unit | While it's in melee, its attack surges are hits and its defence surges are blocks.
+Hover | unit | It can make Standby actions and move in reverse. Hover: Ground counts as a ground vehicle for line of sight. Hover: Air X ignores terrain up to height X. If its base has side notches it can slide sideways, at 1 less speed.
+Hunted | unit | If any enemy has Bounty, this unit starts with 1 Bounty token on it.
+I'm Part of the Squad Too | unit | It has to be within range 1 of an objective to contest it, instead of half range.
+Immune: Blast | unit | Blast does nothing to it, so it keeps its cover.
+Immune: Enemy Effects | unit | Enemy card effects can't target it or affect it.
+Immune: Melee | unit | It can't be attacked in melee or locked in melee.
+Immune: Melee Pierce | unit | In melee, attackers can't use Pierce against it.
+Immune: Pierce | unit | Attackers can't use Pierce to cancel its blocks.
+Immune: Range 1 Weapons | unit | It can't be attacked with weapons whose longest range is 1.
+Immune: Deflect | weapon | The attacker can't be wounded by Deflect.
+Impervious | unit | Attacks against it have their Pierce reduced by 1.
+Incognito | unit | It can't be attacked from further than range 1 or by Flying Vehicles, but it can't contest objectives or give Backup. It loses this if it attacks, defends, or chooses to at the start of its activation.
+Inconspicuous | unit | While it has any Suppression, enemies must attack another unit if they can. It can choose to keep its Suppression when it rallies.
+Independent | unit | If it has no Order token at the start of the Activation Phase, it gains the tokens named, or takes the action named for free.
+Indomitable | unit | It rolls red defence dice instead of white when it rallies.
+Infiltrate | unit | When it first activates, it can be placed anywhere in your own Territory.
+Inspire X | unit | When its activation ends, remove up to X Suppression tokens in all from other friendly units within range 2.
+Interrogate | unit | If there's a tie for priority and it's within range 1 of an enemy Commander or Field Commander, you can reroll the die that decides it.
+Jar'Kai Mastery | unit | In melee attacks it can spend Dodge tokens. Each one improves a die: a blank to a hit, or a hit to a critical.
+Jedi Hunter | unit | Against units that can take Force upgrades, its attack surges are criticals.
+Jink | unit | When it's shot at, it can take a Jink token to roll red dice for cover instead of white. It can't attack while it has the token, which goes at the end of its activation.
+Jump X | unit | Card action (or free Card action): make a Move that ignores difficult terrain and anything up to height X. It can land on top, but can't end on impassable terrain.
+Juyo Mastery | unit | While it has any wounds, it gets 1 extra action. It still can't make more than 2 Move actions.
+Latent Power | unit | When its activation ends, it can take 1 Suppression to roll a red defence die. On a surge, an enemy within range 1 gains 2 Suppression and 2 Immobilize tokens. On a blank, a friendly non-droid trooper unit within range 1 loses 1 wound or Poison token.
+Low Profile | unit | When it rolls for cover, it rolls 1 fewer die and adds 1 automatic block instead.
+Makashi Mastery | unit | In melee it can lower its Pierce by 1. If it does, the defender can't use Immune: Pierce, Immune: Melee Pierce or Impervious.
+Mandalorians Are Stronger Together | unit | Within range 2 of another friendly unit with this keyword: after an attack where it spent Aim it gains 1 Dodge, and after an attack where it spent Dodge it gains 1 Aim.
+Marksman | unit | It can spend Aim tokens to improve dice instead of rerolling. Each one turns a blank into a hit, or a hit into a critical. Two turn a blank into a critical.
+Master of the Force X | unit | When its activation ends, ready up to X of its used Force upgrades.
+Master Storyteller | unit | Card action: friendly units within range 2, as many as the round number, each gain 2 Surge tokens. Its card says which kind of unit.
+Mechanized Infantry | unit | At the start of the Activation Phase, it can choose a friendly vehicle within range 2. Both gain 1 Aim or 1 Dodge token.
+Mercenary | unit | The factions named can hire it as a Mercenary.
+Mobile | unit | It must make a free Move at the start or end of its actions, and can't reverse. If it also makes more than 1 Move of its own it can't pick up Asset tokens, and while it carries one it can make only 1.
+My Mood is Based on My Profit | unit | The X on its card is the number of pips on your last Command Card (at least 1).
+Nimble | unit | After it defends and spends at least 1 Dodge token, it gains 1 Dodge token.
+Observe X | unit | Card action: an enemy unit within range 3 and in sight gains X Observation tokens. Your units can spend them when they attack it, rerolling 1 attack die for each.
+One Step Ahead | unit | When Command Cards are revealed: if the pips differ, one of your units with this keyword can make a speed-1 Move. If they match, any friendly unit can.
+Outmaneuver | unit | Its Dodge tokens can cancel criticals as well as hits.
+Override | unit | When a friendly unit with AI activates within range 3, this unit can take 1 Suppression so that unit ignores its AI. It can't while Panicked.
+Plodding | unit | It can make only 1 Move action in its activation.
+Precise X | unit | Each Aim token it spends rerolls up to X extra dice.
+Prepared Position | unit | It can start the game placed in your own Territory, with 1 Dodge token.
+Programmed | unit | It must take at least 1 programming upgrade.
+Pulling the Strings | unit | Card action: another friendly trooper unit within range 2 makes a free Attack or a free Move.
+Quick Thinking | unit | Card action (or free Card action): it gains 1 Aim and 1 Dodge token.
+Ready X | unit | After it makes a Standby action, it gains X Aim tokens.
+Recharge X | unit | When it makes a Recover action, turn up to X used Shield tokens back to active.
+Regenerate X | unit | When its activation ends, roll a white defence die for each wound it has, up to X. Each block or surge heals 1 wound.
+Reinforcements | unit | At the start of the first End Phase, it can make a speed-1 Move.
+Reliable X | unit | At the start of each Activation Phase it gains X Surge tokens.
+Relentless | unit | After a Move action, it can make a free Attack.
+Reposition | unit | It can pivot before or after each Standard Move.
+Retinue | unit | At the start of each Activation Phase, if it's within range 2 of one of the units named, it gains 1 Aim or 1 Dodge token. It can also give that unit Backup whatever its rank.
+Ruthless | unit | When a friendly Corps trooper unit with a faceup Order token activates within range 2 and in sight, it can suffer 1 wound to take 1 free action.
+Scale | unit | It can climb up to height 2, and difficult terrain doesn't slow it.
+Scout X | unit | When it first activates, it can come on with a free speed-X Move that ignores difficult terrain. Extra Scout adds up, to 3 at most.
+Scouting Party X | unit | At setup, up to X friendly trooper units of its faction without Scout gain this unit's Scout.
+Secret Mission | unit | At the start of a Command Phase, if it's wholly in enemy Territory, it gains a Secret Mission token (once a game). When you score, if it's still there, remove the token for 1 victory point.
+Self-Destruct X | unit | Card action once it has at least half its wounds: roll X black attack dice against every unit within range 1 and in sight, friends too. Each surge or critical is a wound, each hit is 1 Suppression. Then this unit is defeated.
+Self-Preservation | unit | It can't use the courage of units outside its own affiliation when it checks for Panic.
+Sentinel | unit | Its Standby works on enemies within range 3 instead of 2.
+Sharpshooter X | unit | The target's cover is X worse.
+Shielded X | unit | It has X Shield tokens. Against ranged attacks, turn over an active one to cancel 1 hit or critical.
+Shien Mastery | unit | When it uses Deflect, the attacker suffers a wound for every defence surge. If a ranged attack does it no wounds, it takes no Suppression.
+Smoke X | unit | Action: place X Smoke tokens within range 1 and in sight. Troopers within range 1 of one have 1 better cover, but so do the targets they attack from there. The smoke clears in the End Phase.
+Soresu Mastery | unit | Against ranged attacks it can reroll all its defence dice. When it uses Guardian, it can spend 1 Dodge token to do the same.
+Special Issue | unit | It can only be used in the Battle Force named.
+Speeder X | unit | It can move over, and stop on, terrain up to height X, and must make a free Move at the start or end of its actions. If it also makes more than 1 Move of its own it can't pick up Asset tokens, and while it carries one it can make only 1.
+Spotter X | unit | Card action (or free Card action): up to X friendly units within range 2 each gain 1 Aim token.
+Spur | unit | When it moves, it can take 1 Suppression to go 1 speed faster, up to speed 3.
+Stationary | unit | It can't move, only pivot.
+Steady | unit | After a Move action, it can make a free ranged Attack.
+Strategize X | unit | Card action (or free Card action): it takes 1 Suppression, then up to X friendly units within range 2 each gain 1 Aim and 1 Dodge token.
+Swarm | unit | When it attacks an enemy in the front arc of another friendly Flying Vehicle, upgrade 2 of its attack dice.
+Swashbuckler | unit | After an attack where it spent any Aim, it gains 1 Dodge token.
+Tactical X | unit | After it makes a Standard Move as part of an action, it gains X Aim tokens.
+Take Cover X | unit | Card action (or free Card action): up to X friendly units within range 2 each gain 1 Dodge token.
+Target X | unit | After it's given an Order, it gains X Aim tokens.
+Teamwork | unit | While it's within range 2 of the unit named, whenever one of them gains Aim or Dodge tokens, the other gains 1 of the same.
+Tempted | unit | Once a round, after an enemy within range 3 defeats a friendly unit with an attack, it can make a free Attack or a speed-2 Move.
+This is the Way | unit | When it's given an Order, other friendly units within range 2 (up to the number on its card) take the action named for free.
+Transport | unit | At setup it can pick a friendly Corps or Special Forces trooper unit to carry. In round 1 it can give that unit an Order, and the unit comes on with a speed-1 Move from beside it.
+Uncanny Luck X | unit | When it defends, it can reroll up to X defence dice.
+Unconcerned | unit | It can't use cover, and its models can't be repaired or brought back.
+Unhindered | unit | Difficult terrain doesn't slow it.
+Unstoppable | unit | It can activate with 1 or no Order tokens, so usually twice a round, and it adds an extra Order token to your pool. It counts as two units when you work out passes.
+Vaapad Mastery | unit | For each wound it has, up to 3, it adds 1 white die when it attacks and when it defends.
+Vicious X | unit | When it attacks, upgrade X dice for each Suppression token the target has.
+Victory or Death | unit | After an enemy attack wounds it, it can take 1 Suppression to gain 1 Aim or 1 Dodge token.
+We Fight for Our Family | unit | After it attacks, another friendly unit with this keyword within range 2 gains 1 Dodge token.
+Weak Point X | unit | Attacks from the side named gain Impact X, so they get through its armour more easily.
+Weighed Down | unit | It can't Jump while it's holding an objective.
+We're Not Regs | unit | It can't share Aim, Dodge or Surge tokens with other clone troopers, or be given Backup.
+Wheel Mode | unit | At the start of its activation it can go to speed 3. Until the round ends it gains AI: Move and Cover 2 and loses Unconcerned, but it can't attack or use its shields.
+Wingman | unit | Once per turn, when it gains an Aim or Dodge token, a friendly unit of the kind named gains the same.
+Wound X | unit | It comes into play with X wounds already.
+Anti-Materiel X | weapon | Against vehicles, upgrade X attack dice.
+Anti-Personnel X | weapon | Against troopers, upgrade X attack dice.
+Area Weapon | weapon | It makes a separate ranged attack on every unit in range and in sight, friends too.
+Arm X | weapon | Action: place X charges of the type named within range 1 and in sight. They go off with Detonate.
+Assault X | weapon | Against a target within range 1, upgrade X of this weapon's dice.
+Beam X | weapon | It can also attack up to X more units, each within range 1 of the last one hit. They can be out of range but must be in sight.
+Blast | weapon | The target can't use cover against this attack.
+Bomb | weapon | It can't be used in the same activation as a free Strafe attack.
+Concussive | weapon | If the target has any cover, add 1 hit to the attack roll.
+Critical X | weapon | Turn up to X attack surges into criticals.
+Cumbersome | weapon | If the unit has moved this activation, downgrade this weapon's dice.
+Detonate X | weapon | After any unit attacks, moves or acts, set off up to X of your charges of the type named. Each one attacks everyone in range, friends too.
+Fixed | weapon | The target must be at least partly in the arc named (front, sides or rear).
+High Velocity | weapon | The target can't spend Dodge tokens, if every weapon in the attack has this.
+Immobilize X | weapon | If it wounds, the target gains X Immobilize tokens. Each one lowers its speed by 1 until its next activation ends.
+Impact X | weapon | Against a target with Armor, turn up to X hits into criticals.
+Ion X | weapon | The target loses up to X shields, 1 for each hit or critical. If it wounds a vehicle or droid, that unit gains X Ion tokens: it rolls a white die for each when it activates, and loses an action if any are blank.
+Lethal X | weapon | Spend up to X Aim tokens to gain Pierce 1 for each, instead of rerolling dice.
+Long Shot | weapon | Spend 1 Aim token to add 1 to the weapon's longest range for this attack.
+Overrun X | weapon | Up to X times per activation, it can slow a Move action by 1 speed to attack an enemy within half range afterwards with this weapon. Flying Vehicles do it after a Cruising Move.
+Overwhelm | weapon | If the attacker spends any Aim, the target takes 1 extra Suppression.
+Pierce X | weapon | Cancel up to X of the target's blocks.
+Poison X | weapon | If it wounds a non-droid trooper unit, the unit gains X Poison tokens. It suffers a wound for each when its activation ends, then they go.
+Primitive | weapon | Against a target with Armor, its criticals become hits (after Impact is used).
+Ram X | weapon | If the unit has moved this activation (a full move, on a notched base), change up to X dice to criticals.
+Scatter | weapon | After attacking troopers on small bases, you can move the models in that unit around its leader.
+Sniper Team | weapon | If the unit hasn't moved and all its models can see the target, upgrade these dice. You can then give up the attack dice to do exactly 1 wound, if you rolled any criticals.
+Spray | weapon | It rolls its dice once for each model it can see in the target unit.
+Strafe X | weapon | After a Cruising Move, it can make a free attack with just these weapons, downgrading X red dice.
+Suppressive | weapon | The target takes 1 extra Suppression.
+Tow Cable | weapon | If it wounds a vehicle, you pivot that vehicle and it gains 1 Immobilize token.
+Versatile | weapon | It can be fired even while the unit is in melee.
+Cycle | upgrade | Readies itself at the end of the unit's activation if you didn't use it in that activation.
+Leader | upgrade | This model becomes the unit leader.
+Noncombatant | upgrade | It can't attack, and takes wounds before the other models do.
+Reconfigure | upgrade | When the unit makes a Recover action, you can turn this card over to its other side.
+Repair X | upgrade | Card action (or free Card action): a friendly droid or vehicle within range 1 and in sight loses up to X wound, Ion or damage tokens, or gets back up to X models lost this round. Capacity is how many times you can use it.
+Sidearm | upgrade | For the kind of attack named (melee or ranged), this model can only use the weapon on this card.
+Small | upgrade | The unit can't be attacked if this is the only model the attacker can see.
+Tough | upgrade | You can put wounds on this model first, even if others are already hurt.
+Treat X | upgrade | Card action (or free Card action): a friendly non-droid trooper unit within range 1 and in sight loses up to X wound or Poison tokens, or gets back up to X models lost this round. Capacity is how many times you can use it.
+Graffiti Token | upgrade | Units that can see one of yours within range 2 roll 1 extra die to rally. Near an enemy one, 1 fewer.
+Permanent | command | This card stays in play instead of being discarded.
+Divulge | command | You can show this card early, at the step it names, to use the effect written there. It then goes back to your hand.
