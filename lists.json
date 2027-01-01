@@ -1,0 +1,253 @@
+{
+ "_about": "Hand-picked lists from articles (e.g. a newspaper's shows to watch this year), shown under each Upcoming tab's Lists chip. Titles only, with a link to the article; never copy the write-ups. t = title searched on TMDB; ret = returning show (match an existing show), otherwise a new one is preferred; tmdb = fix a wrong match by id; on/when = channel and expected date as the article gives them.",
+ "tv": [
+  {
+   "id": "guardian-tv-2027",
+   "name": "The Guardian: 52 must-see TV shows for 2027",
+   "url": "https://www.theguardian.com/tv-and-radio/2027/jan/01/the-52-must-see-tv-shows-for-2027",
+   "added": "2027-01-01",
+   "items": [
+    {
+     "t": "Am I Being Unreasonable?",
+     "on": "BBC",
+     "when": "7 January",
+     "ret": 1
+    },
+    {
+     "t": "The Pitt",
+     "on": "HBO Max",
+     "when": "8 January",
+     "ret": 1
+    },
+    {
+     "t": "Baywatch",
+     "on": "Sky One / Now",
+     "when": "10 January"
+    },
+    {
+     "t": "Maya",
+     "on": "Channel 4",
+     "when": "12 January"
+    },
+    {
+     "t": "The Spot",
+     "on": "Disney+",
+     "when": "13 January"
+    },
+    {
+     "t": "Grown Ups",
+     "on": "Netflix",
+     "when": "14 January"
+    },
+    {
+     "t": "Neuromancer",
+     "on": "Apple TV",
+     "when": "22 January"
+    },
+    {
+     "t": "She's Fine",
+     "on": "Apple TV",
+     "when": "27 January"
+    },
+    {
+     "t": "Line of Duty",
+     "on": "BBC One",
+     "when": "January",
+     "ret": 1
+    },
+    {
+     "t": "Prodigies",
+     "on": "Apple TV",
+     "when": "10 February"
+    },
+    {
+     "t": "The Land",
+     "on": "Disney+",
+     "when": "15 February"
+    },
+    {
+     "t": "Presumed Innocent",
+     "on": "Apple TV",
+     "when": "19 February",
+     "ret": 1
+    },
+    {
+     "t": "The Studio",
+     "on": "Apple TV",
+     "when": "17 March",
+     "ret": 1
+    },
+    {
+     "t": "The Day of the Jackal",
+     "on": "Sky Atlantic",
+     "when": "March",
+     "ret": 1
+    },
+    {
+     "t": "Wild Things",
+     "on": "Apple TV",
+     "when": "16 April"
+    },
+    {
+     "t": "Blackmere",
+     "on": "Netflix",
+     "when": "Early 2027"
+    },
+    {
+     "t": "Alan Carr: Castle Man",
+     "on": "Disney+",
+     "when": "Spring"
+    },
+    {
+     "t": "Heated Rivalry",
+     "on": "Sky Atlantic / Now",
+     "when": "Spring",
+     "ret": 1
+    },
+    {
+     "t": "A Group of Modern Guys",
+     "on": "BBC"
+    },
+    {
+     "t": "Army of Shadows",
+     "on": "Channel 4"
+    },
+    {
+     "t": "Billionaires",
+     "on": "Channel 4"
+    },
+    {
+     "t": "Blind Date",
+     "on": "Disney+"
+    },
+    {
+     "t": "California Avenue",
+     "on": "BBC"
+    },
+    {
+     "t": "First Day on Earth",
+     "on": "BBC"
+    },
+    {
+     "t": "Feral",
+     "on": "Netflix"
+    },
+    {
+     "t": "First Woman",
+     "on": "ITV"
+    },
+    {
+     "t": "Girls",
+     "on": "HBO Max"
+    },
+    {
+     "t": "Hot or Cold",
+     "on": "Netflix"
+    },
+    {
+     "t": "How to Kill Your Family",
+     "on": "Netflix"
+    },
+    {
+     "t": "Industry",
+     "on": "BBC One",
+     "ret": 1
+    },
+    {
+     "t": "Jig",
+     "on": "Netflix"
+    },
+    {
+     "t": "Jonny Boy",
+     "on": "Netflix"
+    },
+    {
+     "t": "Last One Laughing",
+     "on": "Prime Video",
+     "ret": 1
+    },
+    {
+     "t": "Legacy of Spies",
+     "on": "BBC"
+    },
+    {
+     "t": "Lenni",
+     "on": "Apple TV"
+    },
+    {
+     "t": "Marbles",
+     "on": "Netflix"
+    },
+    {
+     "t": "Open Water",
+     "on": "BBC One"
+    },
+    {
+     "t": "Push",
+     "on": "BBC One"
+    },
+    {
+     "t": "SAS Rogue Heroes",
+     "on": "BBC",
+     "ret": 1
+    },
+    {
+     "t": "Shōgun",
+     "on": "Disney+",
+     "ret": 1
+    },
+    {
+     "t": "Small Prophets",
+     "on": "BBC"
+    },
+    {
+     "t": "The Boys from Brazil",
+     "on": "Netflix"
+    },
+    {
+     "t": "The Choir",
+     "on": "Apple TV"
+    },
+    {
+     "t": "The Corrections",
+     "on": "Netflix"
+    },
+    {
+     "t": "The Dream Lands",
+     "on": "BBC One"
+    },
+    {
+     "t": "The Last of Us",
+     "on": "Sky / HBO",
+     "ret": 1
+    },
+    {
+     "t": "The Rachel Incident",
+     "on": "Channel 4"
+    },
+    {
+     "t": "The Unheard",
+     "on": "Netflix"
+    },
+    {
+     "t": "The White Lotus",
+     "on": "Sky Atlantic / Now",
+     "ret": 1
+    },
+    {
+     "t": "True Detective",
+     "on": "Sky Atlantic / Now",
+     "ret": 1
+    },
+    {
+     "t": "Wahala",
+     "on": "BBC One"
+    },
+    {
+     "t": "You Are Here",
+     "on": "BBC One"
+    }
+   ]
+  }
+ ]
+}

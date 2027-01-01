@@ -3286,9 +3286,27 @@ async function tvAntForYou(el){const seeds=tvSeeds(),k=seeds.map(s=>s.id).join('
     for(const s of L)why(s,p.role==='made'?`From ${p.name}`:`Stars ${p.name}`,p.w)});
   const v=[...out.values()].sort((a,b)=>b.w-a.w||b.popularity-a.popularity).slice(0,60);TANTC.fy={t:Date.now(),v};TANTC.fyk=k;return v}
 const tvAntCard=(s,i)=>`<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(s.name)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(s.name)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,s.why))}<button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${s.lab?esc(s.lab)+' · ':''}${esc(fmt(s.date))}${s.tr&&s.tr<=20?' · <span class="atr">Trending</span>':''}</div>${s.why?`<div class="sub awhy">${esc(s.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${tvResBtns(s.id)}</div></article>`;
+/* Lists from articles (lists.json), shown under a Lists chip on Upcoming. Titles are matched to TMDB here and the matches kept a week. */
+let LISTS=null;async function listsLoad(){if(LISTS)return LISTS;try{const r=await fetch('lists.json?'+TODAY,{cache:'no-cache'});LISTS=r.ok?await r.json():{}}catch(e){LISTS={}}return LISTS}
+async function listMatch(L){const ck='rd.list:'+L.id,c=LS.get(ck,null);if(c&&c.n===L.items.length&&Date.now()-c.t<7*864e5)return c.v;
+  const v=await pool(L.items,5,async it=>{if(it.tmdb){try{const d=await tvD(it.tmdb);return {...it,s:{id:d.id,name:d.name,poster_path:d.poster_path,genre_ids:(d.genres||[]).map(g=>g.id)}}}catch(e){return it}}
+    const r=(await api('/search/tv',{query:it.t,language:'en-GB',include_adult:'false'}).catch(()=>({results:[]}))).results||[];
+    const ok=r.filter(x=>near(it.t,x.name,x.original_name)>=.85);const pop=(a,b)=>(b.vote_count||0)-(a.vote_count||0)||(b.popularity||0)-(a.popularity||0);
+    const fresh=ok.filter(x=>!x.first_air_date||x.first_air_date>='2026-01-01');
+    const s=it.ret?ok.slice().sort(pop)[0]:(fresh.sort((a,b)=>(b.popularity||0)-(a.popularity||0))[0]||ok[0]);
+    return s?{...it,s:{id:s.id,name:s.name,poster_path:s.poster_path,genre_ids:s.genre_ids||[]}}:it});
+  try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),n:L.items.length,v}))}catch(e){}return v}
+async function tvListsHTML(el,ok){const J=await listsLoad(),Ls=J.tv||[];if(!Ls.length)return `<div class="empty">No lists yet.</div>`;let out='';
+  for(const L of Ls){const v=await listMatch(L);if(!ok())return '';let mine=0;
+    const cards=v.map(it=>{const s=it.s;if(s&&(antOwned('tv',s.id)||nopeHas('tv',s.id))){mine++;return ''}const sub=esc([it.on,it.when].filter(Boolean).join(' · '))+(it.ret?' · New series':'');
+      if(!s)return `<article class="pc"><div class="po">${ph(it.t)}</div><b class="lk">${esc(it.t)}</b><div class="sub">${sub}</div></article>`;
+      return `<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(it.t)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(it.t)}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,[]))}<button class="lk" data-show="${s.id}">${esc(it.t)}</button><div class="sub">${sub}</div><div class="pcb">${tvResBtns(s.id)}</div></article>`}).join('');
+    out+=`<h2 class="month">${esc(L.name)}</h2><p class="sub"><a href="${esc(L.url)}" target="_blank" rel="noopener">Read the article</a>${mine?` · ${mine} already on your lists or hidden`:''}</p><section class="posters">${cards}</section>`}
+  return out}
 async function vTVAnt(el,ok){
-  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+nopeChip('tv',TANTF,'tantf')}</div></div>`;
+  const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Picked for you':TANTF==='lists'?'Lists':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+`<button class="chip ${TANTF==='lists'?'on':''}" data-tantf="lists">Lists</button>`+nopeChip('tv',TANTF,'tantf')}</div></div>`;
   if(TANTF==='hid'){el.innerHTML=head('')+nopeList('tv');return}const NC=nopeCount('tv');
+  if(TANTF==='lists'){el.innerHTML=head('Shows picked out by critics and newspapers for the year ahead.')+loading('Loading lists…');const h=await tvListsHTML(el,ok);if(ok())el.innerHTML=head('Shows picked out by critics and newspapers for the year ahead.')+h;return}
   if(TANTF==='you'){const L0='New shows from the creators and actors behind shows you watch.';if(!tvSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few shows as Watching or Watched it, or import your Sofa Time history, and picks will appear here.</div>`;return}
     el.innerHTML=head(L0)+loading('Finding shows for you…');const v=nopeWhy(NC,(await tvAntForYou(el)).filter(s=>!nopeHas('tv',s.id)&&!antOwned('tv',s.id))).map(s=>({...s,w2:s.w*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
     el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(s=>tvAntCard(s)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your shows.</div>`);return}
