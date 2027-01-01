@@ -1636,7 +1636,9 @@ async function ruAsk(v){const d=await ruDoc(RU.id);if(!d)return;RU.askv=v;const 
    Edits and pasted summaries are kept in rd.sums, keyed like sumKey, so updating the originals never overwrites them ---- */
 const SUMH=['What is the game?','How to set up','Your turn','Scoring & winning','How the game ends'];
 let SUMP=null;const sumAll=()=>SUMP||(SUMP=fetch('rules/summaries.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>j.games||{}).catch(()=>{SUMP=null;return null}));
-const sumBgg=e=>(/^b\d+$/.test(e.q||'')?e.q.slice(1):(String(e.bgg||'').match(/^boardgame(?:expansion)?\/(\d+)$/)||[])[1])||'';
+/* games BoardGameGeek files as RPG books, whose summary has a board game number: Fiasco's card edition */
+const SUMRPG={r286213:'11038'};
+const sumBgg=e=>SUMRPG[e.q]||(/^b\d+$/.test(e.q||'')?e.q.slice(1):(String(e.bgg||'').match(/^boardgame(?:expansion)?\/(\d+)$/)||[])[1])||'';
 const sumKey=e=>sumBgg(e)?'b'+sumBgg(e):e.q,sumId=e=>'sum-'+encodeURIComponent(sumKey(e)),sumMine=()=>LS.get('rd.sums',{});
 /* text to HTML: paragraphs, numbered and bulleted lists (one level inside another), tables, **bold**, *italic*. Everything is escaped first */
 function sumMd(t){const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1<i>$2</i>'),L=String(t||'').replace(/\r/g,'').replace(/\t/g,'   ').split('\n'),IT=/^(\s*)(\d+[.)]|[-*•])\s+(.*)$/;let h='',i=0;
@@ -2964,12 +2966,16 @@ async function syncPush(){if(!signedIn()||syncing||!PULLED)return;syncing=true;t
     await dbReq('?on_conflict=user_id,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:AUTH().uid,k,v:str,t})});const m=SM();m.s[k]=t;setSM(m)}syncOk()}catch(e){syncFail(e)}finally{syncing=false}
   if(signedIn()&&!S.syncErr&&dirtyKeys().length){clearTimeout(syncT);syncT=setTimeout(syncPush,1500)}}
 // force: this device has just signed in, so the account's copy wins over whatever was here
+/* Peter's Fiasco was the unrelated 2003 game. He chose to have that one entry changed to the card edition he owns (1 Jan 2027). Only after a sync that brought nothing new, so it can't overwrite another device's changes */
+async function fixFiasco(){if(!fbOn()||!isAdmin())return;const mine=()=>COLL.table.find(e=>e.q==='b11038'&&e.bgg==='boardgame/11038'&&e.added==='2026-12-27'),to='r286213';if(!mine())return;
+  const d=await bgDetail(to).catch(()=>null),e=mine();if(!d||!/fiasco/i.test(d.name||'')||!e||COLL.table.some(x=>x.q===to))return;
+  Object.assign(e,{q:to,bgg:bgRef(to),year:+d.year||2020,img:d.thumb||d.img||null,big:d.img||d.thumb||null,bart:TODAY,known:[],new:[]});delete e.nex;delete e.exs;delete e.exchk;saveC('table');if(!ov||ov.hidden)render()}
 async function syncPull(force){if(!signedIn())return false;let ch=false;try{await sysPull();const rows=await dbReq('?select=k,t,v');const m=SM(),have=new Set();
   for(const d of rows||[]){const k=d.k;if(!SYNCK.includes(k))continue;have.add(k);const t=+d.t;
     if(force||t>(m.t[k]||0)){let v=JSON.parse(d.v);if(k==='rd.settings'){const keep={};for(const x of LOCALONLY)if(S[x]!==undefined)keep[x]=S[x];v={...v,...keep}}localStorage.setItem(k,JSON.stringify(v));m.t[k]=t;m.s[k]=t;ch=true}
     else if(t===(m.t[k]||0))m.s[k]=t}
   for(const k of SYNCK)if(!have.has(k)&&localStorage.getItem(k)!=null&&!((m.t[k]||0)>(m.s[k]||0)))m.t[k]=Date.now();// only here: send it up
-  setSM(m);PULLED=true;if(ch)S=Object.assign(S,LS.get('rd.settings',{}));syncOk(ch);/* ch: the page is about to reload with the new lists */ if(dirtyKeys().length)await syncPush();return ch}catch(e){syncFail(e);return false}}
+  setSM(m);PULLED=true;if(ch)S=Object.assign(S,LS.get('rd.settings',{}));syncOk(ch);/* ch: the page is about to reload with the new lists */ if(!ch)fixFiasco().catch(()=>{});if(dirtyKeys().length)await syncPush();return ch}catch(e){syncFail(e);return false}}
 function acctHTML(){if(!fbOn())return'';const a=AUTH();
   if(a&&signedIn())return`<div class="field acct"><label>Your account</label><div class="sub">Signed in as <b>${esc(a.email)}</b>${ADMIN?' (app owner)':''}. ${S.syncErr?'<b>'+esc(S.syncErr)+'</b>':S.syncOk?'Synced '+esc(new Date(S.syncOk).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</div><div class="tl" style="margin-top:8px"><button class="btn sm ghost" type="button" data-syncacct>Sync now</button>${fnBtn()}<button class="btn sm ghost" type="button" data-signout>Sign out</button></div><span class="hint">Your lists, keys and settings follow you to any device you sign in on.</span></div>`;
   return`<div class="field acct"><label>Your account</label><div class="sub">${S.syncErr&&/signed out/.test(S.syncErr)?'<b>'+esc(S.syncErr)+'</b> ':''}Sign in to keep your lists, keys and settings on all your devices.</div><input id="aem" type="email" autocomplete="username" inputmode="email" placeholder="Email" style="margin-top:8px"><input id="apw" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" style="margin-top:6px"><div class="tl" style="margin-top:8px"><button class="btn sm" type="button" data-signin>Sign in</button><button class="btn sm ghost" type="button" data-signup>Create account</button><button class="btn sm ghost" type="button" data-forgot>Forgot password</button></div><span class="hint" id="amsg"></span></div>`}

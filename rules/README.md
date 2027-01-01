@@ -3,6 +3,7 @@
 One short "how to play" per board game, shown in the app on the game's sheet, the Rules tab and games tagged "Playing today".
 
 - `src/<BoardGameGeek number>.md`: the text. This is what to edit.
+- A game BoardGameGeek files as an RPG book (`rpgitem/...`) has no board game number, so `SUMRPG` in `index.html` maps it to one. Fiasco's card edition, `rpgitem/286213`, uses `11038`.
 - `summaries.json`: built from those files. Never edit it by hand.
 - `node rules/build.mjs`: checks every file and rebuilds `summaries.json`. It refuses to build if a heading is missing or out of order.
 
