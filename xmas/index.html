@@ -51,6 +51,15 @@ td.w{font-weight:900;font-size:32px;line-height:1;color:#b8231a}
 th.h{font-weight:900;font-size:24px;color:#b8231a;width:auto}
 td small{display:block;font-size:.62em;line-height:1;margin-top:-2px;color:#5a4a3a}
 td.g{padding-top:3px!important;padding-bottom:3px!important;line-height:1.15}td img{width:42px;height:42px;object-fit:contain;vertical-align:middle}
+/* layouts that layout() tries when a list is long: tight rows, a shorter snowman scene, cards in columns, no scene */
+.tight td{padding-top:1px;padding-bottom:1px}.tight td:nth-child(2){font-size:20px}.tight td.w{font-size:26px}.tight td svg{width:27px;height:30px}.tight td img{width:32px;height:32px}
+.short #scene{min-height:150px}.bare #scene{display:none}.bare #main{justify-content:center}.bare h1{font-size:26px;font-size:clamp(20px,5.2vw,58px);margin-top:0}.bare h1 span{display:inline}
+.gh{padding:8px 10px 2px;font-weight:900;font-size:24px;color:#b8231a}.gh small{float:right;font-weight:700;font-size:15px;line-height:30px;color:#5a4a3a}
+.gl{display:flex;flex-wrap:wrap;padding:0 4px 4px}
+.gi{display:flex;align-items:center;width:50%;padding:4px 6px;border-top:2px dotted #dccfb2}.c3 .gi{width:33.33%}
+.gi img,.gi svg{flex:none;width:40px;height:40px;object-fit:contain}.gi svg{padding:5px}
+.gi div{flex:1 1 0%;min-width:0;padding:0 7px;font-size:18px;line-height:1.05;overflow-wrap:break-word;word-wrap:break-word}.gi small{display:block;font-size:13.5px;line-height:1.1;margin-top:2px;color:#5a4a3a}
+.gi b{flex:none;font-weight:900;font-size:26px;line-height:1;color:#b8231a}
 #foot #when{display:inline-block;margin-right:12px}#foot{color:#1b3b45;font-size:15px;text-align:center;padding:12px 0 0;position:relative;z-index:4}
 #foot button,form button{font:inherit;border:0;border-radius:99px;background:#174f3a;color:#fff;padding:10px 18px;min-height:44px;margin:8px 0 0;cursor:pointer}
 #msg{padding:22px 20px;text-align:center;font-size:20px}
@@ -64,8 +73,9 @@ form button{font-size:20px!important}
   #main{flex-direction:row;align-items:stretch;min-height:0}
   #scene{width:54%;flex:none;min-height:0}
   #side{width:46%;padding:14px 20px 14px 0;align-self:center;max-height:100%;overflow-y:auto}
+  .bare h1{font-size:30px;font-size:clamp(24px,3.2vw,50px)}.bare #side{width:100%;padding-left:20px}
 }
-@media (min-width:900px) and (orientation:portrait){h1{font-size:108px}body{font-size:26px}td{font-size:34px;padding:10px 20px}td:nth-child(2){font-size:40px}td.w{font-size:54px}th{font-size:24px;padding:14px 20px 4px}th.h{font-size:42px}td img{width:76px;height:76px}#dots{bottom:16px}#dots i{width:15px;height:15px}td:nth-child(1){width:112px}td svg{width:60px;height:66px}#foot{font-size:23px}.knit{height:50px}#msg{font-size:32px}}
+@media (min-width:900px) and (orientation:portrait){h1{font-size:108px}.bare h1{font-size:58px}body{font-size:26px}td{font-size:34px;padding:10px 20px}td:nth-child(2){font-size:40px}td.w{font-size:54px}th{font-size:24px;padding:14px 20px 4px}th.h{font-size:42px}td img{width:76px;height:76px}#dots{bottom:16px}#dots i{width:15px;height:15px}td:nth-child(1){width:112px}td svg{width:60px;height:66px}#foot{font-size:23px}.knit{height:50px}.tight td{padding-top:3px;padding-bottom:3px}.tight td:nth-child(2){font-size:34px}.tight td.w{font-size:44px}.tight td svg{width:47px;height:52px}.tight td img{width:60px;height:60px}.short #scene{min-height:260px}.gh{font-size:42px;padding:14px 20px 4px}.gh small{font-size:24px;line-height:52px}.gl{padding:0 10px 8px}.gi{padding:7px 10px}.gi img,.gi svg{width:72px;height:72px}.gi div{font-size:32px;padding:0 12px}.gi small{font-size:23px}.gi b{font-size:46px}#msg{font-size:32px}}
 @media (prefers-reduced-motion:reduce){#snow i{animation:none;-webkit-animation:none;opacity:0}.lamp,.sway{animation:none}}
 </style>
 </head>
@@ -164,8 +174,8 @@ function snow(){var h='',i,z;for(i=0;i<34;i++){z=3+i%4*2;h+='<i style="left:'+(i
 var code='',shown='';
 function clock(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes(),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return d.getDate()+' '+M[d.getMonth()]+', '+h+':'+(m<10?'0':'')+m}
 function day(s){var p=s.split('-'),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return +p[2]+' '+M[p[1]-1]+' '+p[0]}
-/* the screens the board rotates through: most wins, best win %, games played */
-var EVERY=15000,views=[],at=0,timer=null;
+/* the lists the board rotates through: most points (or wins), best win %, games played. layout() turns each into one screen, or more if it's too long */
+var EVERY=15000,lists=[],views=[],at=0,timer=null;
 function rank(L,f){L.sort(function(a,b){return f(b)-f(a)||b.w-a.w||a.n-b.n||a.h-b.h});return L.map(function(p){var q={h:p.h,name:p.name,w:p.w,n:p.n,p:p.p,r:1,pc:Math.round(p.w/p.n*100)+'%'},i;for(i=0;i<L.length;i++)if(f(L[i])>f(p))q.r++;return q})}
 function table(title,cols,L,cells){var h='<table><thead><tr><th class="h" colspan="2" style="text-align:left">'+title+'</th>',i;for(i=0;i<cols.length;i++)h+='<th>'+cols[i]+'</th>';h+='</tr></thead><tbody>';for(i=0;i<L.length;i++)h+='<tr>'+cells(L[i])+'</tr>';return h+'</tbody></table>'}
 function who(p){return '<td>'+p.r+head(p.h)+'</td><td>'+esc(p.name)+'</td>'}
@@ -174,25 +184,47 @@ function build(b){var R=(b.rows||[]).map(function(p,i){return{h:i,name:p.name,w:
   if(!R.length)return V;
   W=rank(R.slice(),function(p){return pts?p.p:p.w});P=rank(R.slice(),function(p){return p.w/p.n});
   W.forEach(function(p){p.sub=pts?p.p.toFixed(1)+' points':p.w+(p.w===1?' win':' wins')});P.forEach(function(p){p.sub=p.pc+' won'});
-  if(pts)V.push({top:W,html:table('Most points',['Points','Wins','Played'],W,function(p){return who(p)+'<td class="w">'+p.p.toFixed(1)+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'})});
-  else V.push({top:W,html:table('Most wins',['Wins','Played','Win&nbsp;%'],W,function(p){return who(p)+'<td class="w">'+p.w+'</td><td>'+p.n+'</td><td>'+p.pc+'</td>'})});
-  V.push({top:P,html:table('Best win rate',['Win&nbsp;%','Wins','Played'],P,function(p){return who(p)+'<td class="w">'+p.pc+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'})});
-  if(G.length){g=G.slice(0,Math.max(5,Math.min(8,R.length))).map(function(x){return{t:1,name:x.t,img:x.img,n:x.n,p:x.p,d:x.d,won:x.won||[],w:0,sub:x.n+(x.n===1?' play':' plays')}});
-    V.push({top:g,html:table('Games played',pts?['Points a win','Plays']:['Plays'],g,function(x){var i=[];if(x.won.length)i.push(esc(and(x.won))+' won');if(x.d)i.push(day(x.d).replace(/ \d+$/,''));
-      return '<td class="g">'+(x.img?'<img src="'+esc(x.img)+'" alt="">':'<svg viewBox="-20 -20 40 40">'+die(RED,5)+'</svg>')+'</td><td class="g">'+esc(x.name)+(i.length?'<small>'+i.join(', ')+'</small>':'')+'</td>'+(pts?'<td>'+(x.p?x.p.toFixed(1):'')+'</td>':'')+'<td class="w">'+x.n+'</td>'})})}
+  function some(title,cols,L,cells){return{all:L,top:L,ways:[['',0],['tight',0],['tight short',0]],html:function(g,cards,part){return table(title+part,cols,g,cells)}}}
+  if(pts)V.push(some('Most points',['Points','Wins','Played'],W,function(p){return who(p)+'<td class="w">'+p.p.toFixed(1)+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'}));
+  else V.push(some('Most wins',['Wins','Played','Win&nbsp;%'],W,function(p){return who(p)+'<td class="w">'+p.w+'</td><td>'+p.n+'</td><td>'+p.pc+'</td>'}));
+  V.push(some('Best win rate',['Win&nbsp;%','Wins','Played'],P,function(p){return who(p)+'<td class="w">'+p.pc+'</td><td>'+p.w+'</td><td>'+p.n+'</td>'}));
+  if(G.length){g=G.map(function(x){return{t:1,name:x.t,img:x.img,n:x.n,p:x.p,d:x.d,won:x.won||[],w:0,sub:x.n+(x.n===1?' play':' plays')}});
+    var pic=function(x){return x.img?'<img src="'+esc(x.img)+'" alt="">':'<svg viewBox="-20 -20 40 40">'+die(RED,5)+'</svg>'},
+      info=function(x){var i=[];if(x.won.length)i.push(esc(and(x.won))+' won');if(x.d)i.push(day(x.d).replace(/ \d+$/,''));return i.join(', ')};
+    V.push({all:g,top:g,ways:[['',0],['',1],['short',1],['bare',1],['bare c3',1]],html:function(L,cards,part){
+      if(!cards)return table('Games played'+part,pts?['Points a win','Plays']:['Plays'],L,function(x){var i=info(x);return '<td class="g">'+pic(x)+'</td><td class="g">'+esc(x.name)+(i?'<small>'+i+'</small>':'')+'</td>'+(pts?'<td>'+(x.p?x.p.toFixed(1):'')+'</td>':'')+'<td class="w">'+x.n+'</td>'});
+      var h='<div class="gh"><small>Plays</small>Games played'+part+'</div><div class="gl">',k,i;
+      for(k=0;k<L.length;k++){i=info(L[k]).replace(/, (\d+ ...)[a-z]*$/,' $1').replace(/^(\d+ ...)[a-z]*$/,'$1');h+='<div class="gi">'+pic(L[k])+'<div>'+esc(L[k].name)+'<small>'+i+(pts&&L[k].p?(i?', ':'')+L[k].p.toFixed(1)+' pts':'')+'</small></div><b>'+L[k].n+'</b></div>'}
+      return h+'</div>'}})}
   return V}
-function show(i){var v=views[i],d='',k;at=i;$('scene').innerHTML=scene(v.top);$('tbl').innerHTML=v.html;for(k=0;k<views.length;k++)d+='<i'+(k===i?' class="on"':'')+'></i>';$('dots').innerHTML='<span>'+d+'</span>'}
-/* keep the board as tall as its tallest screen, so nothing jumps when it changes */
-function size(){var m=0,i,t=$('tbl');t.style.minHeight='';for(i=0;i<views.length;i++){t.innerHTML=views[i].html;m=Math.max(m,t.offsetHeight)}t.style.minHeight=m+'px'}
+/* Nothing may run off the bottom: the fridge shows one screenful and nobody scrolls it. For each list, use the first layout that
+   holds all of it; if none does, split it over several screens in the layout that holds the most. */
+function row(){return getComputedStyle($('main')).flexDirection==='row'}
+function fits(way,html){$('page').className=way;$('tbl').innerHTML=html;var d=$('side');return row()?d.scrollHeight<=d.clientHeight+1:$('page').offsetHeight<=window.innerHeight+1}
+function layout(){var out=[],tall={},i,j,k,l,w,n,best,pages,per,v,t=$('tbl');t.style.minHeight='';$('scene').innerHTML='';
+  for(i=0;i<lists.length;i++){l=lists[i];best=null;
+    for(j=0;j<l.ways.length&&!best;j++){w=l.ways[j];if(w[0]==='bare c3'&&!row())continue;if(fits(w[0],l.html(l.all,w[1],'')))best={w:w,n:l.all.length}}
+    if(!best)for(j=0;j<l.ways.length;j++){w=l.ways[j];if(w[0]==='bare c3'&&!row())continue;for(n=l.all.length-1;n>(best?best.n:3);n--)if(fits(w[0],l.html(l.all.slice(0,n),w[1],' 1/2'))){best={w:w,n:n};break}}
+    if(!best)best={w:l.ways[l.ways.length-1],n:4};
+    pages=Math.ceil(l.all.length/best.n);per=Math.ceil(l.all.length/pages);
+    /* rows can differ in height (long names), so use more screens if any of them comes out too tall */
+    for(;;){v=[];n=true;for(k=0;k<pages;k++){j=l.html(l.all.slice(k*per,(k+1)*per),best.w[1],pages>1?' '+(k+1)+'/'+pages:'');v.push({top:l.top,way:best.w[0],html:j});if(!fits(best.w[0],j))n=false}
+      if(n||per<=3)break;per--;pages=Math.ceil(l.all.length/per)}
+    for(k=0;k<v.length;k++){fits(v[k].way,v[k].html);v[k].key=i+v[k].way;tall[v[k].key]=Math.max(tall[v[k].key]||0,t.offsetHeight);out.push(v[k])}}
+  for(i=0;i<out.length;i++)out[i].tall=tall[out[i].key];// screens of one list keep one height, so nothing jumps
+  views=out}
+function show(i){var v=views[i],d='',k;at=i;$('page').className=v.way;$('scene').innerHTML=scene(v.top);$('tbl').style.minHeight=v.tall+'px';$('tbl').innerHTML=v.html;for(k=0;k<views.length;k++)d+='<i'+(k===i?' class="on"':'')+'></i>';$('dots').innerHTML='<span>'+d+'</span>'}
+function refit(){if(!lists.length)return;layout();show(at<views.length?at:0)}
 function next(){clearTimeout(timer);if(!views.length)return;document.body.className='fade';setTimeout(function(){if(views.length)show((at+1)%views.length);document.body.className=''},500);timer=setTimeout(next,EVERY)}
 function draw(b,stale){
   var k=JSON.stringify([b.rows,b.games,b.from,b.by]);
-  if(k!==shown){shown=k;views=build(b);$('dots').innerHTML='';clearTimeout(timer);
-    if(views.length){size();show(at<views.length?at:0);timer=setTimeout(next,EVERY)}else{$('tbl').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([])}}
-  $('msg').hidden=!!views.length;if(!views.length)$('msg').innerHTML='No games on the board'+(b.from?' since '+day(b.from):' yet')+'. Log a play with players and winners, and the snowmen will start climbing.';
-  $('when').innerHTML=(b.demo?'Example scores':'From '+b.plays+(b.plays===1?' play':' plays')+(b.from?' since '+day(b.from):'')+'. Updated '+clock(b.t)+'.')+(stale?'<br>Can’t reach the scores right now. Trying again every minute.':'');
-  $('stay').hidden=false}
-function ask(t){shown='';views=[];clearTimeout(timer);$('dots').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([]);$('tbl').innerHTML='';$('when').innerHTML='';$('stay').hidden=true;$('msg').hidden=false;
+  $('when').innerHTML=stale?'Can’t reach the scores right now. Trying again every minute.':(b.demo?'Example scores':'From '+b.plays+(b.plays===1?' play':' plays')+(b.from?' since '+day(b.from):'')+'. Updated '+clock(b.t)+'.');
+  $('stay').hidden=false;
+  if(k===shown)return;
+  shown=k;lists=build(b);$('dots').innerHTML='';clearTimeout(timer);$('msg').hidden=!!lists.length;
+  if(lists.length){refit();timer=setTimeout(next,EVERY)}
+  else{views=[];$('page').className='';$('tbl').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([]);$('msg').innerHTML='No games on the board'+(b.from?' since '+day(b.from):' yet')+'. Log a play with players and winners, and the snowmen will start climbing.'}}
+function ask(t){shown='';lists=[];views=[];$('page').className='';clearTimeout(timer);$('dots').innerHTML='';$('tbl').style.minHeight='';$('scene').innerHTML=scene([]);$('tbl').innerHTML='';$('when').innerHTML='';$('stay').hidden=true;$('msg').hidden=false;
   $('msg').innerHTML='<form id="cf"><label for="ci">'+t+'</label><input id="ci" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12"><button type="submit">Show the leaderboard</button></form>';
   $('cf').onsubmit=function(e){e.preventDefault();var v=$('ci').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!v)return;code=v;location.hash=v;$('msg').innerHTML='Rolling the snowballs…';load()}}
 function saved(){try{var j=JSON.parse(get('xmas.last'));return j&&j.code===code?j.b:null}catch(e){return null}}
@@ -209,7 +241,7 @@ function start(){code=location.hash.replace('#','').toLowerCase().replace(/[^a-z
   if(!code)return ask('Type the fridge code from the app: Tabletop, Leaderboard, Show on the fridge.');
   var b=saved();if(b)draw(b);else $('scene').innerHTML=scene([]);load()}
 /* tap the board to move on without waiting */
-$('board').onclick=function(){if(views.length)next()};window.onresize=function(){if(views.length){size();show(at)}};
+$('board').onclick=function(){if(views.length)next()};var rs;window.onresize=function(){clearTimeout(rs);rs=setTimeout(refit,200)};window.onload=refit;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
 /* some fridges turn the screen off after a few minutes; a playing video can stop that */
 $('stay').onclick=function(){var v=$('awake'),b=this;if(v.paused){var p=v.play();if(p&&p['catch'])p['catch'](function(){b.innerHTML='Keep the screen on'});b.innerHTML='Let the screen sleep'}else{v.pause();b.innerHTML='Keep the screen on'}};
 $('bg').innerHTML=backdrop();$('lightsw').innerHTML=lights();snow();

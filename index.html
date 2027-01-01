@@ -1255,9 +1255,10 @@ function lbBody(){const[a,b]=lbRange(),d=(k,l,v)=>`<div class="field"><label for
 /* the leaderboard on the fridge: xmas/ is a public page that shows a small copy (player names, wins, plays and the games played) of this leaderboard.
    The copy is one row in shared_boards (supabase/fridge.sql), refreshed after every sync. S.fridge={code,from?} means it's on. */
 const FRURL='https://bantamfowl.github.io/reel-diary/xmas/';let FRL='',FRB=false;
-/* the fridge's games screen: latest first, with box art, times played and who won last time */
+/* the fridge's games screen: every game, latest first, with box art, times played and who won last time.
+   shared_boards.v holds under 20,000 characters, so past 30 games the older ones go without art, and it stops at 90 */
 function frGames(P){const m=new Map();for(const{e,p}of newest(P,x=>playK(x.p))){const g=m.get(e)||{n:0,p};g.n++;m.set(e,g)}
-  return[...m].map(([e,{n,p}])=>({t:ct(e.title),img:/^https:/.test(cimg(e.img))?cimg(e.img,300):'',n,d:p.date||'',won:(p.won||[]).filter(x=>(p.who||[]).includes(x)).map(plName),...(lbPts()?{p:wtOf(e)}:{})})).slice(0,12)}
+  return[...m].map(([e,{n,p}])=>({t:ct(e.title),img:/^https:/.test(cimg(e.img))?cimg(e.img,300):'',n,d:p.date||'',won:(p.won||[]).filter(x=>(p.who||[]).includes(x)).map(plName),...(lbPts()?{p:wtOf(e)}:{})})).slice(0,90).map((g,i)=>i<30?g:{...g,img:''})}
 function frBoard(){const f=S.fridge.from||'',{L,n,P}=lbCount(f,'');return{games:frGames(P),rows:L.map(x=>({r:1+L.filter(y=>lbKey(y)>lbKey(x)).length,name:plName(x.id),w:x.w,n:x.n,p:x.p})),by:lbPts()?'pts':'wins',plays:n,from:f}}
 async function frReq(qs,opt={}){const tok=await idTok();const r=await fetch(SB.url+'/rest/v1/shared_boards'+qs,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}});if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error('Couldn’t update the fridge ('+r.status+'). Check your connection and try again.');e.setup=j.code==='42P01'||j.code==='PGRST205';throw e}}
 async function frPush(){const s=JSON.stringify([S.fridge,frBoard()]);if(s===FRL)return;const t=Date.now();await frReq('?on_conflict=user_id',{method:'POST',body:JSON.stringify({user_id:AUTH().uid,code:S.fridge.code,v:JSON.stringify({...frBoard(),t}),t})});FRL=s}
