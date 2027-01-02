@@ -2827,7 +2827,7 @@ const ALLF={film:'Films',tv:'TV',game:'Games',music:'Music',book:'Books',table:'
 let AF=LS.get('rd.calf',Object.keys(ALLF));
 const secIc=sec=>document.querySelector(`#nav a[data-sec="${sec}"] .ic`)?.outerHTML||'';
 async function vAll(el,ok){const c=CALS.all,{gte,lte,title}=monthRange(c),y=c.y;
-  const chips=Object.entries(ALLF).map(([k,l])=>`<button class="chip ${AF.includes(k)?'on':''}" data-antf="${k}">${l}</button>`).join('');
+  const chips=Object.entries(ALLF).map(([k,l])=>`<button class="chip ${AF.includes(k)?'on':''}" data-af="${k}">${l}</button>`).join('');
   const head=calHead('Everything calendar','Release dates for everything on your lists, in one place.',chips,'all',title);
   el.innerHTML=head+loading('Gathering your releases…');const items=[],undated=[];const on=k=>AF.includes(k);
   const tasks=[];
