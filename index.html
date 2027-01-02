@@ -2496,9 +2496,12 @@ async function nextInfo(sh){const d=await tvD(sh.id);
   await tvmUK(sh,d).catch(()=>null);return{d,...await tvNextOf(sh,d)}}
 /* The streaming listings (JustWatch) only name a service once a show or film has landed, so the gaps are filled in, best source first:
    the UK date lists, then the channel that makes it. SVCUK: home channel -> where that is in the UK [pattern, name, JustWatch id, British].
-   Peter: no UK home is fine, a wrong one isn't. Only add services whose own shows always come out here on the same service. Not Hulu, FX, HBO, Paramount+ or Peacock: theirs often go elsewhere */
+   Peter: no UK home is fine, a wrong one isn't. The plain name is only for services whose own shows always come out here on the same one.
+   SVCEXP = where a US channel's shows usually go: always worded "Expected on", and only for shows still new. Peacock has no usual home here, so it isn't in either */
 const SVCUK=[[/^apple tv/i,'Apple TV',350],[/^netflix/i,'Netflix',8],[/^(amazon|prime video)/i,'Prime Video',9],[/^disney ?(\+|plus)/i,'Disney+',337],
   [/^(bbc|cbbc|cbeebies)\b/i,'BBC iPlayer',38,1],[/^itv/i,'ITVX',41,1],[/^(channel 4|e4|more4)$/i,'Channel 4',103,1],[/^(channel 5|5)$/i,'5',333,1],[/^sky (one|atlantic|max|comedy|crime|witness|documentaries|nature|arts)$/i,'NOW',39,1]];
+const SVCEXP=[[/^(hulu|fx|fxx|fx on hulu)$/i,'Disney+',337],[/^(hbo|hbo max|max)$/i,'HBO Max',1899],[/^paramount ?(\+|plus)/i,'Paramount+',531]];
+const ukExp=d=>{const N=d?.networks||[];if(N.length!==1||ccOf(d)==='GB')return null;const x=SVCEXP.find(x=>x[0].test(N[0].name||''));if(!x)return null;const at=d.next_episode_to_air?.air_date||d.last_episode_to_air?.air_date||d.first_air_date||'';return !at||at>=shiftD(TODAY,-180)?{name:x[1],id:x[2],from:N[0].name}:null};
 const svcOf=(name,gb)=>{const x=SVCUK.find(x=>x[0].test(name||'')&&(!x[3]||gb));return x?{name:x[1],id:x[2],home:!!x[3]}:null};
 const ukSvc=d=>{const N=d?.networks||[],g=N.find(n=>n.origin_country==='GB'&&svcOf(n.name,1)),n=g||(N.length===1?N[0]:null);if(!n)return null;/* made with a second channel: could be on either here */const s=svcOf(n.name,n.origin_country==='GB');return s?{...s,lab:s.home&&/^sky/i.test(n.name)?n.name+' and NOW':s.name}:null};
 const svcMine=id=>(S.services||[]).map(Number).includes(id);
@@ -2507,13 +2510,14 @@ const ukNone=d=>{const m=TVM[d.id]?.map,v=ukVia(d),L=Object.entries(m||{}).filte
   if(v&&L.length){const nx=L.find(x=>x>TODAY);return L[0]>TODAY?`<p class="mine"><b>Coming to ${esc(v)}</b> on ${f(L[0])}.</p>`:`<p class="sub">${m._src==='sa'?`On ${esc(v)} since ${esc(fmt(L[0]))}`:`First shown on ${esc(v)}, ${esc(fmt(L[0]))}`}${nx?`, next episode ${f(nx)}`:''}.</p>`}
   const s=ukSvc(d);if(s){const c=svcMine(s.id)?'mine':'sub',a=d.first_air_date||'',out=a&&a<=TODAY;
     return out?`<p class="${c}"><b>${s.home?'Shown on':'Made for'} ${esc(s.lab)}</b>, but it isn’t in the streaming listings right now.</p>`:`<p class="${c}"><b>Coming to ${esc(s.lab)}</b>${a?' on '+f(a):', date not announced'}.</p>`}
+  const e=ukExp(d);if(e)return `<p class="${svcMine(e.id)?'mine':'sub'}"><b>Expected on ${esc(e.name)}</b>, where ${esc(e.from)} shows usually go in the UK. Not confirmed yet.</p>`;
   const n=d.networks?.[0];return `<p class="sub">${ccOf(d)==='GB'&&n?`Shown on ${esc(n.name)}. `:''}No UK streaming service listed${tvLive({d})?' yet':''}.</p>`};
 /* Films made for a streaming service: TMDB names it in the note on the digital release. UK release only: Netflix in the US isn't always Netflix here */
 const filmNone=d=>{const R=d.release_dates?.results||[],hit=()=>{for(const r of R)if(r.iso_3166_1==='GB')for(const x of r.release_dates||[]){const s=x.type===4&&svcOf(x.note);if(s&&!s.home)return{...s,at:x.release_date.slice(0,10)}}return null};const s=hit();
   if(!s)return '<p class="sub">Not on any UK streaming service yet.</p>';return `<p class="${svcMine(s.id)?'mine':'sub'}"><b>${s.at>TODAY?'Coming to':'Made for'} ${esc(s.name)}</b>${s.at>TODAY?' on '+esc(fmt(s.at,{weekday:'long',day:'numeric',month:'long'})):', but it isn’t in the streaming listings right now'}.</p>`};
 // where a show is in the UK: one of your services first, then any UK streaming service, else its home channel marked as such
 const ukWhere=d=>{const p=d?.['watch/providers']?.results?.GB;const fr=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set((S.services||[]).map(Number));
-  const m=fr.find(x=>mine.has(x.provider_id))||fr[0];if(m)return m.provider_name;const uk=ukVia(d);if(uk)return uk;const sv=ukSvc(d);if(sv)return sv.lab;const n=d?.networks?.[0];return n?n.name+(n.origin_country&&n.origin_country!=='GB'?' ('+n.origin_country+')':''):''};
+  const m=fr.find(x=>mine.has(x.provider_id))||fr[0];if(m)return m.provider_name;const uk=ukVia(d);if(uk)return uk;const sv=ukSvc(d);if(sv)return sv.lab;const ex=ukExp(d);if(ex)return 'Expected on '+ex.name;const n=d?.networks?.[0];return n?n.name+(n.origin_country&&n.origin_country!=='GB'?' ('+n.origin_country+')':''):''};
 const ukProv=d=>{const p=d?.['watch/providers']?.results?.GB;const fr=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set((S.services||[]).map(Number));return fr.find(x=>mine.has(x.provider_id))||fr[0]||null};
 const provMine=d=>{const p=d['watch/providers']?.results?.GB;const fl=[...(p?.flatrate||[]),...(p?.free||[]),...(p?.ads||[])];const mine=new Set(S.services.map(Number));return{mine:[...new Set(fl.filter(x=>mine.has(x.provider_id)).map(x=>x.provider_name))],other:[...new Set(fl.filter(x=>!mine.has(x.provider_id)).map(x=>x.provider_name))],link:p?.link}};
 /* Shared trailer/video feed (stage + Up next + grid), used by Music and Tabletop/RPG Videos tabs. it: {yt,title,line,sub,img,det} */
