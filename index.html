@@ -2818,20 +2818,25 @@ const ukEp=(sh,ep)=>{if(!ep||!sh)return ep;const m=TVM[sh.id]?.map,u=m?.[ep.seas
 const ccOf=d=>(d?.origin_country||[])[0]||'';
 const usNote=(sh,d,ep)=>{const cc=ccOf(d);if(ep?.uk)return ` · <span class="usd">UK${ep.ukReal||(!sh.ukDelay&&!ep.ukEst)?'':' est.'}</span>`;if(sh&&ukCapped(sh,ep.season_number,ep.episode_number))return ` · <b class="soonb">${cc||'US'} date · not in UK yet</b>`;const sv=ukSvc(d);return cc&&cc!=='GB'&&!(sv&&!sv.home)?` · <span class="usd">${cc} date</span>`:''};
 /* Finished shows stay on the calendars too, but only for what's out since you finished */
-async function tvMonthEps(shows,gte,lte){const out=[];await pool(shows,5,async sh=>{const d=await tvD(sh.id);const add=ep=>{if(ep?.air_date&&ep.air_date>=gte&&ep.air_date<=lte&&(sh.status!=='done'||(!sh.dropped&&ep.air_date>=lastW(sh))||sh.watched?.[ek(ep.season_number,ep.episode_number)]))out.push({sh,d,ep})};if(sh.status!=='done'||tvLive({d})||ccOf(d)==='GB')await tvmUK(sh,d).catch(()=>null);const ns=new Set();const l=d.last_episode_to_air,n=d.next_episode_to_air;if(l)ns.add(l.season_number);if(n)ns.add(n.season_number);for(const s of ns){if(!s)continue;let S2;try{S2=await tvS(sh.id,s)}catch(e){continue}for(const ep0 of S2.episodes||[]){const ep=ukEp(sh,ep0);add(ep)}}for(const ep of await tvSp(sh.id,d))add(ukEp(sh,ep))});return out}
+/* S.calNext: one episode per show, the first one not watched that airs today or later */
+const nxChip=()=>`<button class="chip ${S.calNext?'on':''}" aria-pressed="${!!S.calNext}" data-cnx="1">Next episode only</button>`;
+async function tvMonthEps(shows,gte,lte){const out=[];await pool(shows,5,async sh=>{const d=await tvD(sh.id),mine=[];const add=ep=>{if(ep?.air_date&&(S.calNext||(ep.air_date>=gte&&ep.air_date<=lte))&&(sh.status!=='done'||(!sh.dropped&&ep.air_date>=lastW(sh))||sh.watched?.[ek(ep.season_number,ep.episode_number)]))mine.push({sh,d,ep})};if(sh.status!=='done'||tvLive({d})||ccOf(d)==='GB')await tvmUK(sh,d).catch(()=>null);const ns=new Set();const l=d.last_episode_to_air,n=d.next_episode_to_air;if(l)ns.add(l.season_number);if(n)ns.add(n.season_number);for(const s of ns){if(!s)continue;let S2;try{S2=await tvS(sh.id,s)}catch(e){continue}for(const ep0 of S2.episodes||[]){const ep=ukEp(sh,ep0);add(ep)}}for(const ep of await tvSp(sh.id,d))add(ukEp(sh,ep));
+  if(!S.calNext){out.push(...mine);return}
+  const nx=mine.filter(({ep})=>ep.air_date>=TODAY&&!sh.watched?.[ek(ep.season_number,ep.episode_number)]&&!(!ep.season_number&&spSkip(sh,ep.episode_number))).sort((a,b)=>a.ep.air_date.localeCompare(b.ep.air_date)||a.ep.season_number-b.ep.season_number||a.ep.episode_number-b.ep.episode_number)[0];
+  if(nx&&nx.ep.air_date>=gte&&nx.ep.air_date<=lte)out.push(nx)});return out}
 async function tvCal(el,ok){const c=CALS.tv,{gte,lte,title}=monthRange(c);
   if(TBA.tv)return vTBA('tv',el,ok,'TV calendar',`<button class="chip" data-tba="tv">Your episodes</button>`+tbaChip('tv'));
-  const head=calHead('TV calendar','Episodes of your shows.',`<button class="chip on">Your episodes</button>`+tbaChip('tv'),'tv',title);
+  const head=calHead('TV calendar','Episodes of your shows.',`<button class="chip on">Your episodes</button>`+tbaChip('tv')+nxChip(),'tv',title);
   el.innerHTML=head+loading('Loading episodes…');const shows=TV;
   const eps=await tvMonthEps(shows,gte,lte);if(!ok())return;
   const by={};for(const x of eps)(by[x.ep.air_date]=by[x.ep.air_date]||[]).push(x);
-  if(!eps.length){el.innerHTML=head+`<div class="empty" style="margin-top:16px">${shows.length?'No episodes of your shows air in '+esc(title)+'.':'Add some shows first.'}</div>`;return}
+  if(!eps.length){el.innerHTML=head+`<div class="empty" style="margin-top:16px">${shows.length?(S.calNext?'None of your shows’ next episodes air in ':'No episodes of your shows air in ')+esc(title)+'.':'Add some shows first.'}</div>`;return}
   el.innerHTML=head+calBody(by,({sh,d,ep})=>{const w=sh.watched?.[ek(ep.season_number,ep.episode_number)];return `<div class="ci ${sh.status==='watching'?'mark':''}">${sh.poster?`<img loading="lazy" src="${IMG(sh.poster,'w92')}" alt="">`:ph('')}<div><button class="lk" data-show="${sh.id}">${esc(sh.name)}</button><div class="sub">${epLab(ep.season_number,ep.episode_number)}${ep.name&&!/^Episode \d+$/.test(ep.name)?' · '+esc(ep.name):''}${ep.season_number&&ep.episode_number===1?' · <b class="soonb">New season</b>':''}${ukWhere(d)?' · '+esc(ukWhere(d)):''}${usNote(sh,d,ep)}</div></div>${w?'<span class="tag mine">Watched</span>':!ep.season_number&&spSkip(sh,ep.episode_number)?'<span class="tag">Skipped</span>':''}</div>`})}
 const ALLF={film:'Films',tv:'TV',game:'Games',music:'Music',book:'Books',table:'Tabletop',rpg:'Hobby',show:'Showcases'};
 let AF=LS.get('rd.calf',Object.keys(ALLF));
 const secIc=sec=>document.querySelector(`#nav a[data-sec="${sec}"] .ic`)?.outerHTML||'';
 async function vAll(el,ok){const c=CALS.all,{gte,lte,title}=monthRange(c),y=c.y;
-  const chips=Object.entries(ALLF).map(([k,l])=>`<button class="chip ${AF.includes(k)?'on':''}" data-af="${k}">${l}</button>`).join('');
+  const chips=Object.entries(ALLF).map(([k,l])=>`<button class="chip ${AF.includes(k)?'on':''}" data-af="${k}">${l}</button>`).join('')+(AF.includes('tv')?nxChip():'');
   const head=calHead('Everything calendar','Release dates for everything on your lists, in one place.',chips,'all',title);
   el.innerHTML=head+loading('Gathering your releases…');const items=[],undated=[];const on=k=>AF.includes(k);
   const tasks=[];
@@ -4103,6 +4108,7 @@ async function onTap(e){
   if(ds.gics!==undefined){const its=G.filter(e=>e.status==='want'&&e.released&&!e.tba).map(e=>({uid:'g'+e.id,allday:true,start:e.released,title:e.name+' out'}));if(!its.length){alertBox('None of the games in your queue has a release date yet.');return}download('game-releases.ics','text/calendar',gIcs(its));return}
   if(ds.shics){const s=SHOWS.find(x=>x.name===ds.shics);if(s)download('show.ics','text/calendar',gIcs([{uid:'s'+s.when,start:new Date(s.when).toISOString().replace('.000',''),endt:new Date(s.end).toISOString().replace('.000',''),title:s.name}]));return}
   if(ds.cmo){const[k,dl]=ds.cmo.split('|');const C=CALS[k];C.m+=Number(dl);if(C.m<0){C.m=11;C.y--}if(C.m>11){C.m=0;C.y++}render();return}
+  if(ds.cnx){S.calNext=!S.calNext;LS.set('rd.settings',S);render();return}
   if(ds.af){AF=AF.includes(ds.af)?AF.filter(x=>x!==ds.af):[...AF,ds.af];LS.set('rd.calf',AF);render();return}
   if(ds.alb){openAlbum(ds.alb);return}
   if(ds.art!==undefined){if(ds.art)openArtist(ds.art);return}
