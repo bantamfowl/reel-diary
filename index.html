@@ -620,7 +620,8 @@ async function antForYou(el){const seeds=antSeeds(),k=seeds.map(s=>s.id+':'+s.ra
   const v=[...out.values()].sort((a,b)=>b.w-a.w||b.popularity-a.popularity).slice(0,60);ANTC.fy={t:Date.now(),v};ANTC.fyk=k;return v}
 const antCard=(f,i)=>`<article class="pc"><button class="po" data-film="${f.id}" aria-label="${esc(f.title)}">${f.poster_path?`<img loading="lazy" src="${IMG(f.poster_path)}" alt="">`:ph(f.title)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button>${nopeBtn('film',f.id,f.title,antTr(f.genre_ids,f.why))}<button class="lk" data-film="${f.id}">${esc(f.title)}</button><div class="sub">${esc(fmt(f.release_date))}${f.tr&&f.tr<=20?' · <span class="atr">Trending</span>':''}</div>${f.why?`<div class="sub awhy">${esc(f.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${wantBtn(f)}</div></article>`;
 async function vAnt(el,ok){
-  const chips=[['all','Most anticipated'],['soon','Next 3 months'],['later','Later'],['you','For you']].map(([k,t])=>`<button class="chip ${ANTF===k?'on':''}" data-antf="${k}">${t}</button>`).join('')+nopeChip('film',ANTF,'antf');
+  const chips=[['all','Most anticipated'],['soon','Next 3 months'],['later','Later'],['you','For you']].map(([k,t])=>`<button class="chip ${ANTF===k?'on':''}" data-antf="${k}">${t}</button>`).join('')+listsChip(ANTF,'antf')+nopeChip('film',ANTF,'antf');
+  if(ANTF==='lists'){const hd=`<div class="head"><div><h1>Lists</h1><p class="lede">${LISTLEDE}</p></div><div class="chips">${chips}</div></div>`;el.innerHTML=hd+loading('Loading lists…');const h=await listsHTML('film',el,ok);if(ok())el.innerHTML=hd+h;return}
   if(ANTF==='hid'){el.innerHTML=`<div class="head"><div><h1>Hidden</h1></div><div class="chips">${chips}</div></div>`+nopeList('film');return}const NC=nopeCount('film');
   const head=(lede)=>`<div class="head"><div><h1>${ANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${chips}</div></div>`;
   if(ANTF==='you'){const seeds=antSeeds();
@@ -3291,25 +3292,49 @@ async function tvAntForYou(el){const seeds=tvSeeds(),k=seeds.map(s=>s.id).join('
 const tvAntCard=(s,i)=>`<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(s.name)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(s.name)}${i!=null?`<span class="arank">${i+1}</span>`:''}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,s.why))}<button class="lk" data-show="${s.id}">${esc(s.name)}</button><div class="sub">${s.lab?esc(s.lab)+' · ':''}${esc(fmt(s.date))}${s.tr&&s.tr<=20?' · <span class="atr">Trending</span>':''}</div>${s.why?`<div class="sub awhy">${esc(s.why.slice(0,2).join(' · '))}</div>`:''}<div class="pcb">${tvResBtns(s.id)}</div></article>`;
 /* Lists from articles (lists.json), shown under a Lists chip on Upcoming. Titles are matched to TMDB here and the matches kept a week. */
 let LISTS=null;async function listsLoad(){if(LISTS)return LISTS;try{const r=await fetch('lists.json?'+TODAY,{cache:'no-cache'});LISTS=r.ok?await r.json():{}}catch(e){LISTS={}}return LISTS}
-async function listMatch(L){const ck='rd.list:'+L.id,c=LS.get(ck,null);if(c&&c.n===L.items.length&&Date.now()-c.t<7*864e5)return c.v;
-  const v=await pool(L.items,5,async it=>{if(it.tmdb){try{const d=await tvD(it.tmdb);return {...it,s:{id:d.id,name:d.name,poster_path:d.poster_path,genre_ids:(d.genres||[]).map(g=>g.id)}}}catch(e){return it}}
+/* matching a list's titles, per section (results kept a week per list) */
+const LISTM={
+  tv:async it=>{if(it.tmdb){const d=await tvD(it.tmdb);return {id:d.id,name:d.name,poster_path:d.poster_path,genre_ids:(d.genres||[]).map(g=>g.id)}}
     const r=(await api('/search/tv',{query:it.t,language:'en-GB',include_adult:'false'}).catch(()=>({results:[]}))).results||[];
-    const ok=r.filter(x=>near(it.t,x.name,x.original_name)>=.85);const pop=(a,b)=>(b.vote_count||0)-(a.vote_count||0)||(b.popularity||0)-(a.popularity||0);
-    const fresh=ok.filter(x=>!x.first_air_date||x.first_air_date>='2026-01-01');
-    const s=it.ret?ok.slice().sort(pop)[0]:(fresh.sort((a,b)=>(b.popularity||0)-(a.popularity||0))[0]||ok[0]);
-    return s?{...it,s:{id:s.id,name:s.name,poster_path:s.poster_path,genre_ids:s.genre_ids||[]}}:it});
+    const ok=r.filter(x=>near(it.t,x.name,x.original_name)>=.85),pop=(a,b)=>(b.vote_count||0)-(a.vote_count||0)||(b.popularity||0)-(a.popularity||0);
+    const s=it.ret?ok.slice().sort(pop)[0]:(ok.filter(x=>!x.first_air_date||x.first_air_date>='2026-01-01').sort((a,b)=>(b.popularity||0)-(a.popularity||0))[0]||ok[0]);
+    return s&&{id:s.id,name:s.name,poster_path:s.poster_path,genre_ids:s.genre_ids||[]}},
+  film:async it=>{if(it.tmdb){const d=await detail(it.tmdb);return {id:d.id,title:d.title,poster_path:d.poster_path,genre_ids:(d.genres||[]).map(g=>g.id)}}
+    if(/^untitled\b/i.test(it.t))return null;
+    const r=(await api('/search/movie',{query:it.t,region:'GB',language:'en-GB',include_adult:'false'}).catch(()=>({results:[]}))).results||[];
+    const ok=r.filter(x=>near(it.t,x.title,x.original_title)>=.8),fresh=ok.filter(x=>!x.release_date||x.release_date>=TODAY.slice(0,4)+'-01-01');
+    const s=(fresh.length?fresh:it.ret?ok:[]).sort((a,b)=>(b.popularity||0)-(a.popularity||0))[0];return s&&{id:s.id,title:s.title,poster_path:s.poster_path,genre_ids:s.genre_ids||[]}},
+  game:async it=>{const L=await gFind(it.t).catch(()=>[]);const ok=L.filter(g=>near(it.t,g.name)>=.85);const y=+TODAY.slice(0,4);
+    const g=ok.find(g=>g.tba||(g.released||'')>=(y-1)+'-06-01')||ok[0];
+    return g&&{id:g.id,name:g.name,cover:g.cover||'',background_image:g.background_image||'',released:g.released||null,tba:!!g.tba,due:g.due||'',parent_platforms:g.parent_platforms||[],genres:g.genres||[],developers:g.developers||[]}},
+  book:async it=>{const r=await ol(`title:"${it.t.replace(/"/g,'')}"`+(it.a?` author:"${it.a.replace(/"/g,'')}"`:''),'&limit=5').catch(()=>({docs:[]}));
+    const d=(r.docs||[]).find(d=>near(it.t,d.title)>=.85);return d&&{key:d.key,cover:cvOf(d)}},
+  music:async it=>{const q=`releasegroup:"${it.t.replace(/"/g,'')}"`+(it.a?` AND artist:"${it.a.replace(/"/g,'')}"`:'');
+    const r=await mb('release-group/?limit=5&query='+encodeURIComponent(q)).catch(()=>({}));const g=(r['release-groups']||[]).find(x=>near(it.t,x.title)>=.85);return g&&{id:g.id}}};
+async function listMatchSec(sec,L){const ck='rd.list:'+L.id,c=LS.get(ck,null);if(c&&c.n===L.items.length&&Date.now()-c.t<7*864e5)return c.v;
+  const v=await pool(L.items,sec==='music'?1:5,async it=>{try{const s=await LISTM[sec](it);return s?{...it,s}:it}catch(e){return it}});
   try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),n:L.items.length,v}))}catch(e){}return v}
-async function tvListsHTML(el,ok){const J=await listsLoad(),Ls=J.tv||[];if(!Ls.length)return `<div class="empty">No lists yet.</div>`;let out='';
-  for(const L of Ls){const v=await listMatch(L);if(!ok())return '';let mine=0;
-    const cards=v.map(it=>{const s=it.s;if(s&&(antOwned('tv',s.id)||nopeHas('tv',s.id))){mine++;return ''}const sub=esc([it.on,it.when].filter(Boolean).join(' · '))+(it.ret?' · New series':'');
-      if(!s)return `<article class="pc"><div class="po">${ph(it.t)}</div><b class="lk">${esc(it.t)}</b><div class="sub">${sub}</div></article>`;
-      return `<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(it.t)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(it.t)}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,[]))}<button class="lk" data-show="${s.id}">${esc(it.t)}</button><div class="sub">${sub}</div><div class="pcb">${tvResBtns(s.id)}</div></article>`}).join('');
+const LISTSEC={film:'screen',tv:'tv',game:'game',book:'page',music:'music'},LISTNOPE={film:'film',tv:'tv',game:'game',book:'book',music:'music'};
+function listCard(sec,it){const s=it.s,sub=esc([it.a,it.on,it.when].filter(Boolean).join(' · '))+(it.ret&&sec==='tv'?' · New series':'');
+  const blank=`<article class="pc${sec==='music'||sec==='game'?' gc':''}"><div class="po">${ph(it.t)}</div><b class="lk">${esc(it.t)}</b><div class="sub">${sub}</div></article>`;if(!s)return blank;
+  if(sec==='tv')return `<article class="pc"><button class="po" data-show="${s.id}" aria-label="${esc(it.t)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(it.t)}</button>${nopeBtn('tv',s.id,s.name,antTr(s.genre_ids,[]))}<button class="lk" data-show="${s.id}">${esc(it.t)}</button><div class="sub">${sub}</div><div class="pcb">${tvResBtns(s.id)}</div></article>`;
+  if(sec==='film')return `<article class="pc"><button class="po" data-film="${s.id}" aria-label="${esc(it.t)}">${s.poster_path?`<img loading="lazy" src="${IMG(s.poster_path)}" alt="">`:ph(it.t)}</button>${nopeBtn('film',s.id,s.title,antTr(s.genre_ids,[]))}<button class="lk" data-film="${s.id}">${esc(it.t)}</button><div class="sub">${sub}</div><div class="pcb">${wantBtn(s)}</div></article>`;
+  if(sec==='game')return rCard({at:`data-vg="${s.id}"`,title:it.t,img:s.cover||(s.background_image?gimg(s.background_image,640):''),score:`</button>${nopeBtn('game',s.id,s.name,gTr(s))}<button hidden>`,sub,btns:gWant(s)});
+  if(sec==='book')return `<article class="pc"><button class="po" data-book="${esc(s.key)}" aria-label="${esc(it.t)}">${s.cover?`<img loading="lazy" src="${COVER(s.cover,'L')}" alt="">`:ph(it.t)}</button>${nopeBtn('book',s.key,it.t,[])}<button class="lk" data-book="${esc(s.key)}">${esc(it.t)}</button><div class="sub">${sub}</div></article>`;
+  return `<article class="pc gc"><button class="po" data-alb="${s.id}" aria-label="${esc(it.t)}"><img loading="lazy" src="${cov(s.id)}" alt="${esc(it.t)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></button>${nopeBtn('music',s.id,it.t,[])}<button class="lk" data-alb="${s.id}">${esc(it.t)}</button><div class="sub">${sub}</div></article>`}
+const listKey=(sec,s)=>sec==='book'?s.key:s.id;
+const listMine=(sec,s)=>sec==='music'?M.albums.some(a=>a.id===s.id):antOwned(LISTSEC[sec],listKey(sec,s));
+async function listsHTML(sec,el,ok){const J=await listsLoad(),Ls=J[sec]||[];if(!Ls.length)return `<div class="empty">No lists yet.</div>`;let out='';
+  for(const L of Ls){const p=el.querySelector('.prog');if(p)p.textContent='Matching '+L.name+'…';const v=await listMatchSec(sec,L);if(!ok())return '';let mine=0;
+    const cards=v.map(it=>{if(it.s&&(listMine(sec,it.s)||nopeHas(LISTNOPE[sec],listKey(sec,it.s)))){mine++;return ''}return listCard(sec,it)}).join('');
     out+=`<h2 class="month">${esc(L.name)}</h2><p class="sub"><a href="${esc(L.url)}" target="_blank" rel="noopener">Read the article</a>${mine?` · ${mine} already on your lists or hidden`:''}</p><section class="posters">${cards}</section>`}
   return out}
+const listsChip=(cur,attr,v='lists')=>`<button class="chip ${cur===v?'on':''}" data-${attr}="${v}">Lists</button>`;
+const LISTLEDE='Picked out by critics and the press for the year ahead.';
 async function vTVAnt(el,ok){
   const head=lede=>`<div class="head"><div><h1>${TANTF==='you'?'Picked for you':TANTF==='lists'?'Lists':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(TANTF,'tantf')+`<button class="chip ${TANTF==='lists'?'on':''}" data-tantf="lists">Lists</button>`+nopeChip('tv',TANTF,'tantf')}</div></div>`;
   if(TANTF==='hid'){el.innerHTML=head('')+nopeList('tv');return}const NC=nopeCount('tv');
-  if(TANTF==='lists'){el.innerHTML=head('Shows picked out by critics and newspapers for the year ahead.')+loading('Loading lists…');const h=await tvListsHTML(el,ok);if(ok())el.innerHTML=head('Shows picked out by critics and newspapers for the year ahead.')+h;return}
+  if(TANTF==='lists'){el.innerHTML=head('Shows picked out by critics and newspapers for the year ahead.')+loading('Loading lists…');const h=await listsHTML('tv',el,ok);if(ok())el.innerHTML=head('Shows picked out by critics and newspapers for the year ahead.')+h;return}
   if(TANTF==='you'){const L0='New shows from the creators and actors behind shows you watch.';if(!tvSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few shows as Watching or Watched it, or import your Sofa Time history, and picks will appear here.</div>`;return}
     el.innerHTML=head(L0)+loading('Finding shows for you…');const v=nopeWhy(NC,(await tvAntForYou(el)).filter(s=>!nopeHas('tv',s.id)&&!antOwned('tv',s.id))).map(s=>({...s,w2:s.w*nopeMult(NC,antTr(s.genre_ids))})).sort((a,b)=>b.w2-a.w2);if(!ok())return;
     el.innerHTML=head(L0)+(v.length?`<section class="posters">${v.map(s=>tvAntCard(s)).join('')}</section>`:`<div class="empty">Nothing dated yet from the people behind your shows.</div>`);return}
@@ -3332,8 +3357,9 @@ async function gAntForYou(){const seeds=gSeeds(),k=seeds.map(e=>e.id).join(',');
 const gTr=g=>[...(g.genres||[]).map(x=>'g:'+x.name),...(g.developers||[]).map(x=>'d:'+x.name),...(g.why||[]).map(w=>'w:'+w)];
 const gAntCard=(g,i)=>rCard({at:`data-vg="${g.id}"`,title:g.name,img:g.cover||(g.background_image?gimg(g.background_image,640):''),score:(i!=null?`<span class="arank">${i+1}</span>`:'')+`</button>${nopeBtn('game',g.id,g.name,gTr(g))}<button hidden>`,sub:esc(g.released?fmt(g.released):g.due||'Date not announced')+(g.why?`</div><div class="sub awhy">${esc(g.why.slice(0,2).join(' · '))}`:''),btns:gWant(g)});
 async function vGAnt(el,ok){
-  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Picked for you':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')+nopeChip('game',GANTF,'gantf')}</div></div>`;
-  if(GANTF==='hid'){el.innerHTML=head('')+nopeList('game');return}const NC=nopeCount('game');
+  const head=lede=>`<div class="head"><div><h1>${GANTF==='you'?'Picked for you':GANTF==='lists'?'Lists':'Most anticipated'}</h1><p class="lede">${lede}</p></div><div class="chips">${antChips(GANTF,'gantf')+listsChip(GANTF,'gantf')+nopeChip('game',GANTF,'gantf')}</div></div>`;
+  if(GANTF==='hid'){el.innerHTML=head('')+nopeList('game');return}
+  if(GANTF==='lists'){el.innerHTML=head(LISTLEDE)+loading('Loading lists…');const h=await listsHTML('game',el,ok);if(ok())el.innerHTML=head(LISTLEDE)+h;return}const NC=nopeCount('game');
   if(GANTF==='you'){const L0='Upcoming games from the studios and series behind games you’ve played.';
     if(!signedIn()){el.innerHTML=head(L0)+`<div class="empty">Sign in to see games picked for you.</div>`;return}
     if(!gSeeds().length){el.innerHTML=head(L0)+`<div class="empty">Mark a few games as Played (rate the ones you loved), or import your IGN Playlist, and picks will appear here.</div>`;return}
@@ -3357,7 +3383,8 @@ async function bookAnt(el){const au=bookAuthors(),k=au.map(a=>a.name).join('|');
     for(const d of bookLangFilter(r.docs||[])){if(!(d.first_publish_year>=y)||rs.k.has(d.key)||rs.t.has(normT(d.title))||OMNI.test(d.title))continue;const t=normT(d.title);if(out.has(t))continue;
       out.set(t,{key:d.key,title:d.title,year:d.first_publish_year,cover:cvOf(d),by:(d.author_name||[a.name])[0],why:[(followed(a.name)?'You follow ':'You’ve read ')+a.name],inSeries:have.has(t),w:a.w})}});
   const v=[...out.values()].sort((a,b)=>a.year-b.year||b.w-a.w);BANTC.v=v;BANTC.k=k;try{localStorage.setItem('rd.bant',JSON.stringify({k,t:TODAY,v}))}catch(e){}return v}
-async function vBookAnt(el,ok){const chips=`<button class="chip ${BANTF==='you'?'on':''}" data-bantf="you">For you</button>`;
+async function vBookAnt(el,ok){const chips=`<button class="chip ${BANTF==='you'?'on':''}" data-bantf="you">For you</button>`+listsChip(BANTF,'bantf');
+  if(BANTF==='lists'){const hd=antHead('book',BANTF,'bantf','Lists',LISTLEDE,chips);el.innerHTML=hd+loading('Loading lists…');const h=await listsHTML('book',el,ok);if(ok())el.innerHTML=hd+h;return}
   const head=antHead('book',BANTF,'bantf','Upcoming','New books coming from the authors you’ve read and follow.',chips);
   if(BANTF==='hid'){el.innerHTML=head+nopeList('book');return}
   if(!bookAuthors().length){el.innerHTML=head+`<div class="empty">Add books you’ve read or are reading, follow an author, or import your StoryGraph history, and new books from those authors will appear here.</div>`;return}
@@ -3372,7 +3399,8 @@ async function musicAnt(el){const ar=musicArtists(),k=ar.map(a=>a.id).join(',');
   for(const a of ar){const p=el.querySelector('.prog');if(p)p.textContent=`Checking ${++n} of ${ar.length} artists`;let d=[];try{d=await discog(a.id)}catch(e){continue}
     for(const r of d)if(r.date>TODAY&&!mine.has(r.id))v.push({...r,artist:a.name,why:[(a.f?'You follow ':'You own or listen to ')+a.name]})}
   v.sort((x,y)=>x.date.localeCompare(y.date));MANTC.v=v;MANTC.k=k;try{localStorage.setItem('rd.mant',JSON.stringify({k,t:Date.now(),v}))}catch(e){}return v}
-async function vMusicAnt(el,ok){const chips=`<button class="chip ${MANTF==='you'?'on':''}" data-mantf="you">For you</button>`;
+async function vMusicAnt(el,ok){const chips=`<button class="chip ${MANTF==='you'?'on':''}" data-mantf="you">For you</button>`+listsChip(MANTF,'mantf');
+  if(MANTF==='lists'){const hd=antHead('music',MANTF,'mantf','Lists',LISTLEDE,chips);el.innerHTML=hd+loading('Loading lists…');const h=await listsHTML('music',el,ok);if(ok())el.innerHTML=hd+h;return}
   const head=antHead('music',MANTF,'mantf','Upcoming','New albums and EPs coming from artists you own, listen to or follow.',chips);
   if(MANTF==='hid'){el.innerHTML=head+nopeList('music');return}
   if(!musicArtists().length){el.innerHTML=head+`<div class="empty">Add albums you own or have listened to, or follow an artist, and their new releases will appear here.</div>`;return}

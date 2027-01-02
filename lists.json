@@ -1,5 +1,167 @@
 {
- "_about": "Hand-picked lists from articles (e.g. a newspaper's shows to watch this year), shown under each Upcoming tab's Lists chip. Titles only, with a link to the article; never copy the write-ups. t = title searched on TMDB; ret = returning show (match an existing show), otherwise a new one is preferred; tmdb = fix a wrong match by id; on/when = channel and expected date as the article gives them.",
+ "_about": "Hand-picked lists from articles (e.g. a newspaper's shows to watch this year), shown under each Upcoming tab's Lists chip (keys film, tv, game, book, music). Titles only, with a link to the article; never copy the write-ups. t = title searched on TMDB; ret = returning show (match an existing show), otherwise a new one is preferred; tmdb = fix a wrong match by id; on/when = channel and expected date as the article gives them. a = author (books) or artist (music).",
+ "film": [
+  {
+   "id": "ap-films-2027",
+   "name": "Associated Press: the most anticipated movies of 2027",
+   "url": "https://www.clickondetroit.com/entertainment/2026/12/29/from-narnia-to-spaceballs-here-are-32-of-the-most-anticipated-movies-of-2027/",
+   "added": "2027-01-02",
+   "items": [
+    {
+     "t": "The Take",
+     "when": "15 Jan (US)"
+    },
+    {
+     "t": "A Long Winter",
+     "when": "22 Jan (US)"
+    },
+    {
+     "t": "Slayground",
+     "when": "29 Jan (US)"
+    },
+    {
+     "t": "The Comeback King",
+     "when": "5 Feb (US)"
+    },
+    {
+     "t": "Narnia: The Magician's Nephew",
+     "when": "12 Feb (US)"
+    },
+    {
+     "t": "Everytime",
+     "when": "12 Feb (US)"
+    },
+    {
+     "t": "The Thomas Crown Affair",
+     "when": "5 Mar (US)"
+    },
+    {
+     "t": "Gatto",
+     "when": "5 Mar (US)"
+    },
+    {
+     "t": "The Exorcist: Martyrs",
+     "when": "12 Mar (US)"
+    },
+    {
+     "t": "Panic Carefully",
+     "when": "9 Apr (US)"
+    },
+    {
+     "t": "Not Alone",
+     "when": "16 Apr (US)"
+    },
+    {
+     "t": "Spaceballs: The New One",
+     "when": "23 Apr (US)"
+    },
+    {
+     "t": "The Legend of Zelda",
+     "when": "30 Apr (US)"
+    },
+    {
+     "t": "The Resurrection of the Christ: Part One",
+     "when": "6 May (US)"
+    },
+    {
+     "t": "Anything But Ghosts",
+     "when": "7 May (US)"
+    },
+    {
+     "t": "Star Wars: Starfighter",
+     "when": "28 May (US)"
+    },
+    {
+     "t": "Spider-Man: Beyond the Spider-Verse",
+     "when": "18 Jun (US)"
+    },
+    {
+     "t": "Untitled Ocean's Eleven prequel",
+     "when": "25 Jun (US)"
+    },
+    {
+     "t": "Shrek 5",
+     "when": "30 Jun (US)"
+    },
+    {
+     "t": "Man of Tomorrow",
+     "when": "9 Jul (US)"
+    },
+    {
+     "t": "The Comebacker",
+     "when": "30 Jul (US)"
+    },
+    {
+     "t": "Jason Statham Stole My Bike",
+     "when": "6 Aug (US)"
+    },
+    {
+     "t": "Snoop",
+     "when": "6 Aug (US)"
+    },
+    {
+     "t": "The Simpsons vs. The Future: The Movie",
+     "when": "3 Sep (US)"
+    },
+    {
+     "t": "The Great Beyond",
+     "when": "1 Oct (US)"
+    },
+    {
+     "t": "The Mummy: Book of the Dead",
+     "when": "15 Oct (US)"
+    },
+    {
+     "t": "Tomorrow, and Tomorrow, and Tomorrow",
+     "when": "12 Nov (US)"
+    },
+    {
+     "t": "Untitled Daniels film",
+     "when": "19 Nov (US)"
+    },
+    {
+     "t": "Frozen 3",
+     "when": "24 Nov (US)"
+    },
+    {
+     "t": "Avengers: Secret Wars",
+     "when": "17 Dec (US)"
+    },
+    {
+     "t": "The Lord of the Rings: The Hunt for Gollum",
+     "when": "17 Dec (US)"
+    },
+    {
+     "t": "Paris Paramount",
+     "when": "25 Dec (US)"
+    },
+    {
+     "t": "What Happens at Night"
+    },
+    {
+     "t": "Ti Amo!"
+    },
+    {
+     "t": "Sacrifice"
+    },
+    {
+     "t": "Be My Baby"
+    },
+    {
+     "t": "Jack of Spades"
+    },
+    {
+     "t": "Somewhere Out There"
+    },
+    {
+     "t": "De Noche"
+    },
+    {
+     "t": "Gold Mountain"
+    }
+   ]
+  }
+ ],
  "tv": [
   {
    "id": "guardian-tv-2027",
@@ -246,6 +408,578 @@
     {
      "t": "You Are Here",
      "on": "BBC One"
+    }
+   ]
+  }
+ ],
+ "game": [
+  {
+   "id": "gamespot-games-2027",
+   "name": "GameSpot: the games we're looking forward to in 2027",
+   "url": "https://www.gamespot.com/articles/most-anticipated-games-2027/",
+   "added": "2027-01-02",
+   "items": [
+    {
+     "t": "Fable",
+     "when": "27 Feb"
+    },
+    {
+     "t": "Acornia: Mirror Worlds",
+     "when": "4 Mar"
+    },
+    {
+     "t": "Kingdom Hearts 4",
+     "when": "Late 2027"
+    },
+    {
+     "t": "Pokémon Winds and Waves"
+    },
+    {
+     "t": "Grave Seasons",
+     "when": "9 Mar"
+    },
+    {
+     "t": "Neverway",
+     "when": "2027"
+    },
+    {
+     "t": "Honkai: Nexus Anima",
+     "when": "Spring"
+    },
+    {
+     "t": "Showa American Story",
+     "when": "28 Oct"
+    },
+    {
+     "t": "The Duskbloods",
+     "when": "18 Mar"
+    },
+    {
+     "t": "Gundam: Rogue Orbit",
+     "when": "5 Mar"
+    },
+    {
+     "t": "Marvel's Iron Man",
+     "when": "2027"
+    },
+    {
+     "t": "Titan Quest 2",
+     "when": "17 Jan"
+    },
+    {
+     "t": "Final Fantasy 7 Revelation",
+     "when": "8 Apr"
+    },
+    {
+     "t": "Ananta",
+     "when": "15 Jan"
+    },
+    {
+     "t": "The Wolf Among Us 2",
+     "when": "2027"
+    },
+    {
+     "t": "Exodus",
+     "when": "7 Apr"
+    },
+    {
+     "t": "Kena: Scars of Kosmora",
+     "when": "2027"
+    },
+    {
+     "t": "ILL",
+     "when": "2027"
+    },
+    {
+     "t": "Stranger Than Heaven",
+     "when": "15 Jan"
+    },
+    {
+     "t": "Clockwork Revolution",
+     "when": "2027"
+    },
+    {
+     "t": "Out of Words",
+     "when": "Early 2027"
+    },
+    {
+     "t": "Crescent County",
+     "when": "Summer"
+    },
+    {
+     "t": "Metro 2039",
+     "when": "4 Feb"
+    },
+    {
+     "t": "Spyro: A Realm Beyond",
+     "when": "2 Apr"
+    },
+    {
+     "t": "Forge of the Fae",
+     "when": "Mar"
+    },
+    {
+     "t": "Judas",
+     "when": "2027"
+    },
+    {
+     "t": "Back 4 Blood 2",
+     "when": "27 May"
+    },
+    {
+     "t": "The Simpsons: Hit & Run",
+     "when": "Summer"
+    },
+    {
+     "t": "God of War Laufey",
+     "when": "20 May"
+    },
+    {
+     "t": "State of Decay 3",
+     "when": "2 Mar (early access)"
+    },
+    {
+     "t": "My Arms Are Longer Now",
+     "when": "11 Mar"
+    },
+    {
+     "t": "Witchbrook",
+     "when": "28 Jan"
+    },
+    {
+     "t": "ONTOS",
+     "when": "2027"
+    },
+    {
+     "t": "Injustice 3",
+     "when": "27 Apr"
+    },
+    {
+     "t": "Tides of Annihilation",
+     "when": "2027"
+    }
+   ]
+  }
+ ],
+ "book": [
+  {
+   "id": "guardian-fiction-2027",
+   "name": "The Guardian: books to look out for in 2027 (fiction)",
+   "url": "https://www.theguardian.com/books/2026/dec/31/books-to-look-out-for-in-2027-fiction",
+   "added": "2027-01-02",
+   "items": [
+    {
+     "t": "My Eliot",
+     "a": "Donald Antrim",
+     "when": "Jan"
+    },
+    {
+     "t": "Miss Lambert Steps Aboard Danger",
+     "a": "Kazuo Ishiguro",
+     "when": "Mar"
+    },
+    {
+     "t": "Serious Music",
+     "a": "Percival Everett",
+     "when": "Mar"
+    },
+    {
+     "t": "Only Children",
+     "a": "Ottessa Moshfegh",
+     "when": "Jul"
+    },
+    {
+     "t": "The Tale of Kaho",
+     "a": "Haruki Murakami",
+     "when": "Sep"
+    },
+    {
+     "t": "Nell and Tig: the Whole Story",
+     "a": "Margaret Atwood",
+     "when": "Sep"
+    },
+    {
+     "t": "Ink and Blood",
+     "a": "Han Kang",
+     "when": "Nov"
+    }
+   ]
+  },
+  {
+   "id": "guardian-nonfiction-2027",
+   "name": "The Guardian: books to look out for in 2027 (nonfiction)",
+   "url": "https://www.theguardian.com/culture/2027/jan/01/books-to-look-out-for-in-2027-nonfiction",
+   "added": "2027-01-02",
+   "items": [
+    {
+     "t": "Smarter Than Us",
+     "a": "Geoffrey Hinton",
+     "when": "Jan"
+    },
+    {
+     "t": "Humanist Superintelligence",
+     "a": "Mustafa Suleyman",
+     "when": "Sep"
+    },
+    {
+     "t": "The Laws of History",
+     "a": "Yuval Noah Harari",
+     "when": "Sep"
+    },
+    {
+     "t": "Between Books",
+     "a": "Ian McEwan",
+     "when": "May"
+    },
+    {
+     "t": "Brothers and Sisters",
+     "a": "Tara Westover",
+     "when": "Apr"
+    },
+    {
+     "t": "Thank You for Your Suffering",
+     "a": "Michelle Zauner",
+     "when": "Apr"
+    },
+    {
+     "t": "My Real Name Is Elisabeth",
+     "a": "Adèle Yon",
+     "when": "Aug"
+    },
+    {
+     "t": "A Deeper Animal",
+     "a": "Natasha Khan",
+     "when": "Jul"
+    },
+    {
+     "t": "The Memoir, Part Two",
+     "a": "Cher",
+     "when": "Apr"
+    },
+    {
+     "t": "Politics Isn't for Me",
+     "a": "Mhairi Black",
+     "when": "Sep"
+    },
+    {
+     "t": "The Club: Adventures in the New Patriarchy",
+     "a": "Amelia Gentleman",
+     "when": "Mar"
+    },
+    {
+     "t": "Barren",
+     "a": "Caroline Criado Perez",
+     "when": "May"
+    },
+    {
+     "t": "Fascist Passions",
+     "a": "Judith Butler",
+     "when": "Aug"
+    },
+    {
+     "t": "German Diaries",
+     "a": "Samuel Beckett",
+     "when": "Jun"
+    },
+    {
+     "t": "The Cement of Humanity",
+     "a": "Amartya Sen",
+     "when": "Mar"
+    },
+    {
+     "t": "Unbroken: In Pursuit of Freedom for Palestine",
+     "a": "Marwan Barghouti",
+     "when": "Mar"
+    },
+    {
+     "t": "A Woman Never Stops Fighting",
+     "a": "Narges Mohammadi",
+     "when": "Sep"
+    },
+    {
+     "t": "Carbon",
+     "a": "Adam Tooze",
+     "when": "Feb"
+    },
+    {
+     "t": "The Fifth Crime",
+     "a": "Philippe Sands",
+     "when": "Apr"
+    },
+    {
+     "t": "The Seventh Continent",
+     "a": "Peter Frankopan",
+     "when": "Feb"
+    },
+    {
+     "t": "Pet",
+     "a": "Chloe Dalton",
+     "when": "Sep"
+    },
+    {
+     "t": "Life Beyond Measure",
+     "a": "Ed Yong",
+     "when": "Apr"
+    },
+    {
+     "t": "Aliveness",
+     "a": "Oliver Burkeman",
+     "when": "Apr"
+    }
+   ]
+  }
+ ],
+ "music": [
+  {
+   "id": "stereogum-albums-2027",
+   "name": "Stereogum: the most anticipated albums of 2027 (dated so far)",
+   "url": "https://stereogum.com/2542264/the-200-most-anticipated-albums-of-2027/lists/year-in-review/2026-in-review",
+   "added": "2027-01-02",
+   "items": [
+    {
+     "t": "Somewhere Further Than Far Away",
+     "a": "Carissa's Wierd",
+     "when": "8 Jan"
+    },
+    {
+     "t": "A Long Way From Kansas",
+     "a": "Hot Chip",
+     "when": "8 Jan"
+    },
+    {
+     "t": "Frenzy For The Thrill",
+     "a": "GIFT",
+     "when": "15 Jan"
+    },
+    {
+     "t": "No Refunds",
+     "a": "Lambrini Girls",
+     "when": "15 Jan"
+    },
+    {
+     "t": "Gorta",
+     "a": "Madra Salach",
+     "when": "15 Jan"
+    },
+    {
+     "t": "Star Echo Heavy Dove",
+     "a": "Mia Joy",
+     "when": "15 Jan"
+    },
+    {
+     "t": "Middle Of Nowhere Vol. 2: Tex Mex Tapes",
+     "a": "Kacey Musgraves",
+     "when": "15 Jan"
+    },
+    {
+     "t": "It Will Appear",
+     "a": "Or Best Offer",
+     "when": "15 Jan"
+    },
+    {
+     "t": "Howl",
+     "a": "Mei Semones",
+     "when": "15 Jan"
+    },
+    {
+     "t": "NA I'M GON GRAB ALLAT",
+     "a": "Soul Glo",
+     "when": "15 Jan"
+    },
+    {
+     "t": "All The King's Men",
+     "a": "Chvrches",
+     "when": "22 Jan"
+    },
+    {
+     "t": "Eternity Shrugs",
+     "a": "Helena Deland",
+     "when": "22 Jan"
+    },
+    {
+     "t": "What Is Truth?",
+     "a": "Knifeplay",
+     "when": "22 Jan"
+    },
+    {
+     "t": "Meiv",
+     "a": "Meiv",
+     "when": "22 Jan"
+    },
+    {
+     "t": "How many angels can dance on the head of a pin?",
+     "a": "Awning",
+     "when": "29 Jan"
+    },
+    {
+     "t": "SLUG",
+     "a": "Bicep",
+     "when": "29 Jan"
+    },
+    {
+     "t": "What Kind Of Hell Did You Survive?",
+     "a": "Cloud Nothings",
+     "when": "29 Jan"
+    },
+    {
+     "t": "Harajuku's Mother",
+     "a": "Kyary Pamyu Pamyu",
+     "when": "29 Jan"
+    },
+    {
+     "t": "something good",
+     "a": "claire rousay and zander raymond",
+     "when": "29 Jan"
+    },
+    {
+     "t": "Love Songs From The Hottest Summer On Record",
+     "a": "Runnner",
+     "when": "29 Jan"
+    },
+    {
+     "t": "Live From Death Row",
+     "a": "Tube Alloys",
+     "when": "29 Jan"
+    },
+    {
+     "t": "Frog In The Belly Of A Snake",
+     "a": "Johanna Warren",
+     "when": "29 Jan"
+    },
+    {
+     "t": "big soaps",
+     "a": "1tbsp",
+     "when": "5 Feb"
+    },
+    {
+     "t": "Mainland Madinina",
+     "a": "Charlotte Adigéry & Bolis Pupul",
+     "when": "5 Feb"
+    },
+    {
+     "t": "Kill The Muse",
+     "a": "Flower Face",
+     "when": "5 Feb"
+    },
+    {
+     "t": "You Sing Like You're Joking",
+     "a": "Palehound",
+     "when": "5 Feb"
+    },
+    {
+     "t": "This World Or The Next",
+     "a": "Julien Baker",
+     "when": "12 Feb"
+    },
+    {
+     "t": "10 Million",
+     "a": "Combat",
+     "when": "12 Feb"
+    },
+    {
+     "t": "The New Contender",
+     "a": "Racing Mount Pleasant",
+     "when": "12 Feb"
+    },
+    {
+     "t": "Ears As An Organ Of Touch",
+     "a": "Sex Week",
+     "when": "12 Feb"
+    },
+    {
+     "t": "sympathy at home",
+     "a": "Whait",
+     "when": "12 Feb"
+    },
+    {
+     "t": "Lowest Form",
+     "a": "200 Stab Wounds",
+     "when": "19 Feb"
+    },
+    {
+     "t": "Bananas 4 Cats",
+     "a": "beabadoobee",
+     "when": "19 Feb"
+    },
+    {
+     "t": "Blue Reservoir",
+     "a": "Everything But The Girl",
+     "when": "19 Feb"
+    },
+    {
+     "t": "False Dogs",
+     "a": "Marika Hackman",
+     "when": "19 Feb"
+    },
+    {
+     "t": "The Real Thing, The Determiner",
+     "a": "mercury",
+     "when": "19 Feb"
+    },
+    {
+     "t": "Zero",
+     "a": "One Step Closer",
+     "when": "19 Feb"
+    },
+    {
+     "t": "All This For Me?",
+     "a": "Stove God Cooks & Swizz Beatz",
+     "when": "19 Feb"
+    },
+    {
+     "t": "High Noon",
+     "a": "Blondie",
+     "when": "26 Feb"
+    },
+    {
+     "t": "Slander",
+     "a": "M(h)aol",
+     "when": "26 Feb"
+    },
+    {
+     "t": "Yes Machine",
+     "a": "Shudder To Think",
+     "when": "26 Feb"
+    },
+    {
+     "t": "Through The Glass",
+     "a": "Still Ruins",
+     "when": "26 Feb"
+    },
+    {
+     "t": "Long Ways",
+     "a": "Rafael Toral",
+     "when": "26 Feb"
+    },
+    {
+     "t": "Darkening The Glass",
+     "a": "Ryley Walker",
+     "when": "26 Feb"
+    },
+    {
+     "t": "Utopian Impulse",
+     "a": "Hurray For The Riff Raff",
+     "when": "5 Mar"
+    },
+    {
+     "t": "A Ban On Plastic Bag Bans",
+     "a": "Liars",
+     "when": "5 Mar"
+    },
+    {
+     "t": "Vessyl",
+     "a": "Allison Lorenzen",
+     "when": "5 Mar"
+    },
+    {
+     "t": "Glitch Out",
+     "a": "En Attendant Ana",
+     "when": "12 Mar"
+    },
+    {
+     "t": "Compañero",
+     "a": "Gang Of Youths",
+     "when": "12 Mar"
     }
    ]
   }
