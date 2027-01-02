@@ -49,6 +49,7 @@ The price and showtime bots **commit to `main` daily**. Expect their commits and
 
 ## Log (newest first)
 
+- 2027-01-02, Claude: Today's streaming section now lists only films in the queue that are on a ticked service (`tdStream`), in a random order that changes daily (`dayMix`). The app reloads when brought back on a new day. The TMDB discover suggestions are gone, at Peter's request.
 - 2027-01-02, Claude: **Next episode only** pill on the TV and Everything calendars (Peter). `S.calNext` in `rd.settings` (synced, off by default); `tvMonthEps` then gives one episode per show, the first unwatched one airing today or later, skipped specials left out.
 - 2027-01-02, Claude: **next episode, not first unwatched** (Peter: watching The Traitors series 5, but Today and TV offered S1 E1). `nextEp` now starts after `lastTick` (the most recently ticked episode, furthest if several share a day), everywhere it's used. The +N and time left (`leftEps`) count from there too; the n/total bar still covers the whole show. Skipped earlier episodes are never offered; going back and ticking one moves the place there.
 - 2027-01-02, Claude: **Everything calendar pills work again** (Peter). They carried `data-antf`, which belongs to Film's Upcoming pills, so taps changed that instead. They use `data-af` (handler `ds.af`, saved in `rd.calf`). Each group of pills needs its own data name.
